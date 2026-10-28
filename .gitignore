@@ -1,0 +1,13 @@
+# Binaries
+bin/
+*.exe
+*.test
+
+# Keys
+*.key
+*.pem
+identity.json
+
+# OS artifacts
+.DS_Store
+Thumbs.db
