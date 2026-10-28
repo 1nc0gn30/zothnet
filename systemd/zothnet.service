@@ -1,0 +1,16 @@
+[Unit]
+Description=ZothNet Sovereign Darknet Mesh Daemon
+After=network.target network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=%h/NullAITech/zothnet/bin/zothnet run --alias "Zoth-Laptop" --port 42069 --web 0.0.0.0:9900
+Restart=always
+RestartSec=5s
+LimitNOFILE=65536
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=default.target
