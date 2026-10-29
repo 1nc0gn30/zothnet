@@ -3134,6 +3134,16 @@
           body: JSON.stringify({message: text})
         });
         fetchStatus();
+      } else if (e.data.type === 'ZOTH_TOPIC_PUBLISH') {
+        const { topic, message } = e.data;
+        const topicName = (topic || 'general').replace(/^#/, '');
+        appendChat(message, 'out', 'APP -> #' + topicName.toUpperCase());
+        await fetch('/api/topics', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({topic: topicName, message: message})
+        });
+        fetchStatus();
       } else if (e.data.type === 'ZOTH_SEND_MESSAGE') {
         const {destId, payload} = e.data;
         appendChat(payload, 'out', 'APP -> ' + destId.substring(0, 10) + '..');

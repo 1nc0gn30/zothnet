@@ -424,7 +424,7 @@ func (m *Manager) seedDefaultApps() error {
 	// 2. Ghost Notes
 	m.seedApp("ghost-notes", "Ghost Notes Vault", "1-Bit Monotone amnesic encrypted scratchpad with instant local wipe", "☵", starterAppGhostNotes)
 	// 3. Mesh Board
-	m.seedApp("mesh-board", "Mesh Bulletin Board", "Decentralized P2P bulletin board powered by ZothNet broadcast frames", "◈", starterAppMeshBoard)
+	m.seedApp("mesh-board", "Mesh Bulletin Board", "Decentralized multi-channel bulletin board powered by GossipSub topic channels and ambient Ed25519 signatures", "◈", starterAppMeshBoard)
 	// 4. Storefront
 	m.seedApp("storefront", "Sovereign Storefront", "Decentralized merchant storefront with device Ed25519 sign-in and Vaelor/Stripe rails", "◈", starterAppStorefront)
 	// 5. ZothDrive Vault
@@ -456,6 +456,13 @@ func (m *Manager) seedApp(slug, name, desc, icon, html string) {
 		// Ensure storefront catalog contains latest sovereign applications
 		if data, err := os.ReadFile(indexPath); err == nil {
 			if !strings.Contains(string(data), "ZothDrive Encrypted Vault") {
+				_ = os.WriteFile(indexPath, []byte(html), 0644)
+			}
+		}
+	} else if slug == "mesh-board" {
+		// Ensure mesh board is upgraded to v2 with GossipSub channel support
+		if data, err := os.ReadFile(indexPath); err == nil {
+			if !strings.Contains(string(data), "Mesh Board v2") {
 				_ = os.WriteFile(indexPath, []byte(html), 0644)
 			}
 		}
@@ -553,58 +560,6 @@ const starterAppGhostNotes = `<!DOCTYPE html>
         pad.value = '';
         localStorage.removeItem('zoth_ghost_note');
       }
-    }
-  </script>
-</body>
-</html>`
-
-// Built-in Starter App 3: Mesh Bulletin Board
-const starterAppMeshBoard = `<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <title>Mesh Bulletin Board</title>
-  <style>
-    body { background: #F7F7F4; color: #000; font-family: ui-monospace, 'IBM Plex Mono', monospace; padding: 1.5rem; margin: 0; font-size: 13px; }
-    .board { max-width: 680px; margin: 0 auto; border: 2px solid #000; background: #FFF; padding: 1.25rem; box-shadow: 4px 4px 0 #000; }
-    header { border-bottom: 2px solid #000; padding-bottom: 0.75rem; margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center; }
-    .post-box { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; }
-    input { flex: 1; border: 2px solid #000; padding: 0.6rem; font-family: inherit; outline: none; }
-    button { background: #000; color: #FFF; border: 2px solid #000; padding: 0.6rem 1rem; font-weight: 700; font-family: inherit; cursor: pointer; }
-    .feed { display: flex; flex-direction: column; gap: 0.75rem; }
-    .item { border: 1px solid #000; padding: 0.75rem; background: #F7F7F4; }
-    .item-header { font-size: 11px; font-weight: 700; color: #666; margin-bottom: 0.35rem; display: flex; justify-content: space-between; }
-  </style>
-</head>
-<body>
-  <div class="board">
-    <header>
-      <h1 style="margin:0; font-size:1.15rem; font-weight:700;">◈ ZothNet Mesh Bulletin Board</h1>
-      <span style="font-size:11px; font-weight:700;">P2P GOSSIP FEED</span>
-    </header>
-    <div class="post-box">
-      <input type="text" id="post-input" placeholder="Broadcast a bulletin to all mesh nodes...">
-      <button onclick="postBulletin()">Broadcast</button>
-    </div>
-    <div class="feed" id="feed">
-      <div class="item">
-        <div class="item-header"><span>ORIGIN: ZOTH-GENESIS</span><span>GENESIS</span></div>
-        <div>Mesh Bulletin Board initialized. Posts broadcast over 1,280-byte padded Sphinx onion mesh.</div>
-      </div>
-    </div>
-  </div>
-  <script>
-    function postBulletin() {
-      const input = document.getElementById('post-input');
-      const val = input.value.trim();
-      if (!val) return;
-      window.parent.postMessage({type: 'ZOTH_BROADCAST', message: '[BULLETIN] ' + val}, '*');
-      const feed = document.getElementById('feed');
-      const d = document.createElement('div');
-      d.className = 'item';
-      d.innerHTML = '<div class="item-header"><span>ORIGIN: THIS NODE (YOU)</span><span>' + new Date().toLocaleTimeString() + '</span></div><div>' + val + '</div>';
-      feed.prepend(d);
-      input.value = '';
     }
   </script>
 </body>
