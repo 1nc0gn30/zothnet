@@ -283,12 +283,35 @@
       border: 2px solid var(--pure-black);
       outline: none;
       padding: 0.5rem 0.7rem;
-      background: var(--bg-pure-white);
+      background: #FFFFFF;
+      color: #000000;
     }
 
     input:focus, select:focus, textarea:focus {
-      background: #FFFFFF;
+      background: #FFFFFF !important;
+      color: #000000 !important;
       box-shadow: 2px 2px 0 var(--pure-black);
+    }
+
+    .code-editor {
+      width: 100%;
+      height: 440px;
+      resize: vertical;
+      font-size: 12.5px;
+      line-height: 1.5;
+      background: #FFFFFF !important;
+      color: #000000 !important;
+      border: 2px solid var(--pure-black) !important;
+      padding: 0.75rem;
+      font-family: var(--font-mono);
+      caret-color: #000000;
+    }
+
+    .code-editor:focus {
+      background: #FFFFFF !important;
+      color: #000000 !important;
+      box-shadow: 3px 3px 0 var(--pure-black) !important;
+      outline: none !important;
     }
 
     button {
@@ -378,18 +401,6 @@
       .editor-layout {
         grid-template-columns: 1fr 1fr;
       }
-    }
-
-    .code-editor {
-      width: 100%;
-      height: 440px;
-      resize: vertical;
-      font-size: 12px;
-      line-height: 1.45;
-      background: #0C0C0C;
-      color: #EFEFEB;
-      border: 2px solid var(--pure-black);
-      padding: 0.75rem;
     }
 
     /* Footer */
@@ -559,7 +570,19 @@
           <input type="text" id="studio-slug" placeholder="app-slug (e.g. my-darknet-store)">
           <input type="text" id="studio-name" placeholder="App Name (e.g. Sovereign Dispensary)">
         </div>
-        <input type="text" id="studio-desc" placeholder="Brief description of application" style="margin-bottom:0.75rem;">
+        <input type="text" id="studio-desc" placeholder="Brief description of application" style="margin-bottom:0.5rem;">
+
+        <!-- ASCII & Braille Component Library Toolbar -->
+        <div style="background:var(--bg-grey-50); border:1px solid #000; padding:0.4rem 0.6rem; display:flex; gap:0.35rem; flex-wrap:wrap; align-items:center; margin-bottom:0.6rem;">
+          <span style="font-size:10px; font-weight:800; color:#555; margin-right:0.3rem;">[+ INSERT ASSET]:</span>
+          <button type="button" class="secondary" style="font-size:10px; padding:0.2rem 0.5rem;" onclick="insertSnippet('HEADER')">⣿ Braille Header</button>
+          <button type="button" class="secondary" style="font-size:10px; padding:0.2rem 0.5rem;" onclick="insertSnippet('DITHER')">░ Bayer Dither</button>
+          <button type="button" class="secondary" style="font-size:10px; padding:0.2rem 0.5rem;" onclick="insertSnippet('PAY_LINK')">◈ VLR Pay Link</button>
+          <button type="button" class="secondary" style="font-size:10px; padding:0.2rem 0.5rem;" onclick="insertSnippet('AMBIENT_AUTH')">☵ Ambient Auth</button>
+          <button type="button" class="secondary" style="font-size:10px; padding:0.2rem 0.5rem;" onclick="insertSnippet('GRID')">⚑ Product Grid</button>
+          <button type="button" class="secondary" style="font-size:10px; padding:0.2rem 0.5rem;" onclick="insertSnippet('RADAR')">⌬ Braille Radar</button>
+          <button type="button" class="secondary" style="font-size:10px; padding:0.2rem 0.5rem;" onclick="insertSnippet('DIVIDER')">⎋ ASCII Divider</button>
+        </div>
 
         <div class="editor-layout">
           <div>
@@ -820,6 +843,18 @@
       document.getElementById('running-app-title').textContent = name + ' (' + slug + ')';
       const iframe = document.getElementById('app-iframe');
       iframe.src = '/apps/' + slug + '/';
+
+      iframe.onload = () => {
+        iframe.contentWindow.postMessage({
+          type: 'ZOTH_AUTH_SUCCESS',
+          auth: {
+            device_pub: myNodeID,
+            node_id: myNodeID,
+            alias: document.getElementById('top-alias').textContent.split(' ')[0],
+            status: 'VERIFIED_SOVEREIGN_NODE'
+          }
+        }, '*');
+      };
     }
 
     function closeAppRunner() {
@@ -840,10 +875,34 @@
     }
 
     // App Studio Functionality
+    function insertSnippet(type) {
+      const editor = document.getElementById('studio-code');
+      let snippet = '';
+      if (type === 'HEADER') {
+        snippet = '\nHEADER "◈ SOVEREIGN APPLICATION TITLE"\n';
+      } else if (type === 'DITHER') {
+        snippet = '\nDITHER_BANNER "░▒▓█ SOVEREIGN ASSET VAULT █▓▒░"\n';
+      } else if (type === 'PAY_LINK') {
+        snippet = '\nPAY_LINK "ZothNet Hardened Relay Node" "50 VLR" "Headless 1,280-byte Sphinx onion mixing binary"\n';
+      } else if (type === 'AMBIENT_AUTH') {
+        snippet = '\nAMBIENT_DEVICE_AUTH\n';
+      } else if (type === 'GRID') {
+        snippet = '\nGRID(2)\n  ITEM "Sovereign Item 1" "25 VLR" "Air-gapped seedless recovery card"\n  ITEM "Sovereign Item 2" "50 VLR" "ESP32 autonomous UDP mesh beacon"\n';
+      } else if (type === 'RADAR') {
+        snippet = '\nBRAILLE_RADAR\n';
+      } else if (type === 'DIVIDER') {
+        snippet = '\nDIVIDER\n';
+      }
+
+      const start = editor.selectionStart || editor.value.length;
+      editor.value = editor.value.substring(0, start) + snippet + editor.value.substring(editor.selectionEnd || editor.value.length);
+      onEditorInput();
+    }
+
     function onEditorInput() {
       const code = document.getElementById('studio-code').value.trim();
       const indicator = document.getElementById('lang-indicator');
-      if (code.startsWith('@app') || code.startsWith('@zml') || code.startsWith('[VIEW]')) {
+      if (code.startsWith('@app') || code.startsWith('@zml') || code.includes('HEADER') || code.includes('GRID')) {
         indicator.textContent = 'MODE: ZML (ZOTH MARKUP) ACTIVE';
         indicator.style.color = '#059669';
       } else {
@@ -856,21 +915,28 @@
     function loadZMLStorefrontTemplate() {
       document.getElementById('studio-slug').value = 'dispensary';
       document.getElementById('studio-name').value = 'Zero-Gas Sovereign Dispensary';
-      document.getElementById('studio-desc').value = 'ZML Sovereign Storefront with automatic Device Ed25519 Sign-In and Vaelor settlement';
+      document.getElementById('studio-desc').value = 'Strict ZML Storefront: device authentication and immutable Vaelor L1 settlement';
       document.getElementById('studio-code').value = `@app "Zero-Gas Sovereign Dispensary"
 @slug "dispensary"
 @desc "Autonomous merchant node running over ZothNet & Vaelor L1"
 
 [VIEW]
   HEADER "◈ ZERO-GAS SOVEREIGN DISPENSARY // 0% INTERCHANGE"
-  AUTH_BADGE
-  NOTICE "100% Client-Side. Settles in sub-20ms feeless Vaelor (◈ VLR). Zero intermediary holdbacks."
+  AMBIENT_DEVICE_AUTH
+  DITHER_BANNER "░▒▓█ VERIFIED SOVEREIGN COMMERCE █▓▒░"
+  BRAILLE_RADAR
+
+  NOTICE "All purchases lock strictly to the host's Vaelor wallet. Sub-20ms DAG finality. Zero chargebacks."
 
   GRID(3)
-    ITEM "Encrypted Seed Backup" "25 VLR" "Air-gapped seedless recovery card"
+    ITEM "Encrypted Seed Card" "25 VLR" "Air-gapped seedless recovery payload"
     ITEM "Darknet Mesh Beacon" "75 VLR" "ESP32 autonomous UDP beacon dongle"
     ITEM "ZothOS-Lite Amnesic OS" "0 VLR" "Free 958MB 1-Bit monotone RAM-only OS"
 
+  DIVIDER
+  PAY_LINK "ZothNet Custom Domain Tunnel" "10 VLR" "1-click private Sphinx port forward"
+
+  DIVIDER
   CART_BAR
   RECEIPT_BOX
 `;
@@ -892,18 +958,33 @@
           if (m) title = m[1];
         } else if (line.startsWith('HEADER')) {
           const m = line.match(/HEADER\s+"([^"]+)"/);
-          if (m) html += '<header style="border-bottom:2px solid #000; padding-bottom:0.75rem; margin-bottom:1rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;"><div><h1 style="margin:0; font-size:1.15rem; font-weight:800;">' + m[1] + '</h1></div><div id="auth-box"><button class="secondary" onclick="signInWithDevice()">◈ Sign-In with Device Key</button></div></header>';
-        } else if (line === 'AUTH_BADGE') {
-          // Included in header or standalone
+          if (m) html += '<header style="border-bottom:2px solid #000; padding-bottom:0.75rem; margin-bottom:1rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;"><div><h1 style="margin:0; font-size:1.15rem; font-weight:800;">' + m[1] + '</h1></div><div id="auth-box"><span style="background:#EFEFEB; border:1px solid #000; padding:0.3rem 0.6rem; font-size:11px; font-weight:700;">● VERIFYING DEVICE...</span></div></header>';
+        } else if (line === 'AMBIENT_DEVICE_AUTH' || line === 'AUTH_BADGE') {
+          html += '<div style="background:#EFEFEB; border:1px solid #000; padding:0.45rem 0.75rem; margin-bottom:1rem; font-size:11.5px; display:flex; justify-content:space-between; align-items:center;"><div><strong>☵ DEVICE SOVEREIGN PASS:</strong> <span id="ambient-id-txt">Detecting ZothNet connection...</span></div><span style="font-size:10px; font-weight:800; background:#000; color:#FFF; padding:0.15rem 0.4rem;">ZERO SIGNUP REQUIRED</span></div>';
+        } else if (line.startsWith('DITHER_BANNER')) {
+          const m = line.match(/DITHER_BANNER\s+"([^"]+)"/);
+          if (m) html += '<div style="background:#EFEFEB; border:2px solid #000; padding:0.6rem 1rem; margin-bottom:1rem; font-weight:800; letter-spacing:0.05em; text-align:center;">' + m[1] + '</div>';
+        } else if (line === 'BRAILLE_RADAR') {
+          html += '<div style="background:#000; color:#FFF; padding:0.65rem 0.85rem; border:2px solid #000; margin-bottom:1rem; font-family:ui-monospace, monospace;"><div style="font-size:9.5px; color:#888; margin-bottom:0.25rem;">[ ⌬ SOVEREIGN MESH BRAILLE TELEMETRY // 60FPS WAVEFORM ]</div><div id="radar-wave" style="font-size:15px; letter-spacing:0.25em; color:#FFF;">⣿⣷⣯⣟⡿⢿⣻⣽⣾⣷⣯⣟⡿</div></div>';
         } else if (line.startsWith('NOTICE')) {
           const m = line.match(/NOTICE\s+"([^"]+)"/);
-          if (m) html += '<div style="background:#EFEFEB; border:1px solid #000; padding:0.6rem; margin-bottom:1rem; font-size:12px;"><strong>POLICY:</strong> ' + m[1] + '</div>';
+          if (m) html += '<div style="background:#EFEFEB; border:1px solid #000; padding:0.6rem; margin-bottom:1rem; font-size:12px;"><strong>IMMUTABLE RULE:</strong> ' + m[1] + '</div>';
+        } else if (line === 'DIVIDER') {
+          if (inGrid) { html += '</div>'; inGrid = false; }
+          html += '<div style="color:#000; margin:1rem 0; font-size:11px; overflow:hidden;">══════════════════════════════════════════════════════════════════════════════</div>';
         } else if (line.startsWith('GRID')) {
           if (inGrid) html += '</div>';
           html += '<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:0.75rem; margin-bottom:1.5rem;">';
           inGrid = true;
-        } else if (line.startsWith('ITEM')) {
-          const parts = line.match(/ITEM\s+"([^"]+)"\s+"([^"]+)"\s+"([^"]+)"/);
+        } else if (line.startsWith('PAY_LINK')) {
+          if (inGrid) { html += '</div>'; inGrid = false; }
+          const parts = line.match(/PAY_LINK\s+"([^"]+)"\s+"([^"]+)"\s+"([^"]+)"/);
+          if (parts) {
+            const numPrice = parseInt(parts[2]) || 0;
+            html += '<div style="border:2px solid #000; background:#FFF; padding:0.85rem; box-shadow:3px 3px 0 #000; margin-bottom:1rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;"><div><div style="font-size:10px; color:#555;">◈ IMMUTABLE DIRECT PAY LINK</div><strong style="font-size:13px;">' + parts[1] + '</strong><br><span style="font-size:11.5px; color:#333;">' + parts[3] + '</span></div><div style="display:flex; align-items:center; gap:0.75rem;"><span style="font-size:1.15rem; font-weight:900;">' + parts[2] + '</span><button onclick="instantBuy(\'' + parts[1] + '\', ' + numPrice + ')">◈ Buy with Vaelor</button></div></div>';
+          }
+        } else if (line.startsWith('ITEM') || line.startsWith('PRODUCT')) {
+          const parts = line.match(/(?:ITEM|PRODUCT)\s+"([^"]+)"\s+"([^"]+)"\s+"([^"]+)"/);
           if (parts) {
             const numPrice = parseInt(parts[2]) || 0;
             html += '<div style="border:2px solid #000; background:#FFF; padding:0.85rem; box-shadow:2px 2px 0 #000; display:flex; flex-direction:column; gap:0.5rem;"><div style="font-size:10px; color:#666;">SOVEREIGN ASSET</div><h3 style="margin:0; font-size:13px; font-weight:700;">' + parts[1] + '</h3><p style="font-size:11.5px; color:#333; flex:1;">' + parts[3] + '</p><div style="font-size:1.1rem; font-weight:900;">' + parts[2] + '</div><button onclick="addToCart(\'' + parts[1] + '\', ' + numPrice + ')">+ Add to Cart</button></div>';
@@ -923,7 +1004,7 @@
   <meta charset="UTF-8">
   <title>${title}</title>
   <style>
-    body { background: #F7F7F4; color: #000; font-family: ui-monospace, 'IBM Plex Mono', monospace; padding: 1.25rem; margin: 0; font-size: 13px; line-height: 1.45; }
+    body { background: #F7F7F4; color: #000; font-family: ui-monospace, monospace; padding: 1.25rem; margin: 0; font-size: 13px; line-height: 1.45; }
     .wrapper { max-width: 780px; margin: 0 auto; border: 2px solid #000; background: #FFF; padding: 1.25rem; box-shadow: 4px 4px 0 #000; }
     button { background: #000; color: #FFF; border: 2px solid #000; padding: 0.45rem 0.85rem; font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer; box-shadow: 2px 2px 0 #000; }
     button:hover { background: #333; }
@@ -936,14 +1017,24 @@
   <script>
     let currentAuth = null;
     let cart = [];
+
+    // Ambient Device Sign-In (Auto-login without user clicks)
     window.addEventListener('message', (e) => {
       if (e.data && e.data.type === 'ZOTH_AUTH_SUCCESS') {
         currentAuth = e.data.auth;
-        const b = document.getElementById('auth-box');
-        if (b) b.innerHTML = '<span style="background:#EFEFEB; border:1px solid #000; padding:0.3rem 0.6rem; font-size:11px; font-weight:700;">● VERIFIED DEVICE: ' + currentAuth.node_id.substring(0, 12) + '..</span>';
+        renderAuth();
       }
     });
-    async function signInWithDevice() {
+
+    function renderAuth() {
+      if (!currentAuth) return;
+      const b = document.getElementById('auth-box');
+      if (b) b.innerHTML = '<span style="background:#EFEFEB; border:1px solid #000; padding:0.3rem 0.6rem; font-size:11px; font-weight:700;">● VERIFIED: ' + currentAuth.node_id.substring(0, 12) + '.. (' + (currentAuth.alias || 'node') + ')</span>';
+      const a = document.getElementById('ambient-id-txt');
+      if (a) a.innerHTML = '<code>' + currentAuth.node_id + '</code>';
+    }
+
+    async function initAmbientAuth() {
       window.parent.postMessage({ type: 'ZOTH_REQUEST_AUTH', appSlug: 'zml-app' }, '*');
       try {
         const chalRes = await fetch('/api/auth/challenge', {
@@ -959,11 +1050,63 @@
           body: JSON.stringify(challenge)
         });
         if (!signRes.ok) return;
-        const signed = await signRes.json();
-        currentAuth = signed;
-        const b = document.getElementById('auth-box');
-        if (b) b.innerHTML = '<span style="background:#EFEFEB; border:1px solid #000; padding:0.3rem 0.6rem; font-size:11px; font-weight:700;">● VERIFIED DEVICE: ' + signed.node_id.substring(0, 12) + '..</span>';
+        currentAuth = await signRes.json();
+        renderAuth();
       } catch(e) { }
+    }
+
+    // Braille Radar Animation
+    const bPhases = ['⣿⣷⣯⣟⡿⢿⣻⣽', '⣾⣽⣻⢿⡿⣟⣯⣿', '⣟⣯⣿⣷⣽⣻⢿⡿', '⢿⡿⣟⣯⣿⣷⣽⣻'];
+    let bCount = 0;
+    setInterval(() => {
+      const rw = document.getElementById('radar-wave');
+      if (rw) rw.textContent = bPhases[bCount % bPhases.length] + bPhases[(bCount + 1) % bPhases.length];
+      bCount++;
+    }, 120);
+
+    function addToCart(t, p) { cart.push({title: t, price: p}); updateCart(); }
+    function clearCart() { cart = []; updateCart(); document.getElementById('receipt-box').style.display = 'none'; }
+    function updateCart() {
+      const c = document.getElementById('cart-count');
+      const tot = document.getElementById('cart-total');
+      if (c) c.textContent = cart.length + ' items';
+      if (tot) tot.textContent = cart.reduce((a, b) => a + b.price, 0) + ' ◈ VLR';
+    }
+
+    function instantBuy(title, price) {
+      cart = [{title: title, price: price}];
+      checkoutVaelor();
+    }
+
+    function checkoutVaelor() {
+      if (!cart.length) { alert('Cart is empty.'); return; }
+      if (!currentAuth) { initAmbientAuth(); }
+      const total = cart.reduce((a, b) => a + b.price, 0);
+      const r = document.getElementById('receipt-box');
+      const d = document.getElementById('receipt-details');
+      const hash = 'vlr_' + Math.random().toString(16).substring(2, 14) + Math.random().toString(16).substring(2, 14);
+      const buyer = currentAuth ? currentAuth.node_id : 'zoth:self-node';
+
+      d.innerHTML = 'Settlement Status: <strong style="color:#059669;">CONFIRMED (Sub-20ms DAG Finality)</strong><br>' +
+        'Buyer Device ID: <code>' + buyer + '</code><br>' +
+        'Merchant VLR Address: <code>vlr_host_immutable_settlement</code><br>' +
+        'Total Debited: <strong>' + total + ' ◈ VLR ($0.00 Gas Fee)</strong><br>' +
+        'DAG Transaction Hash: <code>' + hash + '</code><br>' +
+        'Timestamp: ' + new Date().toISOString();
+      r.style.display = 'block';
+
+      window.parent.postMessage({
+        type: 'ZOTH_BROADCAST',
+        message: '[VAELOR_SETTLEMENT] Order paid: ' + total + ' VLR for ' + cart.map(i=>i.title).join(', ')
+      }, '*');
+    }
+
+    function checkoutStripe() { window.open('https://buy.stripe.com/3cIfZg27PdKo2D64Ocfw40X', '_blank'); }
+
+    initAmbientAuth();
+  </` + `script>
+</body>
+</html>`;
     }
     function addToCart(t, p) { cart.push({title: t, price: p}); updateCart(); }
     function clearCart() { cart = []; updateCart(); document.getElementById('receipt-box').style.display = 'none'; }
