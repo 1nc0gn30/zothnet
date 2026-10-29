@@ -2116,11 +2116,63 @@
     let myAlias = 'node';
     let mySignPub = '';
 
+    function getTitleAndIconForUrl(url) {
+      if (url === 'zoth://radar' || url === 'zoth://mesh') return { title: 'Local Mesh Radar', icon: '📡' };
+      if (url === 'zoth://storefront') return { title: 'Sovereign Store', icon: '◈' };
+      if (url === 'zoth://studio') return { title: 'ZML Studio', icon: '🛠️' };
+      if (url === 'zoth://apps') return { title: 'App Directory', icon: '☵' };
+      if (url === 'zoth://keys') return { title: 'Keys & DAG', icon: '⌬' };
+      if (url.startsWith('zoth://search')) return { title: 'ZothSearch', icon: '🔍' };
+      if (url === 'zoth://dht') return { title: 'Network Inspector', icon: '📡' };
+      if (url === 'zoth://zoth-chat' || url === 'zoth://chat') return { title: 'ZothChat E2EE', icon: '💬' };
+      if (url === 'zoth://zoth-wallet' || url === 'zoth://wallet') return { title: 'ZothWallet DAG', icon: '◈' };
+      if (url === 'zoth://zoth-drive') return { title: 'ZothDrive Vault', icon: '💾' };
+      if (url === 'zoth://zoth-radio') return { title: 'ZothRadio Synth', icon: '📻' };
+      if (url === 'zoth://names') return { title: 'ZNS Sovereign Names', icon: '🏷️' };
+      if (url === 'zoth://apps/ghost-notes') return { title: 'Ghost Notes', icon: '⚡' };
+      if (url === 'zoth://apps/mesh-board') return { title: 'Mesh Board', icon: '📡' };
+      if (url.startsWith('zoth://apps/')) {
+        const slug = url.replace('zoth://apps/', '').split('/')[0];
+        return { title: slug.charAt(0).toUpperCase() + slug.slice(1), icon: '◈' };
+      }
+      if (url.includes('.zoth')) {
+        return { title: url.replace('zoth://', ''), icon: '🌐' };
+      }
+      return { title: url.replace('zoth://', ''), icon: '◈' };
+    }
+
+    function ensureTabExists(url) {
+      if (url === 'zoth://academy') return null;
+      let tab = document.querySelector(`.browser-tab[data-url="${url}"]`);
+      if (!tab) {
+        const info = getTitleAndIconForUrl(url);
+        const strip = document.getElementById('tab-strip') || document.querySelector('.browser-tab-bar');
+        const newTabBtn = document.querySelector('.btn-new-tab');
+        tab = document.createElement('div');
+        tab.className = 'browser-tab';
+        tab.setAttribute('data-url', url);
+        tab.onclick = () => navigateTo(url);
+        tab.innerHTML = `
+          <span class="tab-icon">${info.icon}</span>
+          <span>${escapeHtml(info.title)}</span>
+          <span class="tab-close" onclick="event.stopPropagation(); closeTab('${escapeHtml(url)}')">✕</span>
+        `;
+        if (newTabBtn && strip) {
+          strip.insertBefore(tab, newTabBtn);
+        } else if (strip) {
+          strip.appendChild(tab);
+        }
+      }
+      return tab;
+    }
+
     function navigateTo(url, addToHistory = true) {
       if (url === 'zoth://academy') {
         openAcademyCourse();
         return;
       }
+
+      ensureTabExists(url);
 
       const omnibar = document.getElementById('omnibar-input');
       scrambleDecode(omnibar, url, 200);
@@ -2249,10 +2301,21 @@
     }
 
     function closeTab(url) {
-      if (navHistory.length <= 1) return;
+      const allTabs = Array.from(document.querySelectorAll('.browser-tab:not([data-url="zoth://academy"])'));
+      if (allTabs.length <= 1) return;
       const tab = document.querySelector(`.browser-tab[data-url="${url}"]`);
-      if (tab) tab.remove();
-      navigateTo('zoth://radar');
+      if (!tab) return;
+      const idx = allTabs.indexOf(tab);
+      tab.remove();
+      if (navHistory[historyIndex] === url) {
+        const remaining = Array.from(document.querySelectorAll('.browser-tab:not([data-url="zoth://academy"])'));
+        const next = remaining[Math.min(idx, remaining.length - 1)] || remaining[0];
+        if (next) {
+          navigateTo(next.getAttribute('data-url'));
+        } else {
+          navigateTo('zoth://radar');
+        }
+      }
     }
 
     function loadCustomAppIntoViewport(slug) {
@@ -3583,6 +3646,64 @@
       const btn = e.target.closest('button, .browser-tab, .bookmark-item, .window-dot, .search-filter-pill');
       if (btn && window.tactileAudio) {
         window.tactileAudio.click();
+      }
+    });
+
+    // Global Sovereign Desktop Keyboard Shortcuts
+    document.addEventListener('keydown', (e) => {
+      // Ctrl+L or Cmd+L -> Focus and select Omnibar
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'l') {
+        e.preventDefault();
+        const omnibar = document.getElementById('omnibar-input');
+        if (omnibar) {
+          omnibar.focus();
+          omnibar.select();
+        }
+        return;
+      }
+
+      // Ctrl+T or Cmd+T -> New Tab (opens App Directory)
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 't') {
+        e.preventDefault();
+        navigateTo('zoth://apps');
+        return;
+      }
+
+      // Ctrl+W or Cmd+W -> Close current tab
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'w') {
+        e.preventDefault();
+        const cur = navHistory[historyIndex] || 'zoth://radar';
+        closeTab(cur);
+        return;
+      }
+
+      // Ctrl+R or F5 -> Reload current page
+      if (((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'r') || e.key === 'F5') {
+        e.preventDefault();
+        reloadCurrentPage();
+        return;
+      }
+
+      // Alt+Left or Cmd+[ -> History Back
+      if ((e.altKey && e.key === 'ArrowLeft') || ((e.ctrlKey || e.metaKey) && e.key === '[')) {
+        e.preventDefault();
+        historyBack();
+        return;
+      }
+
+      // Alt+Right or Cmd+] -> History Forward
+      if ((e.altKey && e.key === 'ArrowRight') || ((e.ctrlKey || e.metaKey) && e.key === ']')) {
+        e.preventDefault();
+        historyForward();
+        return;
+      }
+
+      // Escape -> Close Academy modal or any open popup
+      if (e.key === 'Escape') {
+        closeAcademyCourse();
+        closeStrictMerchantModal();
+        const hexDrawer = document.getElementById('hex-dump-drawer');
+        if (hexDrawer) hexDrawer.style.display = 'none';
       }
     });
 

@@ -527,9 +527,50 @@ async function run() {
     console.log(`  [ACADEMY 10-CHAPTER WALKTHROUGH] passed=${acadPassed} stars=${acadState0.starCount} closed=${acadClosed} newErrors=${errAcad1 - errAcad0}`);
 
     // =========================================================================
+    // 6. Dynamic Browser Tab Management & Keyboard Navigation Verification
+    // =========================================================================
+    console.log('\n--- 6. Dynamic Tab Management & Keyboard Shortcuts Verification ---');
+    const tabState0 = await evaluate(`
+      (function() {
+        const initialTabs = document.querySelectorAll('.browser-tab').length;
+        // 1. Navigate to uncached route: zoth://zoth-drive
+        navigateTo('zoth://zoth-drive');
+        const driveTab = document.querySelector('.browser-tab[data-url="zoth://zoth-drive"]');
+        const hasDriveTab = !!driveTab;
+
+        // 2. Navigate to another route: zoth://names
+        navigateTo('zoth://names');
+        const namesTab = document.querySelector('.browser-tab[data-url="zoth://names"]');
+        const hasNamesTab = !!namesTab;
+
+        // 3. Close the names tab
+        closeTab('zoth://names');
+        const namesTabAfterClose = document.querySelector('.browser-tab[data-url="zoth://names"]');
+        const isClosed = !namesTabAfterClose;
+
+        // 4. Test keyboard shortcuts dispatch (Escape key and Ctrl+L)
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'l', ctrlKey: true }));
+
+        return {
+          initialTabs,
+          hasDriveTab,
+          hasNamesTab,
+          isClosed,
+          currentActiveUrl: navHistory[historyIndex]
+        };
+      })()
+    `);
+
+    const tabsPassed = tabState0.hasDriveTab && tabState0.hasNamesTab && tabState0.isClosed;
+    results.dynamicTabVerification = { ...tabState0, passed: tabsPassed };
+    if (!tabsPassed) results.allPassed = false;
+    console.log(`  [DYNAMIC TABS] passed=${tabsPassed} driveTabAdded=${tabState0.hasDriveTab} namesTabAdded=${tabState0.hasNamesTab} tabClosed=${tabState0.isClosed}`);
+
+    // =========================================================================
     // Final Summary
     // =========================================================================
-    console.log('\n--- 6. Verification Results Summary ---');
+    console.log('\n--- 7. Verification Results Summary ---');
     console.log(`Total Console Errors: ${results.consoleErrors.length}`);
     console.log(`Total Uncaught Exceptions: ${results.uncaughtExceptions.length}`);
     console.log(`Screenshots Captured: ${results.screenshots.length}`);
