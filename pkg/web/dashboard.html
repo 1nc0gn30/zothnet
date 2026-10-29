@@ -984,6 +984,11 @@
           <span>Keys & Vaelor DAG</span>
           <span class="tab-close" onclick="event.stopPropagation(); closeTab('zoth://keys')">✕</span>
         </div>
+        <div class="browser-tab" data-url="zoth://search" onclick="navigateTo('zoth://search')">
+          <span class="tab-icon">🔍</span>
+          <span>ZothSearch</span>
+          <span class="tab-close" onclick="event.stopPropagation(); closeTab('zoth://search')">✕</span>
+        </div>
         <div class="browser-tab" data-url="zoth://academy" onclick="openAcademyCourse()" style="border-color:#FFE600; color:#FFE600;">
           <span class="tab-icon">📖</span>
           <span>Mesh Academy</span>
@@ -1020,6 +1025,7 @@
     <!-- Quick Jump Bookmark Ribbon -->
     <div class="browser-bookmark-ribbon">
       <span class="bookmark-label">FAVORITES:</span>
+      <div class="bookmark-item" style="color:var(--neon-emerald); font-weight:800;" onclick="navigateTo('zoth://search')">🔍 ZothSearch</div>
       <div class="bookmark-item" style="background:rgba(255, 230, 0, 0.15); border:1px solid #FFE600; color:#FFE600; font-weight:800;" onclick="openAcademyCourse()">📖 Mesh Academy (How to Use)</div>
       <div class="bookmark-item" onclick="navigateTo('zoth://storefront')">◈ Sovereign Store</div>
       <div class="bookmark-item" onclick="navigateTo('zoth://apps/ghost-notes')">⚡ Ghost Notes</div>
@@ -1242,6 +1248,57 @@
         </div>
       </div>
 
+      <!-- =======================================================================
+           PAGE: ZOTHSEARCH ENGINE (zoth://search)
+           ======================================================================= -->
+      <div id="page-search" class="page-view">
+        <div class="card" style="border-color:var(--neon-emerald); box-shadow:0 0 25px rgba(0,255,163,0.12);">
+          <div class="card-header">
+            <div style="display:flex; align-items:center; gap:0.5rem;">
+              <span style="color:var(--neon-emerald); font-size:16px;">🔍</span>
+              <span>ZOTHSEARCH // DECENTRALIZED MESH INDEXER</span>
+            </div>
+            <span style="font-size:10px; color:var(--neon-emerald);">● ZERO LOGS • ZERO TRACKING • CLIENT-SIDE & PEER GOSSIP</span>
+          </div>
+
+          <!-- Hero Search Box -->
+          <div style="display:flex; gap:0.5rem; margin-top:0.25rem;">
+            <input type="text" id="zoth-search-input" placeholder="Search darknet apps, storefronts, products, or peer nodes..." style="flex:1; font-size:14px; padding:0.75rem 1rem; border-color:var(--neon-cyan) !important;" onkeydown="if(event.key==='Enter')triggerSearch()">
+            <button class="primary" onclick="triggerSearch()" style="font-size:13px; padding:0.75rem 1.4rem;">Search Mesh</button>
+            <button class="secondary" onclick="clearSearch()" style="font-size:12px; padding:0.75rem 1rem;">Clear</button>
+          </div>
+
+          <!-- Filter Pills & Trending Suggestions -->
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; font-size:11px; margin-top:0.25rem;">
+            <div style="display:flex; gap:0.35rem; align-items:center; flex-wrap:wrap;">
+              <span style="color:var(--text-dim); font-weight:700;">FILTER:</span>
+              <button type="button" class="search-filter-pill primary" data-filter="all" onclick="setSearchFilter('all', this)" style="padding:0.25rem 0.55rem; font-size:10.5px;">All Results</button>
+              <button type="button" class="search-filter-pill secondary" data-filter="product" onclick="setSearchFilter('product', this)" style="padding:0.25rem 0.55rem; font-size:10.5px;">🛒 Products</button>
+              <button type="button" class="search-filter-pill secondary" data-filter="app" onclick="setSearchFilter('app', this)" style="padding:0.25rem 0.55rem; font-size:10.5px;">⚡ Apps & Tools</button>
+              <button type="button" class="search-filter-pill secondary" data-filter="node" onclick="setSearchFilter('node', this)" style="padding:0.25rem 0.55rem; font-size:10.5px;">📡 Peers & Nodes</button>
+            </div>
+            <div style="display:flex; gap:0.4rem; align-items:center; flex-wrap:wrap;">
+              <span style="color:var(--text-dim); font-weight:700;">POPULAR:</span>
+              <span style="color:var(--neon-cyan); cursor:pointer; text-decoration:underline;" onclick="quickSearch('storefront')">Storefront</span>
+              <span style="color:var(--neon-cyan); cursor:pointer; text-decoration:underline;" onclick="quickSearch('seed card')">Seed Card</span>
+              <span style="color:var(--neon-cyan); cursor:pointer; text-decoration:underline;" onclick="quickSearch('ghost notes')">Ghost Notes</span>
+              <span style="color:var(--neon-cyan); cursor:pointer; text-decoration:underline;" onclick="quickSearch('beacon')">Beacon</span>
+              <span style="color:var(--neon-cyan); cursor:pointer; text-decoration:underline;" onclick="quickSearch('calculator')">Calc</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Search Results Telemetry & List -->
+        <div style="display:flex; justify-content:space-between; align-items:center; font-size:11px; color:var(--text-muted); font-family:var(--font-mono); padding:0 0.25rem;">
+          <span id="search-results-stats">Ready to search. Indexing local apps and mesh peers...</span>
+          <span style="color:var(--neon-emerald);">◈ ZERO CLOUD SERVERS</span>
+        </div>
+
+        <div id="search-results-container" style="display:flex; flex-direction:column; gap:0.75rem;">
+          <!-- Dynamically populated search cards -->
+        </div>
+      </div>
+
     </div>
 
     <!-- Browser Status Bar -->
@@ -1417,6 +1474,14 @@
         fetchCatalog();
       } else if (url === 'zoth://keys') {
         document.getElementById('page-keys').classList.add('active');
+      } else if (url.startsWith('zoth://search')) {
+        document.getElementById('page-search').classList.add('active');
+        let q = '';
+        if (url.includes('?q=')) {
+          q = decodeURIComponent(url.split('?q=')[1].split('&')[0]);
+        }
+        document.getElementById('zoth-search-input').value = q;
+        executeSearch(q);
       } else if (url.startsWith('zoth://apps/') || url.startsWith('zoth://')) {
         const slug = url.replace('zoth://apps/', '').replace('zoth://', '').split('/')[0];
         loadCustomAppIntoViewport(slug);
@@ -1432,11 +1497,22 @@
     function handleOmnibarSubmit() {
       const val = document.getElementById('omnibar-input').value.trim();
       if (!val) return;
-      let target = val;
-      if (!target.startsWith('zoth://') && !target.startsWith('http://') && !target.startsWith('https://')) {
-        target = 'zoth://' + target;
+
+      const directPages = ['radar', 'storefront', 'studio', 'apps', 'keys', 'search', 'mesh', 'academy'];
+      const stripped = val.replace('zoth://', '').replace('/', '');
+
+      if (val.startsWith('http://') || val.startsWith('https://')) {
+        navigateTo(val);
+      } else if (directPages.includes(stripped)) {
+        navigateTo('zoth://' + stripped);
+      } else if (val.startsWith('zoth://apps/')) {
+        navigateTo(val);
+      } else if (!val.includes(' ') && val.startsWith('zoth://')) {
+        navigateTo(val);
+      } else {
+        // Natural language query or keywords -> Route to ZothSearch!
+        navigateTo('zoth://search?q=' + encodeURIComponent(val));
       }
-      navigateTo(target);
     }
 
     function historyBack() {
@@ -1488,6 +1564,110 @@
           }
         }, '*');
       };
+    }
+
+    // =========================================================================
+    // ZOTHSEARCH DECENTRALIZED MESH INDEXER & SEARCH ENGINE
+    // =========================================================================
+    let currentSearchFilter = 'all';
+    let lastSearchResults = [];
+
+    function setSearchFilter(filter, btn) {
+      currentSearchFilter = filter;
+      document.querySelectorAll('.search-filter-pill').forEach(b => {
+        b.classList.remove('primary');
+        b.classList.add('secondary');
+      });
+      if (btn) {
+        btn.classList.remove('secondary');
+        btn.classList.add('primary');
+      }
+      renderSearchResults(lastSearchResults);
+    }
+
+    function quickSearch(term) {
+      document.getElementById('zoth-search-input').value = term;
+      triggerSearch();
+    }
+
+    function triggerSearch() {
+      const q = document.getElementById('zoth-search-input').value.trim();
+      navigateTo('zoth://search?q=' + encodeURIComponent(q));
+    }
+
+    function clearSearch() {
+      document.getElementById('zoth-search-input').value = '';
+      executeSearch('');
+    }
+
+    async function executeSearch(query) {
+      const stats = document.getElementById('search-results-stats');
+      if (!stats) return;
+      stats.textContent = 'Querying local mesh index and peer catalogs...';
+
+      try {
+        const res = await fetch('/api/search?q=' + encodeURIComponent(query));
+        const data = await res.json();
+        lastSearchResults = data.results || [];
+        stats.textContent = `Found ${lastSearchResults.length} result(s) across mesh in ${data.took_ms || 1}ms • Query: "${escapeHtml(query)}"`;
+        renderSearchResults(lastSearchResults);
+      } catch (err) {
+        stats.textContent = 'Search indexer error: ' + err.message;
+      }
+    }
+
+    function renderSearchResults(results) {
+      const container = document.getElementById('search-results-container');
+      if (!container) return;
+      container.innerHTML = '';
+
+      let filtered = results;
+      if (currentSearchFilter !== 'all') {
+        filtered = results.filter(r => r.type === currentSearchFilter);
+      }
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="card" style="text-align:center; padding:2.5rem 1rem; color:var(--text-muted);">
+            <div style="font-size:2rem; margin-bottom:0.5rem;">🔍</div>
+            <div style="font-size:14px; font-weight:700; color:var(--text-main);">No matching mesh results found</div>
+            <div style="font-size:11.5px; color:var(--text-dim); margin-top:0.35rem;">Try searching for "storefront", "seed card", "ghost notes", or "beacon"</div>
+          </div>
+        `;
+        return;
+      }
+
+      filtered.forEach(r => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.style.cssText = 'border-color:var(--border-bright); background:#0E1424;';
+
+        let typeBadge = '<span style="background:rgba(0,255,163,0.15); border:1px solid #00FFA3; color:#00FFA3; font-size:10px; font-weight:800; padding:0.15rem 0.45rem; border-radius:4px;">⚡ DECENTRALIZED APP</span>';
+        if (r.type === 'product') {
+          typeBadge = `<span style="background:rgba(255,184,0,0.15); border:1px solid #FFB800; color:#FFB800; font-size:10px; font-weight:800; padding:0.15rem 0.45rem; border-radius:4px;">🛒 PRODUCT • ${escapeHtml(r.price)}</span>`;
+        } else if (r.type === 'node') {
+          typeBadge = '<span style="background:rgba(0,229,255,0.15); border:1px solid #00E5FF; color:#00E5FF; font-size:10px; font-weight:800; padding:0.15rem 0.45rem; border-radius:4px;">📡 PEER RELAY</span>';
+        }
+
+        card.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+            <div style="display:flex; align-items:center; gap:0.5rem;">
+              <span style="font-size:16px;">${r.icon || '◈'}</span>
+              <strong style="font-size:14px; color:var(--text-main); font-family:var(--font-sans);">${escapeHtml(r.title)}</strong>
+              ${typeBadge}
+            </div>
+            <span style="font-family:var(--font-mono); font-size:11px; color:var(--neon-cyan);">${r.url}</span>
+          </div>
+          <p style="font-size:12px; color:var(--text-muted); margin:0;">${escapeHtml(r.snippet)}</p>
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-top:0.25rem;">
+            <span style="font-size:10px; color:var(--text-dim); font-family:var(--font-mono);">Source: ${escapeHtml(r.author || 'Local Node')}</span>
+            <div style="display:flex; gap:0.4rem;">
+              ${r.type === 'product' ? `<button class="primary" style="font-size:11px; padding:0.35rem 0.75rem;" onclick="navigateTo('${r.url}')">◈ View & Buy</button>` : `<button class="primary" style="font-size:11px; padding:0.35rem 0.75rem;" onclick="navigateTo('${r.url}')">◈ Open in Browser</button>`}
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
     }
 
     // =========================================================================

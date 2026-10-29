@@ -56,6 +56,7 @@ func (s *Server) Start() error {
 	mux.HandleFunc("/api/apps", s.handleListApps)
 	mux.HandleFunc("/api/apps/save", s.handleSaveApp)
 	mux.HandleFunc("/api/apps/delete", s.handleDeleteApp)
+	mux.HandleFunc("/api/search", s.handleSearch)
 	if s.appManager != nil {
 		mux.Handle("/apps/", s.appManager)
 	}
@@ -157,6 +158,51 @@ func (s *Server) handleDeleteApp(w http.ResponseWriter, r *http.Request) {
 	}
 	w.Header().Set("Content-Type", "application/json")
 	_ = json.NewEncoder(w).Encode(map[string]string{"status": "deleted"})
+}
+
+func (s *Server) handleSearch(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+	query := r.URL.Query().Get("q")
+	start := time.Now()
+
+	var results []apps.SearchResult
+	if s.appManager != nil {
+		var err error
+		results, err = s.appManager.Search(query)
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+	}
+
+	// Check if active peers match query
+	if query != "" && s.node != nil {
+		qLower := strings.ToLower(query)
+		for _, p := range s.node.GetPeers() {
+			if strings.Contains(strings.ToLower(p.Alias), qLower) || strings.Contains(strings.ToLower(p.NodeID), qLower) {
+				results = append(results, apps.SearchResult{
+					Type:       "node",
+					Title:      p.Alias + " (Relay Node)",
+					Slug:       p.NodeID,
+					URL:        "zoth://radar",
+					Snippet:    fmt.Sprintf("Direct mesh peer at %s • Public key: %s", p.Endpoint, p.NodeID),
+					Author:     p.Alias,
+					Icon:       "📡",
+					MatchScore: 80,
+				})
+			}
+		}
+	}
+
+	tookMs := time.Since(start).Milliseconds()
+	resp := map[string]interface{}{
+		"query":   query,
+		"results": results,
+		"count":   len(results),
+		"took_ms": tookMs,
+	}
+
+	_ = json.NewEncoder(w).Encode(resp)
 }
 
 func (s *Server) handleAuthChallenge(w http.ResponseWriter, r *http.Request) {

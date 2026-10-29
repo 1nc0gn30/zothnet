@@ -6,6 +6,8 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"regexp"
+	"sort"
 	"strings"
 	"time"
 
@@ -23,6 +25,19 @@ type AppManifest struct {
 	IconBraille string    `json:"icon_braille"`
 	CreatedAt   time.Time `json:"created_at"`
 	UpdatedAt   time.Time `json:"updated_at"`
+}
+
+// SearchResult represents an indexed entity found by ZothSearch
+type SearchResult struct {
+	Type       string `json:"type"` // "app", "product", "site", "node"
+	Title      string `json:"title"`
+	Slug       string `json:"slug"`
+	URL        string `json:"url"`
+	Snippet    string `json:"snippet"`
+	Price      string `json:"price,omitempty"`
+	Author     string `json:"author,omitempty"`
+	Icon       string `json:"icon"`
+	MatchScore int    `json:"match_score"`
 }
 
 // Manager handles decentralized ZothApps storage and serving
@@ -136,6 +151,231 @@ func (m *Manager) DeleteApp(slug string) error {
 		return fmt.Errorf("cannot delete default welcome app")
 	}
 	return os.RemoveAll(filepath.Join(m.baseDir, slug))
+}
+
+// Search executes local full-text search across installed app manifests, HTML headings, and product catalogs
+func (m *Manager) Search(query string) ([]SearchResult, error) {
+	q := strings.TrimSpace(strings.ToLower(query))
+	if q == "" {
+		apps, err := m.List()
+		if err != nil {
+			return nil, err
+		}
+		var results []SearchResult
+		for _, a := range apps {
+			results = append(results, SearchResult{
+				Type:       "app",
+				Title:      a.Name,
+				Slug:       a.Slug,
+				URL:        "zoth://" + a.Slug,
+				Snippet:    a.Description,
+				Author:     a.Author,
+				Icon:       a.IconBraille,
+				MatchScore: 10,
+			})
+		}
+		return results, nil
+	}
+
+	terms := strings.Fields(q)
+	entries, err := os.ReadDir(m.baseDir)
+	if err != nil {
+		return nil, err
+	}
+
+	var results []SearchResult
+	seen := make(map[string]bool)
+
+	// Regex for extracting ZML products or HTML product cards
+	productRegex := regexp.MustCompile(`(?i)(?:ITEM|PRODUCT)\s+"([^"]+)"\s+"([^"]+)"\s+"([^"]+)"`)
+	titleRegex := regexp.MustCompile(`(?i)<title[^>]*>(.*?)</title>`)
+	h1Regex := regexp.MustCompile(`(?i)<h[1-3][^>]*>(.*?)</h[1-3]>`)
+
+	for _, entry := range entries {
+		if !entry.IsDir() {
+			continue
+		}
+		slug := entry.Name()
+		appDir := filepath.Join(m.baseDir, slug)
+
+		// 1. Read manifest.json
+		manifestPath := filepath.Join(appDir, "manifest.json")
+		var mf AppManifest
+		if data, err := os.ReadFile(manifestPath); err == nil {
+			_ = json.Unmarshal(data, &mf)
+		} else {
+			mf = AppManifest{
+				Slug:        slug,
+				Name:        strings.Title(slug),
+				Description: "ZothNet Decentralized Application",
+				IconBraille: "◈",
+			}
+		}
+
+		score := 0
+		matchedField := ""
+		slugLower := strings.ToLower(slug)
+		nameLower := strings.ToLower(mf.Name)
+		descLower := strings.ToLower(mf.Description)
+
+		for _, term := range terms {
+			if strings.Contains(slugLower, term) {
+				score += 50
+				matchedField = "Slug: zoth://" + slug
+			}
+			if strings.Contains(nameLower, term) {
+				score += 40
+				matchedField = mf.Name
+			}
+			if strings.Contains(descLower, term) {
+				score += 20
+				matchedField = mf.Description
+			}
+		}
+
+		// 2. Read index.html for products and page contents
+		indexPath := filepath.Join(appDir, "index.html")
+		if contentBytes, err := os.ReadFile(indexPath); err == nil {
+			content := string(contentBytes)
+			contentLower := strings.ToLower(content)
+
+			// Match page title
+			if tMatches := titleRegex.FindStringSubmatch(content); len(tMatches) > 1 {
+				for _, term := range terms {
+					if strings.Contains(strings.ToLower(tMatches[1]), term) {
+						score += 25
+					}
+				}
+			}
+
+			// Match H1/H2 headings
+			if hMatches := h1Regex.FindAllStringSubmatch(content, -1); len(hMatches) > 0 {
+				for _, hm := range hMatches {
+					if len(hm) > 1 {
+						cleanH := stripHTML(hm[1])
+						for _, term := range terms {
+							if strings.Contains(strings.ToLower(cleanH), term) {
+								score += 15
+								if matchedField == "" {
+									matchedField = cleanH
+								}
+							}
+						}
+					}
+				}
+			}
+
+			// Scan for discrete product items (ZML format)
+			matches := productRegex.FindAllStringSubmatch(content, -1)
+			for _, m := range matches {
+				if len(m) >= 4 {
+					itemTitle := m[1]
+					itemPrice := m[2]
+					itemDesc := m[3]
+
+					itemScore := 0
+					itemLower := strings.ToLower(itemTitle + " " + itemDesc)
+					for _, term := range terms {
+						if strings.Contains(itemLower, term) {
+							itemScore += 60
+						}
+					}
+					if itemScore > 0 {
+						key := slug + ":" + itemTitle
+						if !seen[key] {
+							seen[key] = true
+							results = append(results, SearchResult{
+								Type:       "product",
+								Title:      itemTitle,
+								Slug:       slug,
+								URL:        "zoth://" + slug,
+								Snippet:    itemDesc,
+								Price:      itemPrice,
+								Author:     mf.Name,
+								Icon:       "🪙",
+								MatchScore: itemScore + 10,
+							})
+						}
+					}
+				}
+			}
+
+			// Scan for HTML catalog product cards
+			htmlCardRegex := regexp.MustCompile(`(?s)<h3>(.*?)</h3>\s*<p>(.*?)</p>\s*<div class="price">(.*?)</div>`)
+			htmlMatches := htmlCardRegex.FindAllStringSubmatch(content, -1)
+			for _, hm := range htmlMatches {
+				if len(hm) >= 4 {
+					itemTitle := stripHTML(hm[1])
+					itemDesc := stripHTML(hm[2])
+					itemPrice := stripHTML(hm[3])
+
+					itemScore := 0
+					itemLower := strings.ToLower(itemTitle + " " + itemDesc)
+					for _, term := range terms {
+						if strings.Contains(itemLower, term) {
+							itemScore += 60
+						}
+					}
+					if itemScore > 0 {
+						key := slug + ":" + itemTitle
+						if !seen[key] {
+							seen[key] = true
+							results = append(results, SearchResult{
+								Type:       "product",
+								Title:      itemTitle,
+								Slug:       slug,
+								URL:        "zoth://" + slug,
+								Snippet:    itemDesc,
+								Price:      itemPrice,
+								Author:     mf.Name,
+								Icon:       "🪙",
+								MatchScore: itemScore + 15,
+							})
+						}
+					}
+				}
+			}
+
+			// General full text match
+			for _, term := range terms {
+				if strings.Contains(contentLower, term) && score == 0 {
+					score += 10
+				}
+			}
+		}
+
+		if score > 0 {
+			key := "app:" + slug
+			if !seen[key] {
+				seen[key] = true
+				snippet := mf.Description
+				if matchedField != "" && matchedField != mf.Description {
+					snippet = mf.Description + " • Found in: " + matchedField
+				}
+				results = append(results, SearchResult{
+					Type:       "app",
+					Title:      mf.Name,
+					Slug:       slug,
+					URL:        "zoth://" + slug,
+					Snippet:    snippet,
+					Author:     mf.Author,
+					Icon:       mf.IconBraille,
+					MatchScore: score,
+				})
+			}
+		}
+	}
+
+	sort.Slice(results, func(i, j int) bool {
+		return results[i].MatchScore > results[j].MatchScore
+	})
+
+	return results, nil
+}
+
+func stripHTML(input string) string {
+	r := regexp.MustCompile(`<[^>]*>`)
+	return strings.TrimSpace(r.ReplaceAllString(input, ""))
 }
 
 // ServeHTTP provides secure static file serving for sandboxed apps
