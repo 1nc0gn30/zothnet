@@ -433,6 +433,8 @@ func (m *Manager) seedDefaultApps() error {
 	m.seedApp("zoth-radio", "ZothRadio Darknet Synth", "Cybernetic generative synthesizer, procedural ambient drone player, and real-time frequency visualizer", "📻", starterAppZothRadio)
 	// 7. ZothChat E2EE Messenger
 	m.seedApp("zoth-chat", "ZothChat E2EE Messenger", "Sovereign end-to-end encrypted direct messenger with 3-hop Sphinx mixnet onion routing, burn timers, and panic wipe", "💬", starterAppZothChat)
+	// 8. ZothWallet Feeless L1 DAG Explorer
+	m.seedApp("zoth-wallet", "ZothWallet & DAG Explorer", "Feeless Vaelor L1 account lattice wallet with interactive DAG visualizer and instant P2P settlement", "◈", starterAppZothWallet)
 	return nil
 }
 
@@ -457,7 +459,7 @@ func (m *Manager) seedApp(slug, name, desc, icon, html string) {
 	} else if slug == "storefront" {
 		// Ensure storefront catalog contains latest sovereign applications
 		if data, err := os.ReadFile(indexPath); err == nil {
-			if !strings.Contains(string(data), "ZothChat E2EE Messenger") {
+			if !strings.Contains(string(data), "ZothWallet & DAG Explorer") {
 				_ = os.WriteFile(indexPath, []byte(html), 0644)
 			}
 		}
@@ -827,6 +829,14 @@ const starterAppStorefront = `<!DOCTYPE html>
         <p>Sovereign end-to-end encrypted direct messaging with 3-hop Sphinx mixnet onion routing, ephemeral burn timers, and amnesic panic wipe.</p>
         <div class="price">0 ◈ VLR (FREE)</div>
         <button onclick="addToCart('ZothChat E2EE Messenger', 0)">+ Add to Cart</button>
+      </div>
+
+      <div class="card">
+        <div class="card-category">FINANCIAL INFRASTRUCTURE</div>
+        <h3>ZothWallet & DAG Explorer</h3>
+        <p>Feeless Vaelor L1 account lattice wallet with interactive SVG DAG visualizer, testnet faucet, and instant P2P settlement.</p>
+        <div class="price">0 ◈ VLR (FREE)</div>
+        <button onclick="addToCart('ZothWallet & DAG Explorer', 0)">+ Add to Cart</button>
       </div>
     </div>
 

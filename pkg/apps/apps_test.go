@@ -41,6 +41,7 @@ func TestManager_SeedDefaultApps(t *testing.T) {
 		"zoth-drive",
 		"zoth-radio",
 		"zoth-chat",
+		"zoth-wallet",
 	}
 
 	for _, slug := range expectedSlugs {
@@ -65,13 +66,14 @@ func TestManager_SeedDefaultApps(t *testing.T) {
 		t.Fatalf("mgr.List failed: %v", err)
 	}
 
-	if len(apps) < 7 {
-		t.Errorf("expected at least 7 apps, got %d", len(apps))
+	if len(apps) < 8 {
+		t.Errorf("expected at least 8 apps, got %d", len(apps))
 	}
 
 	foundDrive := false
 	foundRadio := false
 	foundChat := false
+	foundWallet := false
 	for _, a := range apps {
 		if a.Slug == "zoth-drive" {
 			foundDrive = true
@@ -100,6 +102,15 @@ func TestManager_SeedDefaultApps(t *testing.T) {
 				t.Errorf("unexpected icon for zoth-chat: %s", a.IconBraille)
 			}
 		}
+		if a.Slug == "zoth-wallet" {
+			foundWallet = true
+			if a.Name != "ZothWallet & DAG Explorer" {
+				t.Errorf("unexpected name for zoth-wallet: %s", a.Name)
+			}
+			if a.IconBraille != "◈" {
+				t.Errorf("unexpected icon for zoth-wallet: %s", a.IconBraille)
+			}
+		}
 	}
 
 	if !foundDrive {
@@ -110,6 +121,9 @@ func TestManager_SeedDefaultApps(t *testing.T) {
 	}
 	if !foundChat {
 		t.Errorf("zoth-chat not found in mgr.List()")
+	}
+	if !foundWallet {
+		t.Errorf("zoth-wallet not found in mgr.List()")
 	}
 }
 
@@ -315,5 +329,50 @@ func TestManager_ServeHTTP(t *testing.T) {
 	}
 	if !strings.Contains(rrChat.Body.String(), "ZothChat") {
 		t.Errorf("expected response to contain ZothChat")
+	}
+
+	// Test serving zoth-wallet
+	reqWallet := httptest.NewRequest("GET", "/apps/zoth-wallet/", nil)
+	rrWallet := httptest.NewRecorder()
+	mgr.ServeHTTP(rrWallet, reqWallet)
+
+	if rrWallet.Code != http.StatusOK {
+		t.Errorf("expected 200 OK for /apps/zoth-wallet/, got %d", rrWallet.Code)
+	}
+	if !strings.Contains(rrWallet.Body.String(), "ZothWallet") {
+		t.Errorf("expected response to contain ZothWallet")
+	}
+}
+
+func TestManager_Search_ZothWallet(t *testing.T) {
+	tempDir, err := os.MkdirTemp("", "zothnet_apps_search_wallet_*")
+	if err != nil {
+		t.Fatalf("failed to create temp dir: %v", err)
+	}
+	defer os.RemoveAll(tempDir)
+
+	id := createTestIdentity(t)
+	mgr, err := NewManager(id, tempDir)
+	if err != nil {
+		t.Fatalf("NewManager failed: %v", err)
+	}
+
+	results, err := mgr.Search("vaelor")
+	if err != nil {
+		t.Fatalf("Search failed: %v", err)
+	}
+
+	foundWallet := false
+	for _, r := range results {
+		if r.Slug == "zoth-wallet" {
+			foundWallet = true
+			if !strings.Contains(r.Title, "ZothWallet") {
+				t.Errorf("expected title to contain ZothWallet, got: %s", r.Title)
+			}
+			break
+		}
+	}
+	if !foundWallet {
+		t.Errorf("zoth-wallet was not found searching for 'vaelor'")
 	}
 }
