@@ -114,7 +114,7 @@ Commands:
 Options:
   --port <port>       UDP port for mesh listening and beacons (default: 42069)
   --web <addr>        Mobile web dashboard address (default: 0.0.0.0:9900)
-  --alias <name>      Custom node nickname (e.g. "Neal-Laptop", "Pixel-7")
+  --alias <name>      Custom node nickname (e.g. "Laptop-Main", "Pixel-7")
   --key <path>        Custom identity file path (default: ~/.zothnet/identity.json)
   --connect <ip:port> Manual remote peer endpoint to probe
 ```
@@ -138,7 +138,7 @@ make test
 
 ## Attribution & Support
 
-- **Engineered by**: Neal Frazier Tech ([@1nc0gn30](https://github.com/1nc0gn30)) • NullAI Platform
+- **Engineered by**: NullAI Platform ([@1nc0gn30](https://github.com/1nc0gn30))
 - **Repository**: `https://github.com/1nc0gn30/zothnet`
 - **100% Free & Open-Access**: Zero paywalls, zero license locks.
 - **Support the Project**:

@@ -199,7 +199,7 @@ func (m *Manager) seedApp(slug, name, desc, icon, html string) {
 			Slug:        slug,
 			Name:        name,
 			Description: desc,
-			Author:      "Neal Frazier Tech",
+			Author:      "NullAI Platform",
 			AuthorPub:   m.id.NodeID(),
 			Version:     "1.0.0",
 			IconBraille: icon,

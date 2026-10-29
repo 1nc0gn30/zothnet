@@ -6,7 +6,7 @@
   <title>ZothNet Sovereign Browser • Darknet Mesh & App Engine</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg-dark: #080B10;
@@ -29,6 +29,7 @@
 
       --font-mono: 'JetBrains Mono', 'IBM Plex Mono', ui-monospace, monospace;
       --font-sans: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+      --font-comic: 'Fredoka', cursive, system-ui, sans-serif;
 
       --shadow-window: 0 25px 60px -15px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.08);
       --shadow-tactile: 0 4px 12px rgba(0, 0, 0, 0.4);
@@ -630,12 +631,12 @@
       align-items: center;
     }
 
-    /* Strict Merchant Builder Modal */
+    /* Modal Overlay */
     .modal-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(4, 7, 12, 0.8);
-      backdrop-filter: blur(6px);
+      background: rgba(4, 7, 12, 0.85);
+      backdrop-filter: blur(8px);
       display: none;
       align-items: center;
       justify-content: center;
@@ -653,6 +654,258 @@
       display: flex;
       flex-direction: column;
       gap: 1rem;
+    }
+
+    /* =========================================================================
+       KIDS BOOK ACADEMY WALKTHROUGH MODAL
+       (Loud, Whimsical, Fun Storybook Theme with Dual-Screenshot Layers)
+       ========================================================================= */
+    .academy-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(14, 11, 24, 0.92);
+      backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+      padding: 1rem;
+    }
+
+    .kids-book-container {
+      background: #FFFDF0;
+      background-image: radial-gradient(#F5A623 1.5px, transparent 1.5px);
+      background-size: 16px 16px;
+      border: 4px solid #1E1B18;
+      border-radius: 28px;
+      box-shadow: 12px 12px 0 #1E1B18;
+      max-width: 1060px;
+      width: 100%;
+      max-height: 92vh;
+      overflow-y: auto;
+      color: #1E1B18;
+      display: flex;
+      flex-direction: column;
+      padding: 1.5rem 2rem;
+      position: relative;
+    }
+
+    .kids-book-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      border-bottom: 3.5px dashed #1E1B18;
+      padding-bottom: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .kids-badge {
+      background: #FFE600;
+      border: 3px solid #1E1B18;
+      box-shadow: 3px 3px 0 #1E1B18;
+      border-radius: 12px;
+      font-weight: 800;
+      font-family: var(--font-comic);
+      padding: 0.35rem 0.85rem;
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      color: #1E1B18;
+      transform: rotate(-2deg);
+    }
+
+    .kids-title {
+      font-family: var(--font-comic);
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: #1E1B18;
+      line-height: 1.2;
+    }
+
+    .kids-speech-bubble {
+      background: #FFFFFF;
+      border: 3.5px solid #1E1B18;
+      border-radius: 18px;
+      box-shadow: 4px 4px 0 #1E1B18;
+      padding: 1rem 1.25rem;
+      font-family: var(--font-comic);
+      font-size: 14.5px;
+      line-height: 1.55;
+      color: #1E1B18;
+      margin-bottom: 1.25rem;
+      position: relative;
+    }
+
+    /* Dual Screenshot & Layer Layout */
+    .dual-screen-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+    @media (min-width: 860px) {
+      .dual-screen-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    .screen-panel {
+      border: 3.5px solid #1E1B18;
+      border-radius: 16px;
+      background: #080C14;
+      box-shadow: 5px 5px 0 #1E1B18;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .screen-panel-bar {
+      padding: 0.45rem 0.75rem;
+      font-family: var(--font-comic);
+      font-weight: 700;
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid #1E1B18;
+    }
+    .panel-normal-bar { background: #00C2FF; color: #1E1B18; }
+    .panel-zoom-bar { background: #FF3366; color: #FFF; }
+
+    .screen-panel-body {
+      padding: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      flex: 1;
+      position: relative;
+    }
+
+    /* Design Layers in Hyperfocused View */
+    .lens-focus-box {
+      border: 3px dashed #FF3366;
+      box-shadow: 0 0 15px rgba(255, 51, 102, 0.7);
+      border-radius: 10px;
+      padding: 0.75rem;
+      background: rgba(255, 51, 102, 0.08);
+      position: relative;
+      animation: focusPulse 2s infinite ease-in-out;
+    }
+    @keyframes focusPulse {
+      0% { box-shadow: 0 0 10px rgba(255, 51, 102, 0.5); }
+      50% { box-shadow: 0 0 22px rgba(255, 51, 102, 0.95); }
+      100% { box-shadow: 0 0 10px rgba(255, 51, 102, 0.5); }
+    }
+
+    .pointing-arrow-sticker {
+      background: #FFE600;
+      border: 2px solid #1E1B18;
+      border-radius: 8px;
+      box-shadow: 2px 2px 0 #1E1B18;
+      font-family: var(--font-comic);
+      font-size: 11px;
+      font-weight: 700;
+      color: #1E1B18;
+      padding: 0.25rem 0.5rem;
+      position: absolute;
+      top: -12px;
+      right: 12px;
+      transform: rotate(3deg);
+    }
+
+    .layer-badges-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      margin-top: 0.5rem;
+    }
+    .layer-badge {
+      background: #111726;
+      border: 1px solid #2B3A5A;
+      border-radius: 6px;
+      padding: 0.35rem 0.6rem;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      color: #F1F5F9;
+    }
+    .layer-tag {
+      background: #FF3366;
+      color: #FFF;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 0.1rem 0.35rem;
+      border-radius: 4px;
+    }
+
+    /* Kids Book Navigation Buttons */
+    .kids-nav-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      border-top: 3.5px dashed #1E1B18;
+      padding-top: 1.25rem;
+    }
+
+    .kids-btn {
+      font-family: var(--font-comic) !important;
+      font-size: 14.5px !important;
+      font-weight: 700 !important;
+      padding: 0.65rem 1.4rem !important;
+      border-radius: 14px !important;
+      border: 3px solid #1E1B18 !important;
+      box-shadow: 4px 4px 0 #1E1B18 !important;
+      cursor: pointer !important;
+      text-transform: none !important;
+      transition: all 0.15s ease !important;
+    }
+    .kids-btn:hover {
+      transform: translate(-1px, -1px) !important;
+      box-shadow: 6px 6px 0 #1E1B18 !important;
+    }
+    .kids-btn:active {
+      transform: translate(2px, 2px) !important;
+      box-shadow: 1px 1px 0 #1E1B18 !important;
+    }
+
+    .kids-btn-next { background: #00E676 !important; color: #1E1B18 !important; }
+    .kids-btn-prev { background: #FFF !important; color: #1E1B18 !important; }
+    .kids-btn-gold { background: #FFE600 !important; color: #1E1B18 !important; font-size: 16px !important; }
+
+    /* Chapter Star Indicators */
+    .chapter-stars {
+      display: flex;
+      gap: 0.4rem;
+      align-items: center;
+    }
+    .chapter-star-dot {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 2px solid #1E1B18;
+      background: #E0DEC8;
+      color: #1E1B18;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-comic);
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .chapter-star-dot.active {
+      background: #FFE600;
+      box-shadow: 2px 2px 0 #1E1B18;
+      transform: scale(1.15);
+    }
+    .chapter-star-dot.completed {
+      background: #00E676;
+      color: #1E1B18;
     }
 
     /* Bottom Status Bar */
@@ -731,6 +984,10 @@
           <span>Keys & Vaelor DAG</span>
           <span class="tab-close" onclick="event.stopPropagation(); closeTab('zoth://keys')">✕</span>
         </div>
+        <div class="browser-tab" data-url="zoth://academy" onclick="openAcademyCourse()" style="border-color:#FFE600; color:#FFE600;">
+          <span class="tab-icon">📖</span>
+          <span>Mesh Academy</span>
+        </div>
         <button class="btn-new-tab" onclick="navigateTo('zoth://apps')" title="New Mesh App Tab">+</button>
       </div>
     </div>
@@ -763,6 +1020,7 @@
     <!-- Quick Jump Bookmark Ribbon -->
     <div class="browser-bookmark-ribbon">
       <span class="bookmark-label">FAVORITES:</span>
+      <div class="bookmark-item" style="background:rgba(255, 230, 0, 0.15); border:1px solid #FFE600; color:#FFE600; font-weight:800;" onclick="openAcademyCourse()">📖 Mesh Academy (How to Use)</div>
       <div class="bookmark-item" onclick="navigateTo('zoth://storefront')">◈ Sovereign Store</div>
       <div class="bookmark-item" onclick="navigateTo('zoth://apps/ghost-notes')">⚡ Ghost Notes</div>
       <div class="bookmark-item" onclick="navigateTo('zoth://apps/mesh-board')">📡 Mesh Board</div>
@@ -898,7 +1156,7 @@
           </div>
           <input type="text" id="studio-desc" placeholder="Brief application summary">
 
-          <!-- Uncommon Web: ASCII, Braille & Dither Component Palette -->
+          <!-- Component Palette -->
           <div class="palette-container">
             <span style="font-size:10px; font-weight:800; color:var(--text-dim); margin-right:0.25rem;">[+ INSERT COMMODITY]:</span>
             <button type="button" class="secondary" style="font-size:10px; padding:0.25rem 0.55rem;" onclick="insertAsset('BRAILLE_TITLE')">⣿ Braille Hero</button>
@@ -1002,8 +1260,7 @@
       </div>
       <div class="status-item">
         <span>ENGINEERED BY:</span>
-        <a href="https://github.com/1nc0gn30/zothnet" target="_blank">Neal Frazier Tech (@1nc0gn30)</a>
-        <span>• NullAI</span>
+        <a href="https://github.com/1nc0gn30/zothnet" target="_blank">NullAI Platform (@1nc0gn30)</a>
       </div>
     </div>
   </div>
@@ -1052,6 +1309,72 @@
     </div>
   </div>
 
+  <!-- =========================================================================
+       KIDS BOOK ACADEMY WALKTHROUGH MODAL
+       (Loud, Whimsical, Fun Storybook Theme with Dual-Screenshot Layers)
+       ========================================================================= -->
+  <div class="academy-overlay" id="academy-modal">
+    <div class="kids-book-container">
+      
+      <!-- Top Storybook Bar -->
+      <div class="kids-book-header">
+        <div style="display:flex; align-items:center; gap:0.75rem; flex-wrap:wrap;">
+          <div class="kids-badge" id="academy-chapter-badge">⭐ CHAPTER 1 OF 6</div>
+          <div class="chapter-stars" id="academy-star-bar">
+            <!-- Dynamic 6 star dots -->
+          </div>
+        </div>
+        <div style="display:flex; align-items:center; gap:0.5rem;">
+          <span style="font-family:var(--font-comic); font-size:13px; font-weight:700; cursor:pointer; color:#777; text-decoration:underline;" onclick="closeAcademyCourse()">Skip to Browser</span>
+          <button type="button" onclick="closeAcademyCourse()" style="background:#FF3366; color:#FFF; border:2px solid #1E1B18; border-radius:50%; width:32px; height:32px; font-weight:900; font-family:var(--font-comic); font-size:14px; cursor:pointer; box-shadow:2px 2px 0 #1E1B18;">✕</button>
+        </div>
+      </div>
+
+      <!-- Chapter Title -->
+      <h2 class="kids-title" id="academy-chapter-title">🚀 Meet Your Sovereign Golden Key!</h2>
+
+      <!-- Speech Bubble Story (Kid-Simple Metaphor) -->
+      <div class="kids-speech-bubble" id="academy-speech-bubble">
+        Loading storybook page...
+      </div>
+
+      <!-- Dual Screenshot Grid (Normal View + Hyperfocused Zoom View with Design Layers) -->
+      <div class="dual-screen-grid">
+        
+        <!-- Left: Normal View -->
+        <div class="screen-panel">
+          <div class="screen-panel-bar panel-normal-bar">
+            <span>📸 NORMAL VIEW (WHAT YOU SEE)</span>
+            <span>STANDARD 1X</span>
+          </div>
+          <div class="screen-panel-body" id="academy-normal-view">
+            <!-- Normal SVG/CSS Screenshot -->
+          </div>
+        </div>
+
+        <!-- Right: Hyperfocused Zoom View with Design Layers -->
+        <div class="screen-panel">
+          <div class="screen-panel-bar panel-zoom-bar">
+            <span>🔍 HYPERFOCUSED ZOOM (DESIGN LAYERS)</span>
+            <span>MAGNIFIER 2.5X</span>
+          </div>
+          <div class="screen-panel-body" id="academy-zoom-view">
+            <!-- Zoomed lens with animated focus ring & layers -->
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Bottom Action Row -->
+      <div class="kids-nav-row">
+        <button type="button" class="kids-btn kids-btn-prev" id="academy-btn-prev" onclick="prevAcademyChapter()">⬅️ Previous Page</button>
+        <div style="font-family:var(--font-comic); font-size:14px; font-weight:700; color:#555;" id="academy-step-counter">Page 1 of 6</div>
+        <button type="button" class="kids-btn kids-btn-next" id="academy-btn-next" onclick="nextAcademyChapter()">Next Chapter ➡️</button>
+      </div>
+
+    </div>
+  </div>
+
   <script>
     // =========================================================================
     // BROWSER NAVIGATION ENGINE
@@ -1063,6 +1386,11 @@
     let mySignPub = '';
 
     function navigateTo(url, addToHistory = true) {
+      if (url === 'zoth://academy') {
+        openAcademyCourse();
+        return;
+      }
+
       const omnibar = document.getElementById('omnibar-input');
       omnibar.value = url;
 
@@ -1160,6 +1488,278 @@
           }
         }, '*');
       };
+    }
+
+    // =========================================================================
+    // KIDS BOOK ACADEMY WALKTHROUGH ENGINE (6 CHAPTERS WITH DUAL SCREENSHOT LAYERS)
+    // =========================================================================
+    let currentAcademyStep = 0;
+
+    const academyChapters = [
+      {
+        title: "🚀 Meet Your Sovereign Golden Key (Zero Passwords Forever!)",
+        badge: "⭐ CHAPTER 1 OF 6",
+        story: "Hey Cadet! 👋 You know how old websites make you type your email address, remember a 16-character password with a special symbol, and click pictures of fire hydrants? <strong>NOT HERE!</strong><br><br>In ZothNet, your computer has its own cryptographic <strong>Golden Key</strong>. The instant you open any store, game, or chat, your device key whispers a mathematical proof. You are instantly recognized with <strong>ZERO SIGN-UP</strong> and zero passwords to forget!",
+        normalView: `
+          <div style="background:#141B2B; border:1px solid #24324D; border-radius:8px; padding:0.6rem; font-family:var(--font-mono); font-size:11px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.4rem;">
+              <span style="color:#00FFA3; font-weight:700;">🛡️ ZOTH:// E2EE · SPHINX-1280B</span>
+              <span style="color:#54657E;">zoth://radar</span>
+            </div>
+            <div style="background:#0A0F1A; border:1px solid #3B4E75; border-radius:6px; padding:0.4rem 0.6rem; display:flex; justify-content:space-between; align-items:center;">
+              <span style="color:#8E9FB8;">Ambient Passport:</span>
+              <span style="color:#00FFA3; font-weight:700;">● zoth:81d5bf..2539</span>
+            </div>
+          </div>
+        `,
+        zoomView: `
+          <div class="lens-focus-box">
+            <div class="pointing-arrow-sticker">👉 LOOK HERE: ZERO PASSWORDS!</div>
+            <div style="font-family:var(--font-mono); font-size:14px; font-weight:800; color:#00FFA3; margin-bottom:0.3rem;">
+              ● zoth:81d5bf241b152eaf15...
+            </div>
+            <div style="font-size:10.5px; color:#FFE600; font-family:var(--font-comic); font-weight:700;">
+              🔑 PHYSICAL HARDWARE Ed25519 SOVEREIGN PASSPORT
+            </div>
+          </div>
+          <div class="layer-badges-list">
+            <div class="layer-badge"><span class="layer-tag">LAYER 1</span> CPU & Hardware Entropy Seed (Air-gapped)</div>
+            <div class="layer-badge"><span class="layer-tag">LAYER 2</span> Zero-Knowledge Ed25519 Signature Challenge</div>
+            <div class="layer-badge"><span class="layer-tag">LAYER 3</span> Auto-injected to all mesh apps (No signups)</div>
+          </div>
+        `
+      },
+      {
+        title: "🧅 The Sphinx 1,280-Byte Invisibility Cloak!",
+        badge: "⭐ CHAPTER 2 OF 6",
+        story: "Did you know big tech spies on the normal internet can guess what you are doing just by measuring the <em>size</em> of your packets? 🕵️‍♂️<br><br>If you send a photo vs a one-word text, the packet sizes leak everything! In ZothNet, <strong>EVERY SINGLE PACKET</strong> is put inside a magic steel box that always weighs <strong>EXACTLY 1,280 BYTES</strong>! Then it bounces like a pinball across 3 random nodes before reaching your friend. Spies get dizzy and see only static!",
+        normalView: `
+          <div style="background:#06090F; border:1px solid #3B4E75; border-radius:8px; padding:0.75rem; font-family:var(--font-mono);">
+            <div style="color:#54657E; font-size:9.5px; margin-bottom:0.25rem;">[ ⌬ 2×4 SUB-PIXEL BRAILLE OSCILLOSCOPE ]</div>
+            <div style="color:#00FFA3; font-size:18px; letter-spacing:0.25em;">⣿⣷⣯⣟⡿⢿⣻⣽⣾⣷⣯⣟</div>
+            <div style="display:flex; justify-content:space-between; font-size:10px; color:#8E9FB8; margin-top:0.35rem;">
+              <span>CONSTANT 1,280B SPHINX MIX</span>
+              <span style="color:#00FFA3;">● E2EE 3-HOPS</span>
+            </div>
+          </div>
+        `,
+        zoomView: `
+          <div class="lens-focus-box">
+            <div class="pointing-arrow-sticker">👉 FIXED SIZE = ZERO LEAKS!</div>
+            <div style="font-family:var(--font-mono); font-size:13px; font-weight:800; color:#00E5FF;">
+              [ YOU ] ──> [ HOP 1 ] ──> [ HOP 2 ] ──> [ DESTINATION ]
+            </div>
+            <div style="font-size:11px; color:#FFE600; font-family:var(--font-comic); font-weight:700; margin-top:0.3rem;">
+              🛡️ CONSTANT WIRE LENGTH: 1,280 BYTES ALWAYS
+            </div>
+          </div>
+          <div class="layer-badges-list">
+            <div class="layer-badge"><span class="layer-tag">LAYER 1</span> Sphinx Multi-Hop Onion Peeling (3 Hops)</div>
+            <div class="layer-badge"><span class="layer-tag">LAYER 2</span> Anti-Replay Guard (Blocks repeated attacks)</div>
+            <div class="layer-badge"><span class="layer-tag">LAYER 3</span> ChaCha20-Poly1305 AEAD Symmetric Encryption</div>
+          </div>
+        `
+      },
+      {
+        title: "📻 Local Mesh Radar (Off-Grid Radio Magic!)",
+        badge: "⭐ CHAPTER 3 OF 6",
+        story: "What happens if a thunderstorm knocks out the cell towers or the big cloud companies go down? ⛈️ <strong>ZothNet keeps working!</strong><br><br>Your node broadcasts friendly, gentle radio chirps on UDP port <strong>42069</strong>. Any laptop, phone, or tablet on your Wi-Fi or mobile hotspot will hear it and reply: <em>'Howdy, neighbor!'</em>. You can chat, share files, and run web apps completely off-grid with zero internet cable!",
+        normalView: `
+          <div style="background:#0E1422; border:1px solid #24324D; border-radius:8px; padding:0.75rem; font-family:var(--font-mono); font-size:11px;">
+            <div style="display:flex; justify-content:space-between; margin-bottom:0.4rem;">
+              <span style="color:#FFF; font-weight:700;">Connected Mesh Peers</span>
+              <span style="color:#00FFA3;">1 ACTIVE IN RANGE</span>
+            </div>
+            <div style="background:#070A10; border:1px solid #3B4E75; border-radius:6px; padding:0.4rem 0.6rem; display:flex; justify-content:space-between; align-items:center;">
+              <div><strong>Phone-Alpha</strong><br><span style="color:#54657E; font-size:9.5px;">192.168.1.50:42069 • sub-5ms</span></div>
+              <button style="padding:0.2rem 0.5rem; font-size:10px; background:#00FFA3; color:#000;">Chat</button>
+            </div>
+          </div>
+        `,
+        zoomView: `
+          <div class="lens-focus-box">
+            <div class="pointing-arrow-sticker">👉 NO CLOUD SERVERS NEEDED!</div>
+            <div style="font-family:var(--font-mono); font-size:13px; font-weight:800; color:#00FFA3;">
+              UDP BROADCAST: 255.255.255.255:42069
+            </div>
+            <div style="font-size:11px; color:#FFE600; font-family:var(--font-comic); font-weight:700; margin-top:0.3rem;">
+              ⚡ SUB-100ms AUTOMATIC LOCAL PEER DISCOVERY
+            </div>
+          </div>
+          <div class="layer-badges-list">
+            <div class="layer-badge"><span class="layer-tag">LAYER 1</span> Multi-Subnet UDP Broadcast Beaconing</div>
+            <div class="layer-badge"><span class="layer-tag">LAYER 2</span> Direct Noise X25519 ECDH Peer Key Exchange</div>
+            <div class="layer-badge"><span class="layer-tag">LAYER 3</span> Auto-Reconnecting Mesh Topology Table</div>
+          </div>
+        `
+      },
+      {
+        title: "🪙 The Feeless Storefront & Vaelor (◈ VLR)!",
+        badge: "⭐ CHAPTER 4 OF 6",
+        story: "Banks and credit card companies charge 3% to 5% every single time someone buys something online. That means creators lose tons of money! 📉<br><br>ZothNet uses <strong>Vaelor (◈ VLR)</strong>, a feeless Layer-1 account lattice DAG! It settles payments in <strong>under 20 milliseconds</strong>, costs <strong>$0.00 in gas fees forever</strong>, and gives you an instant cryptographic receipt. 100% of the money goes straight to the merchant's hardware node!",
+        normalView: `
+          <div style="background:#0E1422; border:1px solid #24324D; border-radius:8px; padding:0.75rem; font-family:var(--font-mono); font-size:11px;">
+            <div style="display:flex; justify-content:space-between; margin-bottom:0.4rem;">
+              <span style="color:#FFF; font-weight:700;">ZothNet Mesh Node</span>
+              <span style="color:#00FFA3; font-weight:800;">50 ◈ VLR</span>
+            </div>
+            <div style="background:#080C14; border:1px solid #00FFA3; border-radius:6px; padding:0.45rem; font-size:10px; color:#E2E8F0;">
+              Settlement Status: <strong style="color:#00FFA3;">CONFIRMED (18ms DAG Finality)</strong><br>
+              Tx: <code>vlr_a4f1e982c7301...</code> • Fee: $0.00
+            </div>
+          </div>
+        `,
+        zoomView: `
+          <div class="lens-focus-box">
+            <div class="pointing-arrow-sticker">👉 $0.00 GAS FOREVER!</div>
+            <div style="font-family:var(--font-mono); font-size:14px; font-weight:800; color:#00FFA3;">
+              ◈ 0.000000000 GAS • SUB-20ms FINALITY
+            </div>
+            <div style="font-size:11px; color:#FFE600; font-family:var(--font-comic); font-weight:700; margin-top:0.3rem;">
+              🧾 IMMUTABLE CRYPTOGRAPHIC ITEM RECEIPT
+            </div>
+          </div>
+          <div class="layer-badges-list">
+            <div class="layer-badge"><span class="layer-tag">LAYER 1</span> Feeless Account-Lattice DAG (No mining wars)</div>
+            <div class="layer-badge"><span class="layer-tag">LAYER 2</span> Zero Middlemen & 0.00% Interchange Cut</div>
+            <div class="layer-badge"><span class="layer-tag">LAYER 3</span> Buyer & Seller Physical Hardware Settlement</div>
+          </div>
+        `
+      },
+      {
+        title: "🧱 ZML App Studio & Strict Pay (Build Your Own App!)",
+        badge: "⭐ CHAPTER 5 OF 6",
+        story: "You don't need to be a wizard coder to make websites on ZothNet! 🧙‍♂️<br><br>With <strong>ZML (Zoth Markup Language)</strong> and our <strong>Strict Merchant Builder</strong>, you can type 3 lines or use the visual generator to launch your own private shop or game. The pay links are <strong>strictly locked to your wallet</strong> and can NEVER be hijacked by anyone else. One click publishes it to <code>zoth://your-app</code>!",
+        normalView: `
+          <div style="background:#070A10; border:1px solid #3B4E75; border-radius:8px; padding:0.6rem; font-family:var(--font-mono); font-size:10.5px; color:#00FFA3;">
+            @app "My Sovereign Emporium"<br>
+            HEADER "◈ PRIVATE CYBER STORE"<br>
+            AMBIENT_DEVICE_AUTH<br>
+            GRID(2)<br>
+            &nbsp;&nbsp;ITEM "Hardware Node" "50 VLR" "Air-gapped mesh binary"<br>
+            CART_BAR
+          </div>
+        `,
+        zoomView: `
+          <div class="lens-focus-box">
+            <div class="pointing-arrow-sticker">👉 1-CLICK MERCHANDISE!</div>
+            <div style="font-family:var(--font-mono); font-size:12px; font-weight:800; color:#00FFA3;">
+              [+ COMMODITIES]: ⣿ Braille • ░ Dither • ◈ Locked Pay
+            </div>
+            <div style="font-size:11px; color:#FFE600; font-family:var(--font-comic); font-weight:700; margin-top:0.3rem;">
+              🔒 PAYMENTS ARE IMMUTABLY BOUND TO YOUR WALLET
+            </div>
+          </div>
+          <div class="layer-badges-list">
+            <div class="layer-badge"><span class="layer-tag">LAYER 1</span> Declarative Zero-Exploit Compiler</div>
+            <div class="layer-badge"><span class="layer-tag">LAYER 2</span> Strict Payment Architecture (Cannot be redirected)</div>
+            <div class="layer-badge"><span class="layer-tag">LAYER 3</span> Ambient Buyer Identification (Instant 1-click buy)</div>
+          </div>
+        `
+      },
+      {
+        title: "🎓 Congratulations Cadet! You Are Mesh-Ready!",
+        badge: "🎉 GRADUATION MISSION",
+        story: `HOORAY! 🥳 You have mastered all 5 core superpowers of ZothNet:<br>
+          1. <strong>Golden Device Passport</strong> (Zero signups)<br>
+          2. <strong>Sphinx Onion Mixnet</strong> (Constant 1,280-byte shields)<br>
+          3. <strong>Local UDP Mesh Radar</strong> (Off-grid auto-linking)<br>
+          4. <strong>Feeless Vaelor L1 DAG</strong> ($0.00 gas forever)<br>
+          5. <strong>ZML App Studio</strong> (Build and publish sovereign sites)<br><br>
+          You are now officially a <strong>Certified Sovereign Mesh Cadet</strong>. Tap the button below to enter the darknet!`,
+        normalView: `
+          <div style="background:#FFE600; border:3px solid #1E1B18; border-radius:12px; padding:1.2rem; text-align:center; font-family:var(--font-comic); color:#1E1B18;">
+            <div style="font-size:2rem; margin-bottom:0.3rem;">🎖️</div>
+            <div style="font-size:16px; font-weight:800;">OFFICIAL SOVEREIGN MESH CADET</div>
+            <div style="font-size:12px; color:#444; margin-top:0.25rem;">Node ID: <code style="font-family:var(--font-mono); font-weight:700;">zoth:81d5bf..2539</code></div>
+            <div style="font-size:11px; color:#1E1B18; margin-top:0.5rem; font-weight:700;">STATUS: 100% UNLOCKED • ZERO MIDDLEMEN</div>
+          </div>
+        `,
+        zoomView: `
+          <div class="lens-focus-box" style="border-color:#00E676; background:rgba(0,230,118,0.1);">
+            <div class="pointing-arrow-sticker" style="background:#00E676; color:#000;">🌟 READY TO EXPLORE!</div>
+            <div style="font-family:var(--font-comic); font-size:15px; font-weight:800; color:#00FFA3;">
+              🚀 ALL PROTOCOLS VERIFIED & ACTIVE
+            </div>
+            <div style="font-size:11.5px; color:#FFF; font-family:var(--font-mono); margin-top:0.4rem;">
+              • UDP 42069 Beaconing: ACTIVE<br>
+              • Sphinx Onion Routing: 3 HOPS<br>
+              • Vaelor DAG Settlement: READY
+            </div>
+          </div>
+          <div class="layer-badges-list">
+            <div class="layer-badge"><span class="layer-tag" style="background:#00E676; color:#000;">PASS</span> Zero Passwords Required</div>
+            <div class="layer-badge"><span class="layer-tag" style="background:#00E676; color:#000;">PASS</span> Reopen Anytime via 📖 Mesh Academy</div>
+          </div>
+        `
+      }
+    ];
+
+    function openAcademyCourse(step = 0) {
+      currentAcademyStep = step;
+      renderAcademyStep();
+      document.getElementById('academy-modal').style.display = 'flex';
+    }
+
+    function closeAcademyCourse() {
+      document.getElementById('academy-modal').style.display = 'none';
+      localStorage.setItem('zothnet_academy_v1_done', 'true');
+    }
+
+    function renderAcademyStep() {
+      const data = academyChapters[currentAcademyStep];
+      document.getElementById('academy-chapter-badge').textContent = data.badge;
+      document.getElementById('academy-chapter-title').textContent = data.title;
+      document.getElementById('academy-speech-bubble').innerHTML = data.story;
+      document.getElementById('academy-normal-view').innerHTML = data.normalView;
+      document.getElementById('academy-zoom-view').innerHTML = data.zoomView;
+      document.getElementById('academy-step-counter').textContent = `Page ${currentAcademyStep + 1} of ${academyChapters.length}`;
+
+      // Render chapter star indicators
+      const starBar = document.getElementById('academy-star-bar');
+      starBar.innerHTML = '';
+      academyChapters.forEach((_, idx) => {
+        const dot = document.createElement('div');
+        dot.className = 'chapter-star-dot' + (idx === currentAcademyStep ? ' active' : (idx < currentAcademyStep ? ' completed' : ''));
+        dot.textContent = idx + 1;
+        dot.onclick = () => openAcademyCourse(idx);
+        starBar.appendChild(dot);
+      });
+
+      // Update buttons
+      const prevBtn = document.getElementById('academy-btn-prev');
+      const nextBtn = document.getElementById('academy-btn-next');
+
+      if (currentAcademyStep === 0) {
+        prevBtn.style.visibility = 'hidden';
+      } else {
+        prevBtn.style.visibility = 'visible';
+      }
+
+      if (currentAcademyStep === academyChapters.length - 1) {
+        nextBtn.textContent = '🎉 Finish & Enter Mesh!';
+        nextBtn.className = 'kids-btn kids-btn-gold';
+      } else {
+        nextBtn.textContent = 'Next Chapter ➡️';
+        nextBtn.className = 'kids-btn kids-btn-next';
+      }
+    }
+
+    function nextAcademyChapter() {
+      if (currentAcademyStep < academyChapters.length - 1) {
+        currentAcademyStep++;
+        renderAcademyStep();
+      } else {
+        closeAcademyCourse();
+        navigateTo('zoth://radar');
+      }
+    }
+
+    function prevAcademyChapter() {
+      if (currentAcademyStep > 0) {
+        currentAcademyStep--;
+        renderAcademyStep();
+      }
     }
 
     // =========================================================================
@@ -1830,6 +2430,13 @@
     setInterval(fetchStatus, 3000);
     initSSE();
     loadZMLTemplate();
+
+    // Check if first-time user: prompt with Kids Book Cadet Academy Course
+    if (!localStorage.getItem('zothnet_academy_v1_done')) {
+      setTimeout(() => {
+        openAcademyCourse(0);
+      }, 700);
+    }
   </script>
 </body>
 </html>

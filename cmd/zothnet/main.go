@@ -36,7 +36,7 @@ func main() {
 			runID()
 			return
 		case "version", "--version", "-v":
-			fmt.Printf("ZothNet v%s (Engineered by Neal Frazier Tech • NullAI)\n", version)
+			fmt.Printf("ZothNet v%s (Engineered by NullAI Platform • @1nc0gn30)\n", version)
 			return
 		case "help", "--help", "-h":
 			printHelp()
@@ -153,7 +153,7 @@ Commands:
 Options:
   --port <port>      Mesh UDP port for listening and beacons (default: 42069)
   --web <addr>       Mobile web dashboard address (default: 0.0.0.0:9900)
-  --alias <name>     Custom node nickname (e.g. "Neal-Laptop", "Pixel-7")
+  --alias <name>     Custom node nickname (e.g. "Laptop-Main", "Pixel-7")
   --key <path>       Custom identity file path (default: ~/.zothnet/identity.json)
   --connect <ip:port> Initial remote peer endpoint to probe
 
@@ -162,7 +162,7 @@ Examples:
   ./zothnet
 
   # Start node on phone (via Termux):
-  ./zothnet-android-arm64 --alias "Neal-Phone"
+  ./zothnet-android-arm64 --alias "Phone-Alpha"
 
   # Start on custom ports:
   ./zothnet --port 42070 --web 0.0.0.0:8091 --alias "Node-2"

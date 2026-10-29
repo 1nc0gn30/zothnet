@@ -1,0 +1,11 @@
+{
+  "name": "zothnet-browser",
+  "version": "1.0.0",
+  "description": "Hardened Sovereign Darknet Chromium Browser for ZothNet",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "author": "NullAI Platform (@1nc0gn30)",
+  "license": "MIT"
+}
