@@ -1,6 +1,6 @@
 {
   "target": "http://127.0.0.1:9900/",
-  "timestamp": "2026-10-29T11:42:26.107Z",
+  "timestamp": "2026-10-29T12:36:59.880Z",
   "viewports": {
     "mobile": {
       "viewport": "375x667",
@@ -190,22 +190,30 @@
     "chapter0": {
       "modalVisible": true,
       "titleText": "🚀 Meet Your Sovereign Golden Key (Zero Passwords Forever!)",
-      "badgeText": "⭐ CHAPTER 1 OF 10",
-      "starCount": 10,
+      "badgeText": "⭐ CHAPTER 1 OF 12",
+      "starCount": 12,
       "hasNormal": true,
       "hasZoom": true
     },
     "chapter5": {
       "titleText": "💾 ZothDrive & 💬 ZothChat (Secret Vaults & Burn Timers!)",
-      "badgeText": "⭐ CHAPTER 6 OF 10"
+      "badgeText": "⭐ CHAPTER 6 OF 12"
     },
     "chapter6": {
       "titleText": "🔍 ZothSearch & 📡 Network Inspector (Explore the Mesh & 256 K-Buckets!)",
-      "badgeText": "⭐ CHAPTER 7 OF 10"
+      "badgeText": "⭐ CHAPTER 7 OF 12"
     },
     "chapter8": {
       "titleText": "🏷️ ZNS Sovereign Names & CAS Merkle Swarm (.zoth & Block Store!)",
-      "badgeText": "⭐ CHAPTER 9 OF 10"
+      "badgeText": "⭐ CHAPTER 9 OF 12"
+    },
+    "chapter9": {
+      "titleText": "⚡ Secret 3-Hop Circuit & Amnesic History! (No Digital Footprints!)",
+      "badgeText": "⭐ CHAPTER 10 OF 12"
+    },
+    "chapter10": {
+      "titleText": "📥 CAS Swarm Transfers & Desktop Superpowers! (Speedy Shortcuts!)",
+      "badgeText": "⭐ CHAPTER 11 OF 12"
     },
     "closed": true,
     "passed": true

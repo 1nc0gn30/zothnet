@@ -495,6 +495,32 @@ async function run() {
       })()
     `);
 
+    // Jump to Chapter 9 (Circuit & Amnesic History)
+    const acadState9 = await evaluate(`
+      (function() {
+        openAcademyCourse(9);
+        const title = document.getElementById('academy-chapter-title');
+        const badge = document.getElementById('academy-chapter-badge');
+        return {
+          titleText: title ? title.textContent.trim() : '',
+          badgeText: badge ? badge.textContent.trim() : ''
+        };
+      })()
+    `);
+
+    // Jump to Chapter 10 (CAS Swarm Transfers & Shortcuts)
+    const acadState10 = await evaluate(`
+      (function() {
+        openAcademyCourse(10);
+        const title = document.getElementById('academy-chapter-title');
+        const badge = document.getElementById('academy-chapter-badge');
+        return {
+          titleText: title ? title.textContent.trim() : '',
+          badgeText: badge ? badge.textContent.trim() : ''
+        };
+      })()
+    `);
+
     // Close modal
     const acadClosed = await evaluate(`
       (function() {
@@ -506,12 +532,14 @@ async function run() {
 
     const errAcad1 = results.consoleErrors.length + results.uncaughtExceptions.length;
     const acadPassed = acadState0.modalVisible &&
-                       acadState0.starCount === 10 &&
+                       acadState0.starCount === 12 &&
                        acadState0.hasNormal &&
                        acadState0.hasZoom &&
                        acadState5.badgeText.includes('CHAPTER 6') &&
                        acadState6.badgeText.includes('CHAPTER 7') &&
                        acadState8.badgeText.includes('CHAPTER 9') &&
+                       acadState9.badgeText.includes('CHAPTER 10') &&
+                       acadState10.badgeText.includes('CHAPTER 11') &&
                        acadClosed &&
                        (errAcad1 === errAcad0);
 
@@ -520,11 +548,13 @@ async function run() {
       chapter5: acadState5,
       chapter6: acadState6,
       chapter8: acadState8,
+      chapter9: acadState9,
+      chapter10: acadState10,
       closed: acadClosed,
       passed: acadPassed
     };
     if (!acadPassed) results.allPassed = false;
-    console.log(`  [ACADEMY 10-CHAPTER WALKTHROUGH] passed=${acadPassed} stars=${acadState0.starCount} closed=${acadClosed} newErrors=${errAcad1 - errAcad0}`);
+    console.log(`  [ACADEMY 12-CHAPTER WALKTHROUGH] passed=${acadPassed} stars=${acadState0.starCount} closed=${acadClosed} newErrors=${errAcad1 - errAcad0}`);
 
     // =========================================================================
     // 6. Dynamic Browser Tab Management & Keyboard Navigation Verification
