@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ZOTHNET • Sovereign Darknet Mesh & App Runtime</title>
+  <style>
+    :root {
+      --bg-white: #F7F7F4;
+      --bg-pure-white: #FFFFFF;
+      --bg-grey-50: #EFEFEB;
+      --bg-grey-100: #DFDFD8;
+      --bg-grey-200: #C2C2B8;
+      --fg-grey-400: #1A1A16;
+      --fg-grey-600: #050505;
+      --pure-black: #000000;
+      --bayer-dither: radial-gradient(rgba(0, 0, 0, 0.14) 1px, transparent 1px);
+      --font-mono: ui-monospace, 'IBM Plex Mono', 'Cascadia Code', Menlo, Monaco, Consolas, monospace;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, 'Space Grotesk', 'Segoe UI', Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg-white);
+      background-image: var(--bayer-dither);
+      background-size: 4px 4px;
+      color: var(--pure-black);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.45;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 0.75rem;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Top Sovereign Bar */
+    header {
+      background: var(--bg-pure-white);
+      border: 2px solid var(--pure-black);
+      box-shadow: 3px 3px 0 var(--pure-black);
+      max-width: 1200px;
+      margin: 0 auto 0.75rem auto;
+      width: 100%;
+      padding: 0.65rem 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .badge-braille {
+      background: var(--pure-black);
+      color: var(--bg-pure-white);
+      padding: 0.25rem 0.55rem;
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+    }
+
+    .brand-text h1 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      text-transform: uppercase;
+    }
+
+    .brand-text p {
+      font-size: 0.72rem;
+      color: #555;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 0.35rem;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: var(--bg-grey-50);
+      color: var(--pure-black);
+      border: 2px solid var(--pure-black);
+      padding: 0.4rem 0.75rem;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-transform: uppercase;
+      transition: all 0.1s ease;
+    }
+
+    .tab-btn:hover {
+      background: var(--bg-grey-100);
+      box-shadow: 2px 2px 0 var(--pure-black);
+    }
+
+    .tab-btn.active {
+      background: var(--pure-black);
+      color: var(--bg-pure-white);
+      box-shadow: 2px 2px 0 var(--pure-black);
+    }
+
+    .status-rotor {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 12px;
+      background: var(--bg-grey-50);
+      border: 1px solid var(--pure-black);
+      padding: 0.25rem 0.6rem;
+    }
+
+    /* Main Container */
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      width: 100%;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .tab-content { display: none; }
+    .tab-content.active { display: flex; flex-direction: column; gap: 0.75rem; }
+
+    /* Bento Grid Layouts */
+    .grid-mesh {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.75rem;
+    }
+
+    @media (min-width: 860px) {
+      .grid-mesh {
+        grid-template-columns: 340px 1fr;
+      }
+    }
+
+    .card {
+      background: var(--bg-pure-white);
+      border: 2px solid var(--pure-black);
+      box-shadow: 4px 4px 0 var(--pure-black);
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .card-title {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 800;
+      border-bottom: 2px solid var(--pure-black);
+      padding-bottom: 0.45rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .id-display {
+      background: var(--bg-grey-50);
+      border: 1px solid var(--pure-black);
+      padding: 0.65rem;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      word-break: break-all;
+      cursor: pointer;
+    }
+    .id-display:hover { background: var(--bg-grey-100); }
+
+    /* Tactical Stats */
+    .stat-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.4rem;
+    }
+
+    .stat-box {
+      border: 1px solid var(--pure-black);
+      background: var(--bg-grey-50);
+      padding: 0.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+    .stat-lbl { font-size: 10px; color: #555; text-transform: uppercase; }
+    .stat-num { font-size: 1.15rem; font-weight: 800; }
+
+    /* Peers List */
+    .peers-container {
+      max-height: 220px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .peer-row {
+      border: 1px solid var(--pure-black);
+      background: var(--bg-grey-50);
+      padding: 0.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+    }
+
+    /* Terminal & Chat Stream */
+    .terminal-box {
+      height: 480px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .chat-stream {
+      flex: 1;
+      overflow-y: auto;
+      border: 1px solid var(--pure-black);
+      background: var(--bg-grey-50);
+      padding: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .bubble {
+      border: 2px solid var(--pure-black);
+      padding: 0.65rem 0.85rem;
+      max-width: 88%;
+      word-break: break-word;
+      box-shadow: 2px 2px 0 var(--pure-black);
+      font-size: 12.5px;
+    }
+
+    .bubble-in {
+      background: var(--bg-pure-white);
+      align-self: flex-start;
+    }
+
+    .bubble-out {
+      background: var(--pure-black);
+      color: var(--bg-pure-white);
+      align-self: flex-end;
+    }
+
+    .bubble-onion {
+      background: var(--bg-grey-100);
+      align-self: flex-start;
+    }
+
+    .bubble-meta {
+      font-size: 10px;
+      opacity: 0.75;
+      margin-top: 0.35rem;
+      display: flex;
+      gap: 0.5rem;
+      text-transform: uppercase;
+    }
+
+    .input-bar {
+      display: flex;
+      gap: 0.4rem;
+    }
+
+    input, select, textarea, button {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      border: 2px solid var(--pure-black);
+      outline: none;
+      padding: 0.5rem 0.7rem;
+      background: var(--bg-pure-white);
+    }
+
+    input:focus, select:focus, textarea:focus {
+      background: #FFFFFF;
+      box-shadow: 2px 2px 0 var(--pure-black);
+    }
+
+    button {
+      background: var(--pure-black);
+      color: var(--bg-pure-white);
+      font-weight: 800;
+      cursor: pointer;
+      text-transform: uppercase;
+      box-shadow: 2px 2px 0 var(--pure-black);
+      transition: all 0.1s ease;
+    }
+
+    button:hover {
+      background: #333333;
+    }
+
+    button.secondary {
+      background: var(--bg-pure-white);
+      color: var(--pure-black);
+    }
+    button.secondary:hover { background: var(--bg-grey-100); }
+
+    /* Apps Tab & App Launcher */
+    .apps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 0.75rem;
+    }
+
+    .app-card {
+      border: 2px solid var(--pure-black);
+      background: var(--bg-pure-white);
+      box-shadow: 3px 3px 0 var(--pure-black);
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .app-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--pure-black);
+      padding-bottom: 0.4rem;
+    }
+
+    .app-icon {
+      font-size: 1.2rem;
+      background: var(--bg-grey-50);
+      border: 1px solid var(--pure-black);
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .app-viewport-card {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      height: 620px;
+    }
+
+    .app-frame-shell {
+      flex: 1;
+      border: 2px solid var(--pure-black);
+      background: #FFFFFF;
+    }
+
+    iframe.sandboxed-app {
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: #FFFFFF;
+    }
+
+    /* App Studio / Editor */
+    .editor-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.75rem;
+    }
+
+    @media (min-width: 900px) {
+      .editor-layout {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .code-editor {
+      width: 100%;
+      height: 440px;
+      resize: vertical;
+      font-size: 12px;
+      line-height: 1.45;
+      background: #0C0C0C;
+      color: #EFEFEB;
+      border: 2px solid var(--pure-black);
+      padding: 0.75rem;
+    }
+
+    /* Footer */
+    footer {
+      max-width: 1200px;
+      margin: 0.75rem auto 0 auto;
+      width: 100%;
+      text-align: center;
+      font-size: 11px;
+      color: #444;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      border-top: 1px solid var(--bg-grey-200);
+      padding-top: 0.5rem;
+    }
+
+    footer a { color: var(--pure-black); text-decoration: underline; font-weight: 700; }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation Header -->
+  <header>
+    <div class="brand-title">
+      <div class="badge-braille">⣿ ZOTHNET</div>
+      <div class="brand-text">
+        <h1>Sovereign Darknet Mesh</h1>
+        <p>White Monotone • Sphinx Mixnet • App Runtime</p>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="nav-tabs">
+      <button class="tab-btn active" onclick="switchTab('mesh')">⣿ Radar & Chat</button>
+      <button class="tab-btn" onclick="switchTab('apps')">◈ Mesh Apps</button>
+      <button class="tab-btn" onclick="switchTab('studio')">✎ App Studio</button>
+      <button class="tab-btn" onclick="switchTab('keys')">☵ Keys & Lattice</button>
+    </div>
+
+    <!-- Live Braille Rotor & Node Alias -->
+    <div class="status-rotor">
+      <span id="braille-rotor">⠋</span>
+      <span id="top-alias">Initializing...</span>
+    </div>
+  </header>
+
+  <main>
+    <!-- TAB 1: MESH RADAR & CHAT -->
+    <div id="tab-mesh" class="tab-content active">
+      <div class="grid-mesh">
+        <!-- Left Sidebar: Node Identity & Peers -->
+        <div style="display:flex; flex-direction:column; gap:0.75rem;">
+          <div class="card">
+            <div class="card-title">
+              <span>This Node's Address</span>
+              <span style="font-size:10px; cursor:pointer;" onclick="copyId()">[CLICK TO COPY]</span>
+            </div>
+            <div class="id-display" id="my-node-id" onclick="copyId()">Loading sovereign identity...</div>
+
+            <div class="stat-row">
+              <div class="stat-box">
+                <span class="stat-lbl">Packets Sent</span>
+                <span class="stat-num" id="stat-sent">0</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-lbl">Packets Rcvd</span>
+                <span class="stat-num" id="stat-rcvd">0</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-lbl">Relayed Hops</span>
+                <span class="stat-num" id="stat-relayed">0</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-lbl">Mesh Peers</span>
+                <span class="stat-num" id="stat-peers">0</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <span>Connected Mesh Peers</span>
+              <span id="peers-count-tag" style="font-size:10px;">0 ACTIVE</span>
+            </div>
+            <div class="peers-container" id="peers-container">
+              <div style="text-align:center; padding:1.5rem; color:#666; font-size:11.5px;">
+                Beaconing on UDP:42069...<br>No peers in range yet.
+              </div>
+            </div>
+            <div style="display:flex; gap:0.35rem; margin-top:0.35rem;">
+              <input type="text" id="manual-peer-ip" placeholder="Remote IP:Port" style="flex:1; font-size:11.5px;">
+              <button onclick="connectPeerManual()" style="font-size:11px;">Link</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Side: Encrypted Terminal -->
+        <div class="card terminal-box">
+          <div class="card-title">
+            <span>Sphinx Onion Terminal // Constant 1,280-Byte Frames</span>
+            <span style="font-size:10px;">E2EE CHACHA20-POLY1305</span>
+          </div>
+          <div class="chat-stream" id="chat-stream">
+            <div class="bubble bubble-in">
+              <div><strong>ZothNet Core:</strong> Sovereign overlay active. All payloads normalized to 1,280 bytes to defeat DPI packet-length side channels.</div>
+              <div class="bubble-meta"><span>ORIGIN: CORE</span><span>INITIALIZED</span></div>
+            </div>
+          </div>
+          <div class="input-bar">
+            <select id="chat-target" style="max-width:160px; font-size:11px;">
+              <option value="broadcast">◈ Broadcast (Mesh)</option>
+            </select>
+            <input type="text" id="chat-input" placeholder="Type message across darknet..." style="flex:1;" onkeydown="if(event.key==='Enter')sendChatMessage()">
+            <button onclick="sendChatMessage()">Send Frame</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: DECENTRALIZED APPS -->
+    <div id="tab-apps" class="tab-content">
+      <div id="apps-catalog-view">
+        <div class="card" style="margin-bottom:0.75rem;">
+          <div class="card-title">
+            <span>Decentralized ZothApps // Local & Mesh Hosted</span>
+            <button onclick="switchTab('studio')" style="font-size:11px; padding:0.25rem 0.5rem;">+ Create New App</button>
+          </div>
+          <p style="font-size:12px; color:#444; margin-top:0.35rem;">
+            Apps are hosted peer-to-peer over ZothNet without centralized web servers. They execute in isolated sandboxed containers with zero access to node private keys.
+          </p>
+        </div>
+        <div class="apps-grid" id="apps-list-grid">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- App Viewport Runner -->
+      <div id="app-runner-view" style="display:none;" class="card app-viewport-card">
+        <div class="card-title">
+          <div style="display:flex; align-items:center; gap:0.5rem;">
+            <button class="secondary" onclick="closeAppRunner()" style="padding:0.25rem 0.5rem; font-size:11px;">← Catalog</button>
+            <span id="running-app-title">ZothApp Runner</span>
+          </div>
+          <span style="font-size:10px; background:#EFEFEB; padding:0.2rem 0.5rem; border:1px solid #000;">SANDBOXED CONTAINER</span>
+        </div>
+        <div class="app-frame-shell">
+          <iframe id="app-iframe" class="sandboxed-app" sandbox="allow-scripts allow-forms allow-downloads"></iframe>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: APP STUDIO & CREATOR -->
+    <div id="tab-studio" class="tab-content">
+      <div class="card">
+        <div class="card-title">
+          <span>◈ ZothApp Studio // Zero-Dependency HTML/CSS/JS Builder</span>
+          <div style="display:flex; gap:0.4rem;">
+            <button class="secondary" onclick="loadStarterTemplate()" style="font-size:11px;">Starter Template</button>
+            <button onclick="publishApp()" style="font-size:11px;">◈ Publish to Darknet</button>
+          </div>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.5rem; margin-bottom:0.5rem;">
+          <input type="text" id="studio-slug" placeholder="app-slug (e.g. my-darknet-tool)">
+          <input type="text" id="studio-name" placeholder="App Name (e.g. Sovereign Crypto Tool)">
+        </div>
+        <input type="text" id="studio-desc" placeholder="Brief description of application" style="margin-bottom:0.75rem;">
+
+        <div class="editor-layout">
+          <div>
+            <div style="font-size:11px; margin-bottom:0.35rem; font-weight:700;">SOURCE CODE (HTML + CSS + JAVASCRIPT):</div>
+            <textarea id="studio-code" class="code-editor" spellcheck="false"></textarea>
+          </div>
+          <div>
+            <div style="font-size:11px; margin-bottom:0.35rem; font-weight:700;">LIVE SANDBOX PREVIEW:</div>
+            <div style="height:440px; border:2px solid #000; background:#FFF;">
+              <iframe id="studio-preview-iframe" class="sandboxed-app" sandbox="allow-scripts allow-forms"></iframe>
+            </div>
+          </div>
+        </div>
+        <div style="margin-top:0.5rem;">
+          <button class="secondary" onclick="updateStudioPreview()" style="font-size:11px;">↻ Refresh Preview</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: KEYS & LATTICE -->
+    <div id="tab-keys" class="tab-content">
+      <div class="card">
+        <div class="card-title">
+          <span>☵ Sovereign Cryptography & Vaelor L1 Integration</span>
+        </div>
+        <p style="font-size:12px; margin-bottom:0.75rem;">
+          Your ZothNet node commands an autonomous Ed25519 signature key and X25519 encryption keypair. It is cryptographically aligned with the feeless Vaelor Account-Lattice DAG.
+        </p>
+
+        <div style="display:flex; flex-direction:column; gap:0.5rem;">
+          <div>
+            <span style="font-size:11px; font-weight:700;">NODE ADDRESS (X25519 BOX PUBKEY):</span>
+            <div class="id-display" id="key-node-address">Loading...</div>
+          </div>
+          <div>
+            <span style="font-size:11px; font-weight:700;">FINGERPRINT (SHA-256 PRE-IMAGE):</span>
+            <div class="id-display" id="key-fingerprint">Loading...</div>
+          </div>
+          <div>
+            <span style="font-size:11px; font-weight:700;">VAELOR ACCOUNT INTEGRATION:</span>
+            <div class="id-display">◈ VLR Feeless Account-Lattice Ready • Sub-20ms DAG Finality • Zero Gas</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- High-Contrast Minimalist Footer -->
+  <footer>
+    <div>Engineered by <strong>Neal Frazier Tech</strong> (<a href="https://github.com/1nc0gn30" target="_blank">@1nc0gn30</a>) • NullAI Platform</div>
+    <div>100% Free & Open-Access • Zero Paywalls • <a href="https://buy.stripe.com/3cIfZg27PdKo2D64Ocfw40X" target="_blank">☕ Buy Us a Coffee</a></div>
+  </footer>
+
+  <script>
+    // Tab Switching
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+
+      const targetBtn = Array.from(document.querySelectorAll('.tab-btn')).find(b => b.textContent.toLowerCase().includes(tab));
+      if (targetBtn) targetBtn.classList.add('active');
+
+      const targetContent = document.getElementById('tab-' + tab);
+      if (targetContent) targetContent.classList.add('active');
+
+      if (tab === 'apps') fetchApps();
+    }
+
+    // Braille Animation Rotor
+    const brailleChars = ['⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏'];
+    let bIdx = 0;
+    setInterval(() => {
+      document.getElementById('braille-rotor').textContent = brailleChars[bIdx];
+      bIdx = (bIdx + 1) % brailleChars.length;
+    }, 120);
+
+    let myNodeID = '';
+    const chatStream = document.getElementById('chat-stream');
+
+    async function fetchStatus() {
+      try {
+        const res = await fetch('/api/status');
+        const data = await res.json();
+        myNodeID = data.node_id;
+        document.getElementById('top-alias').textContent = data.alias + ' (UDP :' + data.listen_udp + ')';
+        document.getElementById('my-node-id').textContent = data.node_id;
+        document.getElementById('key-node-address').textContent = data.node_id;
+        document.getElementById('key-fingerprint').textContent = data.short_id;
+
+        document.getElementById('stat-sent').textContent = data.stats.packets_sent || 0;
+        document.getElementById('stat-rcvd').textContent = data.stats.packets_received || 0;
+        document.getElementById('stat-relayed').textContent = data.stats.packets_relayed || 0;
+        document.getElementById('stat-peers').textContent = data.peer_count;
+        document.getElementById('peers-count-tag').textContent = data.peer_count + ' ACTIVE';
+
+        updatePeers(data.peers);
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    function updatePeers(peers) {
+      const container = document.getElementById('peers-container');
+      const select = document.getElementById('chat-target');
+      const curVal = select.value;
+
+      if (!peers || peers.length === 0) {
+        container.innerHTML = '<div style="text-align:center; padding:1.5rem; color:#666; font-size:11.5px;">Beaconing on UDP:42069...<br>No peers in range yet.</div>';
+        select.innerHTML = '<option value="broadcast">◈ Broadcast (Mesh)</option>';
+        return;
+      }
+
+      container.innerHTML = '';
+      select.innerHTML = '<option value="broadcast">◈ Broadcast (Mesh)</option>';
+
+      peers.forEach(p => {
+        const div = document.createElement('div');
+        div.className = 'peer-row';
+        div.innerHTML = '<div><strong>' + escapeHtml(p.alias) + '</strong><br><span style="font-size:10px; color:#555;">' + p.short_id + ' • ' + p.endpoint + '</span></div><button style="padding:0.2rem 0.5rem; font-size:10.5px;" onclick="directChat(\'' + p.node_id + '\')">Chat</button>';
+        container.appendChild(div);
+
+        const opt = document.createElement('option');
+        opt.value = p.node_id;
+        opt.textContent = p.alias + ' (' + p.short_id + ')';
+        select.appendChild(opt);
+      });
+      select.value = curVal;
+    }
+
+    function directChat(id) {
+      document.getElementById('chat-target').value = id;
+      document.getElementById('chat-input').focus();
+    }
+
+    async function sendChatMessage() {
+      const input = document.getElementById('chat-input');
+      const text = input.value.trim();
+      if (!text) return;
+      const target = document.getElementById('chat-target').value;
+
+      appendBubble(text, 'out', 'YOU -> ' + (target === 'broadcast' ? 'BROADCAST' : target.substring(0, 10) + '..'));
+      input.value = '';
+
+      if (target === 'broadcast') {
+        await fetch('/api/broadcast', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({message: text})
+        });
+      } else {
+        await fetch('/api/send', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({dest_id: target, message: text})
+        });
+      }
+      fetchStatus();
+    }
+
+    async function connectPeerManual() {
+      const ep = document.getElementById('manual-peer-ip').value.trim();
+      if (!ep) return;
+      await fetch('/api/connect', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({endpoint: ep})
+      });
+      document.getElementById('manual-peer-ip').value = '';
+      setTimeout(fetchStatus, 400);
+    }
+
+    function appendBubble(content, type, meta) {
+      const b = document.createElement('div');
+      b.className = 'bubble ' + (type === 'out' ? 'bubble-out' : (type === 'onion' ? 'bubble-onion' : 'bubble-in'));
+      b.innerHTML = '<div>' + escapeHtml(content) + '</div><div class="bubble-meta"><span>' + escapeHtml(meta) + '</span><span>' + new Date().toLocaleTimeString() + '</span></div>';
+      chatStream.appendChild(b);
+      chatStream.scrollTop = chatStream.scrollHeight;
+    }
+
+    function copyId() {
+      if (!myNodeID) return;
+      navigator.clipboard.writeText(myNodeID).then(() => {
+        alert('Copied Sovereign Node ID to clipboard: ' + myNodeID);
+      });
+    }
+
+    function escapeHtml(str) {
+      return (str || '').replace(/[&<>'"]/g, tag => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[tag] || tag));
+    }
+
+    // Server-Sent Events (SSE) Stream
+    function initSSE() {
+      const evtSource = new EventSource('/api/events');
+      evtSource.addEventListener('message', e => {
+        try {
+          const msg = JSON.parse(e.data);
+          const type = msg.is_onion ? 'onion' : 'in';
+          const meta = (msg.is_onion ? '🛡️ SHIELDED ONION' : msg.from_alias) + ' (' + msg.from_id.substring(0, 10) + '..)';
+          appendBubble(msg.content, type, meta);
+          // Also pass frame down into running app iframe if present!
+          const appIframe = document.getElementById('app-iframe');
+          if (appIframe && appIframe.contentWindow) {
+            appIframe.contentWindow.postMessage({
+              type: 'ZOTH_INCOMING_FRAME',
+              frame: msg
+            }, '*');
+          }
+          fetchStatus();
+        } catch (err) {
+          console.error(err);
+        }
+      });
+      evtSource.onerror = () => setTimeout(initSSE, 5000);
+    }
+
+    // ==========================================
+    // APPS RUNTIME & SANDBOX BRIDGE
+    // ==========================================
+    async function fetchApps() {
+      try {
+        const res = await fetch('/api/apps');
+        const apps = await res.json();
+        const grid = document.getElementById('apps-list-grid');
+        grid.innerHTML = '';
+
+        apps.forEach(app => {
+          const card = document.createElement('div');
+          card.className = 'app-card';
+          card.innerHTML = `
+            <div class="app-header">
+              <div style="display:flex; align-items:center; gap:0.5rem;">
+                <div class="app-icon">${app.icon_braille || '◈'}</div>
+                <strong>${escapeHtml(app.name)}</strong>
+              </div>
+              <span style="font-size:10px; color:#666;">v${app.version}</span>
+            </div>
+            <p style="font-size:11.5px; color:#444; flex:1;">${escapeHtml(app.description)}</p>
+            <div style="font-size:10px; color:#666;">Author: ${escapeHtml(app.author)}</div>
+            <div style="display:flex; gap:0.35rem; margin-top:0.35rem;">
+              <button onclick="launchApp('${app.slug}', '${escapeHtml(app.name)}')" style="flex:1; font-size:11px;">◈ Launch</button>
+              ${app.slug !== 'welcome' ? `<button class="secondary" onclick="deleteApp('${app.slug}')" style="font-size:10px; padding:0.2rem 0.5rem;">✕</button>` : ''}
+            </div>
+          `;
+          grid.appendChild(card);
+        });
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    function launchApp(slug, name) {
+      document.getElementById('apps-catalog-view').style.display = 'none';
+      const runner = document.getElementById('app-runner-view');
+      runner.style.display = 'flex';
+      document.getElementById('running-app-title').textContent = name + ' (' + slug + ')';
+      const iframe = document.getElementById('app-iframe');
+      iframe.src = '/apps/' + slug + '/';
+    }
+
+    function closeAppRunner() {
+      document.getElementById('app-runner-view').style.display = 'none';
+      document.getElementById('apps-catalog-view').style.display = 'block';
+      document.getElementById('app-iframe').src = 'about:blank';
+      fetchApps();
+    }
+
+    async function deleteApp(slug) {
+      if (!confirm('Delete app "' + slug + '"?')) return;
+      await fetch('/api/apps/delete', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({slug: slug})
+      });
+      fetchApps();
+    }
+
+    // App Studio Functionality
+    function loadStarterTemplate() {
+      document.getElementById('studio-slug').value = 'mesh-calculator';
+      document.getElementById('studio-name').value = 'Monotone Mesh Calc';
+      document.getElementById('studio-desc').value = 'Tactile 1-Bit darknet calculator with ZothSDK bridge';
+      document.getElementById('studio-code').value = `<!DOCTYPE html>
+<html>
+<head>
+  <style>
+    body { background: #F7F7F4; color: #000; font-family: ui-monospace, monospace; padding: 1.5rem; }
+    .calc { border: 2px solid #000; background: #FFF; padding: 1rem; max-width: 300px; box-shadow: 4px 4px 0 #000; }
+    input { width: 100%; box-sizing: border-box; border: 2px solid #000; padding: 0.5rem; font-size: 1.2rem; font-family: inherit; margin-bottom: 0.5rem; text-align: right; }
+    .keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.35rem; }
+    button { background: #EFEFEB; color: #000; border: 2px solid #000; padding: 0.5rem; font-weight: 700; cursor: pointer; }
+    button:hover { background: #000; color: #FFF; }
+  </style>
+</head>
+<body>
+  <div class="calc">
+    <div style="font-weight:700; font-size:12px; margin-bottom:0.5rem;">◈ MONOTONE CALCULATOR</div>
+    <input type="text" id="disp" readonly value="0">
+    <div class="keys">
+      <button onclick="press('7')">7</button><button onclick="press('8')">8</button><button onclick="press('9')">9</button><button onclick="press('/')">/</button>
+      <button onclick="press('4')">4</button><button onclick="press('5')">5</button><button onclick="press('6')">6</button><button onclick="press('*')">*</button>
+      <button onclick="press('1')">1</button><button onclick="press('2')">2</button><button onclick="press('3')">3</button><button onclick="press('-')">-</button>
+      <button onclick="clr()">C</button><button onclick="press('0')">0</button><button onclick="calc()">=</button><button onclick="press('+')">+</button>
+    </div>
+  </div>
+  <script>
+    let exp = '';
+    function press(v) { exp += v; document.getElementById('disp').value = exp; }
+    function clr() { exp = ''; document.getElementById('disp').value = '0'; }
+    function calc() {
+      try {
+        exp = String(eval(exp));
+        document.getElementById('disp').value = exp;
+        window.parent.postMessage({type: 'ZOTH_BROADCAST', message: '[CALC RESULT] ' + exp}, '*');
+      } catch(e) { document.getElementById('disp').value = 'ERR'; exp = ''; }
+    }
+  </` + `script>
+</body>
+</html>`;
+      updateStudioPreview();
+    }
+
+    function updateStudioPreview() {
+      const code = document.getElementById('studio-code').value;
+      const preview = document.getElementById('studio-preview-iframe');
+      preview.srcdoc = code;
+    }
+
+    async function publishApp() {
+      const slug = document.getElementById('studio-slug').value.trim();
+      const name = document.getElementById('studio-name').value.trim();
+      const desc = document.getElementById('studio-desc').value.trim();
+      const code = document.getElementById('studio-code').value;
+
+      if (!slug || !name || !code) {
+        alert('Please fill in app slug, name, and code.');
+        return;
+      }
+
+      const res = await fetch('/api/apps/save', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          slug: slug,
+          name: name,
+          description: desc,
+          html_content: code
+        })
+      });
+
+      if (res.ok) {
+        alert('◈ App "' + name + '" successfully published and served on ZothNet!');
+        switchTab('apps');
+      } else {
+        alert('Failed to publish app');
+      }
+    }
+
+    // Bidirectional ZothSDK Sandbox Bridge Listener
+    window.addEventListener('message', async (e) => {
+      if (!e.data || !e.data.type) return;
+      if (e.data.type === 'ZOTH_PING') {
+        appendBubble('◈ ZothApp triggered mesh ping broadcast', 'out', 'APP RUNTIME');
+      } else if (e.data.type === 'ZOTH_BROADCAST') {
+        const text = e.data.message;
+        appendBubble(text, 'out', 'APP -> BROADCAST');
+        await fetch('/api/broadcast', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({message: text})
+        });
+        fetchStatus();
+      } else if (e.data.type === 'ZOTH_SEND_MESSAGE') {
+        const {destId, payload} = e.data;
+        appendBubble(payload, 'out', 'APP -> ' + destId.substring(0, 10) + '..');
+        await fetch('/api/send', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({dest_id: destId, message: payload})
+        });
+        fetchStatus();
+      }
+    });
+
+    // Boot
+    fetchStatus();
+    setInterval(fetchStatus, 3000);
+    initSSE();
+    loadStarterTemplate();
+  </script>
+</body>
+</html>
