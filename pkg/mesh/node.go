@@ -48,6 +48,8 @@ type Node struct {
 	beacon    *discovery.Broadcaster
 	guard     *onion.Guard
 	dht       *discovery.DHT
+	topics    *TopicEngine
+	mailbox   *Mailbox
 
 	// Peer sessions (keyed by clean hex BoxPub)
 	peersMu sync.RWMutex
@@ -110,6 +112,8 @@ func NewNode(id *identity.Identity, port int) (*Node, error) {
 		ctx:       ctx,
 		cancel:    cancel,
 	}
+	node.topics = NewTopicEngine(node)
+	node.mailbox = NewMailbox(DefaultMailboxConfig())
 
 	return node, nil
 }
@@ -299,6 +303,17 @@ func (n *Node) readPacketLoop() {
 
 		case onion.TypeOnionRoute:
 			n.handleOnionRoute(frame)
+
+		case onion.TypeTopicMessage:
+			n.handleTopicMessage(frame, remoteAddr)
+		}
+	}
+}
+
+func (n *Node) handleTopicMessage(frame onion.RawPacket, remoteAddr *net.UDPAddr) {
+	if n.topics != nil {
+		if err := n.topics.HandleInboundPacket(frame, remoteAddr); err != nil {
+			log.Printf("[ZothNet GossipSub] Dropped invalid topic frame: %v", err)
 		}
 	}
 }
@@ -439,6 +454,11 @@ func (n *Node) handleHeartbeat(frame onion.RawPacket, remoteAddr *net.UDPAddr) {
 	}
 	n.dht.Table.AddOrUpdate(contact)
 	n.peersMu.Unlock()
+
+	// Drain and dispatch pending encrypted onion packets stored for this peer
+	if hb.Subtype == onion.HeartbeatPing && n.mailbox != nil {
+		n.drainAndDispatchMailbox(hexKey, &addrCopy)
+	}
 }
 
 func (n *Node) handleDHTQuery(frame onion.RawPacket, remoteAddr *net.UDPAddr) {
@@ -610,7 +630,16 @@ func (n *Node) handleOnionRoute(frame onion.RawPacket) {
 		n.Stats.BytesSent += onion.PacketSize
 		log.Printf("[ZothNet Relay] Relayed Sphinx frame to hop: %s @ %s", nextHex[:10]+"..", destAddr.String())
 	} else {
-		log.Printf("[ZothNet Relay] Dropped frame: next hop %s unknown or unreachable", nextHex[:10]+"..")
+		// Peer is offline or temporarily unreachable - store in ephemeral onion mailbox
+		if n.mailbox != nil {
+			if err := n.mailbox.Store(nextHex, result.NextHopFrame); err == nil {
+				log.Printf("[ZothNet Mailbox] Queued encrypted Sphinx frame for offline hop: %s", nextHex[:10]+"..")
+			} else {
+				log.Printf("[ZothNet Mailbox] Failed to store frame for %s: %v", nextHex[:10]+"..", err)
+			}
+		} else {
+			log.Printf("[ZothNet Relay] Dropped frame: next hop %s unknown or unreachable", nextHex[:10]+"..")
+		}
 	}
 }
 
@@ -779,6 +808,9 @@ func (n *Node) keepaliveLoop() {
 			return
 		case <-ticker.C:
 			n.sendKeepaliveProbes()
+			if n.mailbox != nil {
+				n.mailbox.PurgeExpired()
+			}
 		}
 	}
 }
@@ -848,4 +880,79 @@ func (n *Node) refreshDHT() {
 			n.Stats.BytesSent += onion.PacketSize
 		}
 	}
+}
+
+// drainAndDispatchMailbox drains pending encrypted packets for a reconnected peer and sends them over UDP.
+func (n *Node) drainAndDispatchMailbox(peerHex string, remoteAddr *net.UDPAddr) int {
+	if n.mailbox == nil || n.conn == nil || remoteAddr == nil {
+		return 0
+	}
+
+	packets := n.mailbox.Drain(peerHex)
+	if len(packets) == 0 {
+		return 0
+	}
+
+	dispatched := 0
+	for _, pkt := range packets {
+		_, err := n.conn.WriteToUDP(pkt[:], remoteAddr)
+		if err == nil {
+			dispatched++
+			n.Stats.PacketsSent++
+			n.Stats.BytesSent += onion.PacketSize
+		}
+	}
+
+	log.Printf("[ZothNet Mailbox] Dispatched %d stored encrypted packet(s) to reconnected peer %s @ %s",
+		dispatched, peerHex[:10]+"..", remoteAddr.String())
+	return dispatched
+}
+
+// SubscribeTopic subscribes this node to messages broadcast on a decentralized channel (e.g. 'general', 'dev', 'trade').
+func (n *Node) SubscribeTopic(topic string) (chan TopicMessage, error) {
+	if n.topics == nil {
+		return nil, errors.New("topics engine not initialized")
+	}
+	return n.topics.Subscribe(topic)
+}
+
+// UnsubscribeTopic removes a channel subscription from a topic.
+func (n *Node) UnsubscribeTopic(topic string, ch chan TopicMessage) {
+	if n.topics != nil {
+		n.topics.Unsubscribe(topic, ch)
+	}
+}
+
+// PublishTopic publishes an ambiently signed message to a mesh topic channel.
+func (n *Node) PublishTopic(topic string, payload []byte) error {
+	if n.topics == nil {
+		return errors.New("topics engine not initialized")
+	}
+	return n.topics.Publish(topic, payload)
+}
+
+// GetSubscribedTopics returns a sorted list of topics with active local listeners.
+func (n *Node) GetSubscribedTopics() []string {
+	if n.topics == nil {
+		return nil
+	}
+	return n.topics.GetSubscribedTopics()
+}
+
+// Topics returns the node's GossipSub topic engine.
+func (n *Node) Topics() *TopicEngine {
+	return n.topics
+}
+
+// Mailbox returns the node's store-and-forward mailbox instance.
+func (n *Node) Mailbox() *Mailbox {
+	return n.mailbox
+}
+
+// StoreInMailbox queues an encrypted onion packet into this node's mailbox for an offline peer.
+func (n *Node) StoreInMailbox(destID string, packet onion.RawPacket) error {
+	if n.mailbox == nil {
+		return errors.New("mailbox not initialized")
+	}
+	return n.mailbox.Store(destID, packet)
 }

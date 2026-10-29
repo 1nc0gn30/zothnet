@@ -2,7 +2,9 @@ package onion
 
 import (
 	"bytes"
+	"crypto/ed25519"
 	"crypto/rand"
+	"crypto/sha256"
 	"encoding/binary"
 	"encoding/hex"
 	"errors"
@@ -27,6 +29,7 @@ const (
 	TypeHeartbeat     byte = 0x06 // Mesh keep-alive ping/pong
 	TypeDHTQuery      byte = 0x07 // Distributed DHT peer discovery query (FindNode)
 	TypeDHTResponse   byte = 0x08 // Distributed DHT peer discovery response (Neighbors)
+	TypeTopicMessage  byte = 0x09 // Topic-Based GossipSub channel message
 )
 
 // Heartbeat subtypes
@@ -554,4 +557,130 @@ func ParseDHTResponse(p RawPacket) (DHTResponsePayload, error) {
 	}
 
 	return resp, nil
+}
+
+// TopicMessagePayload represents a decoded TypeTopicMessage frame.
+type TopicMessagePayload struct {
+	MessageID [32]byte
+	SignPub   [32]byte
+	BoxPub    [32]byte
+	Timestamp int64
+	Signature [64]byte
+	Alias     string
+	Topic     string
+	Payload   []byte
+}
+
+// ComputeTopicSignData constructs the canonical binary preimage for Ed25519 signature verification.
+func ComputeTopicSignData(topic string, timestamp int64, boxPub [32]byte, payload []byte) []byte {
+	buf := new(bytes.Buffer)
+	buf.WriteString("ZOTH_TOPIC_SIG:")
+	buf.WriteString(topic)
+	buf.WriteByte(':')
+	timeBytes := make([]byte, 8)
+	binary.BigEndian.PutUint64(timeBytes, uint64(timestamp))
+	buf.Write(timeBytes)
+	buf.Write(boxPub[:])
+	buf.Write(payload)
+	return buf.Bytes()
+}
+
+// EncodeTopicMessage serializes a signed Topic GossipSub message into a 1280-byte constant frame.
+func EncodeTopicMessage(signPriv ed25519.PrivateKey, boxPub [32]byte, alias string, topic string, timestamp int64, payload []byte) (RawPacket, error) {
+	if len(topic) == 0 || len(topic) > 64 {
+		return RawPacket{}, fmt.Errorf("invalid topic length: %d (must be 1-64)", len(topic))
+	}
+	if len(payload) > 900 {
+		return RawPacket{}, fmt.Errorf("payload exceeds maximum topic packet size (%d > 900)", len(payload))
+	}
+
+	signPub := signPriv.Public().(ed25519.PublicKey)
+	var signPub32 [32]byte
+	copy(signPub32[:], signPub)
+
+	signData := ComputeTopicSignData(topic, timestamp, boxPub, payload)
+	sig := ed25519.Sign(signPriv, signData)
+	var sig64 [64]byte
+	copy(sig64[:], sig)
+
+	msgID := sha256.Sum256(append(signData, sig...))
+
+	buf := new(bytes.Buffer)
+	buf.Write(MagicBytes[:])          // 4 bytes: ZOTH
+	buf.WriteByte(TypeTopicMessage)    // 1 byte: 0x09
+	buf.Write(msgID[:])               // 32 bytes
+	buf.Write(signPub32[:])           // 32 bytes
+	buf.Write(boxPub[:])              // 32 bytes
+
+	timeBytes := make([]byte, 8)
+	binary.BigEndian.PutUint64(timeBytes, uint64(timestamp))
+	buf.Write(timeBytes)              // 8 bytes
+
+	buf.Write(sig64[:])               // 64 bytes
+
+	var aliasBytes [32]byte
+	copy(aliasBytes[:], []byte(alias))
+	buf.Write(aliasBytes[:])          // 32 bytes
+
+	topicLenBytes := make([]byte, 2)
+	binary.BigEndian.PutUint16(topicLenBytes, uint16(len(topic)))
+	buf.Write(topicLenBytes)          // 2 bytes
+	buf.WriteString(topic)            // len(topic) bytes
+
+	payloadLenBytes := make([]byte, 2)
+	binary.BigEndian.PutUint16(payloadLenBytes, uint16(len(payload)))
+	buf.Write(payloadLenBytes)        // 2 bytes
+	buf.Write(payload)                // len(payload) bytes
+
+	return PadPacket(buf.Bytes())
+}
+
+// ParseTopicMessage parses and verifies a signed TypeTopicMessage frame.
+func ParseTopicMessage(p RawPacket) (TopicMessagePayload, error) {
+	if !bytes.Equal(p[0:4], MagicBytes[:]) {
+		return TopicMessagePayload{}, errors.New("invalid magic bytes")
+	}
+	if p[4] != TypeTopicMessage {
+		return TopicMessagePayload{}, errors.New("not a topic message packet")
+	}
+
+	var tmp TopicMessagePayload
+	copy(tmp.MessageID[:], p[5:37])
+	copy(tmp.SignPub[:], p[37:69])
+	copy(tmp.BoxPub[:], p[69:101])
+	tmp.Timestamp = int64(binary.BigEndian.Uint64(p[101:109]))
+	copy(tmp.Signature[:], p[109:173])
+
+	aliasRaw := bytes.TrimRight(p[173:205], "\x00")
+	tmp.Alias = string(aliasRaw)
+
+	offset := 205
+	if offset+2 > PacketSize {
+		return TopicMessagePayload{}, errors.New("corrupt packet: truncated topic length")
+	}
+	topicLen := int(binary.BigEndian.Uint16(p[offset : offset+2]))
+	offset += 2
+
+	if offset+topicLen+2 > PacketSize {
+		return TopicMessagePayload{}, errors.New("corrupt packet: invalid topic length")
+	}
+	tmp.Topic = string(p[offset : offset+topicLen])
+	offset += topicLen
+
+	payloadLen := int(binary.BigEndian.Uint16(p[offset : offset+2]))
+	offset += 2
+
+	if offset+payloadLen > PacketSize {
+		return TopicMessagePayload{}, errors.New("corrupt packet: invalid payload length")
+	}
+	tmp.Payload = make([]byte, payloadLen)
+	copy(tmp.Payload, p[offset:offset+payloadLen])
+
+	// Validate ambient Ed25519 signature
+	signData := ComputeTopicSignData(tmp.Topic, tmp.Timestamp, tmp.BoxPub, tmp.Payload)
+	if !ed25519.Verify(tmp.SignPub[:], signData, tmp.Signature[:]) {
+		return TopicMessagePayload{}, errors.New("invalid ed25519 signature on topic message")
+	}
+
+	return tmp, nil
 }

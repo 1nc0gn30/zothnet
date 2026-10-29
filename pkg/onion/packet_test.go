@@ -232,3 +232,56 @@ func TestSphinx3HopOnionRoute(t *testing.T) {
 
 	_ = origin
 }
+
+func TestTopicMessageEncodeDecode(t *testing.T) {
+	node, err := identity.Generate("GossipNode")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	topic := "general"
+	now := time.Now().UnixNano()
+	payload := []byte("Decentralized GossipSub broadcast payload on topic general")
+
+	pkt, err := EncodeTopicMessage(node.SignPriv, node.BoxPub, node.Alias, topic, now, payload)
+	if err != nil {
+		t.Fatalf("EncodeTopicMessage failed: %v", err)
+	}
+
+	if len(pkt) != PacketSize {
+		t.Fatalf("Expected packet size %d, got %d", PacketSize, len(pkt))
+	}
+
+	parsed, err := ParseTopicMessage(pkt)
+	if err != nil {
+		t.Fatalf("ParseTopicMessage failed: %v", err)
+	}
+
+	if parsed.Topic != topic {
+		t.Fatalf("Expected topic %s, got %s", topic, parsed.Topic)
+	}
+	if parsed.Timestamp != now {
+		t.Fatalf("Expected timestamp %d, got %d", now, parsed.Timestamp)
+	}
+	if parsed.Alias != node.Alias {
+		t.Fatalf("Expected alias %s, got %s", node.Alias, parsed.Alias)
+	}
+	if !bytes.Equal(parsed.BoxPub[:], node.BoxPub[:]) {
+		t.Fatalf("BoxPub mismatch")
+	}
+	if !bytes.Equal(parsed.SignPub[:], node.SignPub) {
+		t.Fatalf("SignPub mismatch")
+	}
+	if !bytes.Equal(parsed.Payload, payload) {
+		t.Fatalf("Payload mismatch: %s != %s", string(parsed.Payload), string(payload))
+	}
+
+	// Test Tamper rejection (modify 1 byte in the payload area)
+	// In the frame, offset 207 + len(topic) + 2 is start of payload
+	tamperedPkt := pkt
+	tamperedPkt[220] ^= 0xFF
+	_, err = ParseTopicMessage(tamperedPkt)
+	if err == nil {
+		t.Fatalf("ParseTopicMessage should have rejected tampered payload with invalid Ed25519 signature")
+	}
+}
