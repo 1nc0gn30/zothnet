@@ -1,6 +1,6 @@
 {
   "target": "http://127.0.0.1:9900/",
-  "timestamp": "2026-10-29T07:08:44.774Z",
+  "timestamp": "2026-10-29T07:42:49.327Z",
   "viewports": {
     "mobile": {
       "viewport": "375x667",
@@ -8,8 +8,8 @@
       "scrollWidth": 375,
       "clientHeight": 667,
       "scrollHeight": 1894,
-      "buttonCount": 37,
-      "tabCount": 7,
+      "buttonCount": 38,
+      "tabCount": 8,
       "hasBodyText": true,
       "omnibarVisible": true,
       "hasHorizontalOverflow": false,
@@ -22,8 +22,8 @@
       "scrollWidth": 768,
       "clientHeight": 1024,
       "scrollHeight": 1730,
-      "buttonCount": 37,
-      "tabCount": 7,
+      "buttonCount": 38,
+      "tabCount": 8,
       "hasBodyText": true,
       "omnibarVisible": true,
       "hasHorizontalOverflow": false,
@@ -35,9 +35,9 @@
       "clientWidth": 1433,
       "scrollWidth": 1433,
       "clientHeight": 900,
-      "scrollHeight": 1158,
-      "buttonCount": 37,
-      "tabCount": 7,
+      "scrollHeight": 1165,
+      "buttonCount": 38,
+      "tabCount": 8,
       "hasBodyText": true,
       "omnibarVisible": true,
       "hasHorizontalOverflow": false,
@@ -96,6 +96,15 @@
       "pageActive": true,
       "omnibarValue": "zoth://search",
       "activeTabUrl": "zoth://search",
+      "omnibarMatch": true,
+      "newErrors": 0,
+      "passed": true
+    },
+    "zoth://dht": {
+      "pageFound": true,
+      "pageActive": true,
+      "omnibarValue": "zoth://dht",
+      "activeTabUrl": "zoth://dht",
       "omnibarMatch": true,
       "newErrors": 0,
       "passed": true

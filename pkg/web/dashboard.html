@@ -1151,6 +1151,11 @@
           <span>ZothSearch</span>
           <span class="tab-close" onclick="event.stopPropagation(); closeTab('zoth://search')">✕</span>
         </div>
+        <div class="browser-tab" data-url="zoth://dht" onclick="navigateTo('zoth://dht')">
+          <span class="tab-icon">📡</span>
+          <span>Network Inspector</span>
+          <span class="tab-close" onclick="event.stopPropagation(); closeTab('zoth://dht')">✕</span>
+        </div>
         <div class="browser-tab" data-url="zoth://academy" onclick="openAcademyCourse()" style="border-color:#FFE600; color:#FFE600;">
           <span class="tab-icon">📖</span>
           <span>Mesh Academy</span>
@@ -1194,6 +1199,7 @@
     <div class="browser-bookmark-ribbon">
       <span class="bookmark-label">FAVORITES:</span>
       <div class="bookmark-item" style="color:var(--neon-emerald); font-weight:800;" onclick="navigateTo('zoth://search')">🔍 ZothSearch</div>
+      <div class="bookmark-item" style="color:var(--neon-purple); font-weight:800;" onclick="navigateTo('zoth://dht')">📡 Network Inspector</div>
       <div class="bookmark-item" style="background:rgba(255, 230, 0, 0.15); border:1px solid #FFE600; color:#FFE600; font-weight:800;" onclick="openAcademyCourse()">📖 Mesh Academy (How to Use)</div>
       <div class="bookmark-item" onclick="navigateTo('zoth://storefront')">◈ Sovereign Store</div>
       <div class="bookmark-item" onclick="navigateTo('zoth://zoth-drive')">💾 ZothDrive</div>
@@ -1496,6 +1502,87 @@
 
         <div id="search-results-container" style="display:flex; flex-direction:column; gap:0.75rem;">
           <!-- Dynamically populated search cards -->
+        </div>
+      </div>
+
+      <!-- =======================================================================
+           PAGE: DHT INSPECTOR & K-BUCKETS (zoth://dht)
+           ======================================================================= -->
+      <div id="page-dht" class="page-view">
+        <div class="card" style="border-color:var(--neon-purple); box-shadow:0 0 25px rgba(184,41,247,0.12);">
+          <div class="card-header">
+            <div style="display:flex; align-items:center; gap:0.5rem;">
+              <span style="color:var(--neon-purple); font-size:16px;">📡</span>
+              <span>KADEMLIA DHT INSPECTOR // 256 K-BUCKETS (K=20)</span>
+            </div>
+            <div style="display:flex; gap:0.5rem; align-items:center;">
+              <span id="dht-node-short" class="badge" style="background:rgba(184,41,247,0.15); border:1px solid var(--neon-purple); color:var(--neon-purple);">ID: ---</span>
+              <button class="secondary" onclick="fetchDHTData()" style="padding:0.25rem 0.6rem; font-size:11px;">↻ Refresh</button>
+            </div>
+          </div>
+
+          <!-- DHT Summary Metrics -->
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:0.75rem; margin-top:0.5rem;">
+            <div class="card" style="padding:0.6rem 0.8rem; background:rgba(0,0,0,0.3); border-color:var(--border-dim);">
+              <div style="font-size:10px; color:var(--text-muted); font-family:var(--font-mono);">DHT CONTACTS</div>
+              <div id="dht-total-nodes" style="font-size:22px; font-weight:800; color:var(--neon-purple);">0</div>
+            </div>
+            <div class="card" style="padding:0.6rem 0.8rem; background:rgba(0,0,0,0.3); border-color:var(--border-dim);">
+              <div style="font-size:10px; color:var(--text-muted); font-family:var(--font-mono);">ACTIVE BUCKETS</div>
+              <div id="dht-active-buckets" style="font-size:22px; font-weight:800; color:var(--neon-cyan);">0 / 256</div>
+            </div>
+            <div class="card" style="padding:0.6rem 0.8rem; background:rgba(0,0,0,0.3); border-color:var(--border-dim);">
+              <div style="font-size:10px; color:var(--text-muted); font-family:var(--font-mono);">GOSSIPSUB CHANNELS</div>
+              <div id="dht-topics-count" style="font-size:22px; font-weight:800; color:var(--neon-emerald);">0</div>
+            </div>
+            <div class="card" style="padding:0.6rem 0.8rem; background:rgba(0,0,0,0.3); border-color:var(--border-dim);">
+              <div style="font-size:10px; color:var(--text-muted); font-family:var(--font-mono);">STORE & FORWARD QUEUES</div>
+              <div id="dht-mailbox-queues" style="font-size:22px; font-weight:800; color:var(--neon-amber);">0</div>
+            </div>
+          </div>
+
+          <!-- K-Bucket Heatmap Grid (256 Buckets) -->
+          <div style="margin-top:1rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.4rem;">
+              <span style="font-size:11px; font-weight:700; color:var(--text-bright); font-family:var(--font-mono);">256-BIT XOR DISTANCE TOPOLOGY (0..255)</span>
+              <span style="font-size:10px; color:var(--text-dim); font-family:var(--font-mono);">Hover for bucket depth</span>
+            </div>
+            <div id="dht-bucket-grid" style="display:grid; grid-template-columns:repeat(32, 1fr); gap:3px; padding:0.5rem; background:rgba(5,5,10,0.7); border:1px solid var(--border-dim); border-radius:6px; min-height:80px;">
+              <!-- 256 bucket cells dynamically rendered -->
+            </div>
+            <div style="display:flex; justify-content:space-between; font-size:10px; color:var(--text-dim); font-family:var(--font-mono); margin-top:0.25rem;">
+              <span>Bucket 0 (Closest XOR)</span>
+              <span style="display:flex; gap:0.5rem; align-items:center;">
+                <span style="display:inline-block; width:8px; height:8px; background:rgba(255,255,255,0.06); border:1px solid var(--border-dim);"></span> Empty
+                <span style="display:inline-block; width:8px; height:8px; background:rgba(0,255,242,0.4);"></span> 1-4
+                <span style="display:inline-block; width:8px; height:8px; background:rgba(0,255,163,0.7);"></span> 5-15
+                <span style="display:inline-block; width:8px; height:8px; background:var(--neon-purple);"></span> Full (20)
+              </span>
+              <span>Bucket 255 (Furthest XOR)</span>
+            </div>
+          </div>
+
+          <!-- Known DHT Contacts Table -->
+          <div style="margin-top:1rem;">
+            <div style="font-size:11px; font-weight:700; color:var(--text-bright); font-family:var(--font-mono); margin-bottom:0.4rem;">DISCOVERED ROUTING CONTACTS</div>
+            <div style="overflow-x:auto;">
+              <table style="width:100%; border-collapse:collapse; font-size:11px; font-family:var(--font-mono);">
+                <thead>
+                  <tr style="border-bottom:1px solid var(--border-dim); color:var(--text-muted); text-align:left;">
+                    <th style="padding:0.4rem 0.5rem;">NODE ID / ALIAS</th>
+                    <th style="padding:0.4rem 0.5rem;">UDP ENDPOINT</th>
+                    <th style="padding:0.4rem 0.5rem;">RTT LATENCY</th>
+                    <th style="padding:0.4rem 0.5rem;">REPUTATION SCORE</th>
+                    <th style="padding:0.4rem 0.5rem;">FAILED PINGS</th>
+                    <th style="padding:0.4rem 0.5rem;">LAST SEEN</th>
+                  </tr>
+                </thead>
+                <tbody id="dht-contacts-tbody">
+                  <tr><td colspan="6" style="padding:1rem; text-align:center; color:var(--text-dim);">No remote contacts discovered yet. Node is listening for UDP pings.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -2052,6 +2139,9 @@
         fetchCatalog();
       } else if (url === 'zoth://keys') {
         document.getElementById('page-keys').classList.add('active');
+      } else if (url === 'zoth://dht') {
+        document.getElementById('page-dht').classList.add('active');
+        fetchDHTData();
       } else if (url.startsWith('zoth://search')) {
         document.getElementById('page-search').classList.add('active');
         let q = '';
@@ -2076,7 +2166,7 @@
       const val = document.getElementById('omnibar-input').value.trim();
       if (!val) return;
 
-      const directPages = ['radar', 'storefront', 'studio', 'apps', 'keys', 'search', 'mesh', 'academy', 'zoth-drive', 'zoth-radio'];
+      const directPages = ['radar', 'storefront', 'studio', 'apps', 'keys', 'search', 'mesh', 'academy', 'zoth-drive', 'zoth-radio', 'dht'];
       const stripped = val.replace('zoth://', '').replace('/', '');
 
       if (val.startsWith('http://') || val.startsWith('https://')) {
@@ -2112,6 +2202,8 @@
       if (cur === 'zoth://storefront') {
         const f = document.getElementById('storefront-iframe');
         if (f) f.src = f.src;
+      } else if (cur === 'zoth://dht') {
+        fetchDHTData();
       } else if (cur.startsWith('zoth://apps/') || (cur !== 'zoth://radar' && cur !== 'zoth://studio' && cur !== 'zoth://apps' && cur !== 'zoth://keys')) {
         const f = document.getElementById('custom-app-frame');
         if (f) f.src = f.src;
@@ -2142,6 +2234,89 @@
           }
         }, '*');
       };
+    }
+
+    // =========================================================================
+    // DHT INSPECTOR & K-BUCKET TELEMETRY
+    // =========================================================================
+    async function fetchDHTData() {
+      try {
+        const res = await fetch('/api/dht');
+        if (!res.ok) return;
+        const data = await res.json();
+
+        const shortEl = document.getElementById('dht-node-short');
+        if (shortEl) shortEl.textContent = 'ID: ' + (data.short_id || '---') + ' (' + (data.alias || 'anonymous') + ')';
+
+        const totalEl = document.getElementById('dht-total-nodes');
+        if (totalEl) totalEl.textContent = data.total_nodes || 0;
+
+        const bucketStats = data.bucket_stats || {};
+        const activeCount = Object.keys(bucketStats).length;
+        const activeBucketsEl = document.getElementById('dht-active-buckets');
+        if (activeBucketsEl) activeBucketsEl.textContent = activeCount + ' / 256';
+
+        const topicsCountEl = document.getElementById('dht-topics-count');
+        if (topicsCountEl) topicsCountEl.textContent = (data.topics ? data.topics.length : 0);
+
+        const mbQueuesEl = document.getElementById('dht-mailbox-queues');
+        if (mbQueuesEl) {
+          const mbStats = data.mailbox_stats || {};
+          mbQueuesEl.textContent = mbStats.total_peers || 0;
+        }
+
+        // Render 256-bucket heatmap
+        const gridEl = document.getElementById('dht-bucket-grid');
+        if (gridEl) {
+          gridEl.innerHTML = '';
+          for (let i = 0; i < 256; i++) {
+            const count = bucketStats[i] || 0;
+            const cell = document.createElement('div');
+            cell.style.aspectRatio = '1';
+            cell.style.borderRadius = '2px';
+            cell.title = 'Bucket ' + i + ': ' + count + ' contacts (max 20)';
+
+            if (count === 0) {
+              cell.style.background = 'rgba(255,255,255,0.04)';
+              cell.style.border = '1px solid rgba(255,255,255,0.06)';
+            } else if (count < 5) {
+              cell.style.background = 'rgba(0,255,242,0.4)';
+              cell.style.border = '1px solid rgba(0,255,242,0.8)';
+            } else if (count < 15) {
+              cell.style.background = 'rgba(0,255,163,0.7)';
+              cell.style.border = '1px solid rgba(0,255,163,0.9)';
+            } else {
+              cell.style.background = 'var(--neon-purple)';
+              cell.style.border = '1px solid #fff';
+            }
+            gridEl.appendChild(cell);
+          }
+        }
+
+        // Render contacts table
+        const tbody = document.getElementById('dht-contacts-tbody');
+        if (tbody) {
+          const contacts = data.contacts || [];
+          if (contacts.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="6" style="padding:1rem; text-align:center; color:var(--text-dim);">No remote contacts in routing table yet. Pinging bootstrap anchors...</td></tr>';
+          } else {
+            tbody.innerHTML = contacts.map(function(c) {
+              const rttMs = (c.RTT / 1000000).toFixed(1) + 'ms';
+              const lastSeen = Math.round((Date.now() - new Date(c.LastSeen).getTime()) / 1000);
+              return '<tr style="border-bottom:1px solid rgba(255,255,255,0.05);">' +
+                '<td style="padding:0.4rem 0.5rem;"><span style="color:var(--neon-cyan); font-weight:700;">' + (c.Alias || 'Node') + '</span> <span style="color:var(--text-dim); font-size:10px;">(' + (c.ID ? c.ID.substring(0,10) : '---') + '...)</span></td>' +
+                '<td style="padding:0.4rem 0.5rem; color:var(--text-bright);">' + (c.Addr || '---') + '</td>' +
+                '<td style="padding:0.4rem 0.5rem; color:' + (c.RTT < 50000000 ? 'var(--neon-emerald)' : 'var(--neon-amber)') + ';">' + rttMs + '</td>' +
+                '<td style="padding:0.4rem 0.5rem; color:var(--neon-purple); font-weight:700;">' + (c.Score || 0) + '</td>' +
+                '<td style="padding:0.4rem 0.5rem; color:' + (c.FailedPings > 0 ? 'var(--neon-crimson)' : 'var(--text-muted)') + ';">' + (c.FailedPings || 0) + '</td>' +
+                '<td style="padding:0.4rem 0.5rem; color:var(--text-dim);">' + lastSeen + 's ago</td>' +
+                '</tr>';
+            }).join('');
+          }
+        }
+      } catch (err) {
+        console.error('Failed to fetch DHT data:', err);
+      }
     }
 
     // =========================================================================

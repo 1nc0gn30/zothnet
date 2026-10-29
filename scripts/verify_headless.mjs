@@ -239,7 +239,8 @@ async function run() {
       { route: 'zoth://studio', expectedPageId: 'page-studio' },
       { route: 'zoth://apps', expectedPageId: 'page-apps' },
       { route: 'zoth://keys', expectedPageId: 'page-keys' },
-      { route: 'zoth://search', expectedPageId: 'page-search' }
+      { route: 'zoth://search', expectedPageId: 'page-search' },
+      { route: 'zoth://dht', expectedPageId: 'page-dht' }
     ];
 
     for (const r of routes) {

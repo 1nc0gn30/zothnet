@@ -284,6 +284,20 @@ func (rt *RoutingTable) Size() int {
 	return total
 }
 
+// BucketStats returns the number of contacts per bucket index (0..255)
+func (rt *RoutingTable) BucketStats() map[int]int {
+	rt.mu.RLock()
+	defer rt.mu.RUnlock()
+
+	stats := make(map[int]int)
+	for i, b := range rt.buckets {
+		if len(b.contacts) > 0 {
+			stats[i] = len(b.contacts)
+		}
+	}
+	return stats
+}
+
 // GetBestPeers returns the highest-scoring peers with low latency for onion mixnet routing
 func (rt *RoutingTable) GetBestPeers(count int) []Contact {
 	all := rt.AllContacts()

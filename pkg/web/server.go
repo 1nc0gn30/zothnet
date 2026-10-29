@@ -11,6 +11,7 @@ import (
 
 	"github.com/1nc0gn30/zothnet/pkg/apps"
 	"github.com/1nc0gn30/zothnet/pkg/auth"
+	"github.com/1nc0gn30/zothnet/pkg/discovery"
 	"github.com/1nc0gn30/zothnet/pkg/mesh"
 )
 
@@ -58,6 +59,7 @@ func (s *Server) Start() error {
 	mux.HandleFunc("/api/apps/delete", s.handleDeleteApp)
 	mux.HandleFunc("/api/search", s.handleSearch)
 	mux.HandleFunc("/api/topics", s.handleTopics)
+	mux.HandleFunc("/api/dht", s.handleDHT)
 	if s.appManager != nil {
 		mux.Handle("/apps/", s.appManager)
 	}
@@ -434,6 +436,45 @@ func (s *Server) handleConnect(w http.ResponseWriter, r *http.Request) {
 
 	w.Header().Set("Content-Type", "application/json")
 	_ = json.NewEncoder(w).Encode(map[string]string{"status": "probe_sent"})
+}
+
+func (s *Server) handleDHT(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+	if s.node == nil {
+		_ = json.NewEncoder(w).Encode(map[string]interface{}{"error": "node unavailable"})
+		return
+	}
+
+	var contacts []discovery.Contact
+	var bucketStats map[int]int
+	totalSize := 0
+
+	dht := s.node.DHT()
+	if dht != nil && dht.Table != nil {
+		contacts = dht.Table.AllContacts()
+		bucketStats = dht.Table.BucketStats()
+		totalSize = dht.Table.Size()
+	}
+
+	var mailboxStats interface{}
+	mb := s.node.Mailbox()
+	if mb != nil {
+		mailboxStats = mb.GetStats()
+	}
+
+	resp := map[string]interface{}{
+		"node_id":       s.node.ID.NodeID(),
+		"short_id":      s.node.ID.ShortID(),
+		"alias":         s.node.ID.Alias,
+		"listen_udp":    s.node.ListenUDP,
+		"total_nodes":   totalSize,
+		"contacts":      contacts,
+		"bucket_stats":  bucketStats,
+		"mailbox_stats": mailboxStats,
+		"topics":        s.node.GetSubscribedTopics(),
+		"stats":         s.node.Stats,
+	}
+	_ = json.NewEncoder(w).Encode(resp)
 }
 
 func (s *Server) handleEvents(w http.ResponseWriter, r *http.Request) {
