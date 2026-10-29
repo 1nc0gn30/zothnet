@@ -240,7 +240,8 @@ async function run() {
       { route: 'zoth://apps', expectedPageId: 'page-apps' },
       { route: 'zoth://keys', expectedPageId: 'page-keys' },
       { route: 'zoth://search', expectedPageId: 'page-search' },
-      { route: 'zoth://dht', expectedPageId: 'page-dht' }
+      { route: 'zoth://dht', expectedPageId: 'page-dht' },
+      { route: 'zoth://zoth-chat', expectedPageId: 'page-custom-app' }
     ];
 
     for (const r of routes) {

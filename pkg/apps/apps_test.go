@@ -40,6 +40,7 @@ func TestManager_SeedDefaultApps(t *testing.T) {
 		"storefront",
 		"zoth-drive",
 		"zoth-radio",
+		"zoth-chat",
 	}
 
 	for _, slug := range expectedSlugs {
@@ -64,12 +65,13 @@ func TestManager_SeedDefaultApps(t *testing.T) {
 		t.Fatalf("mgr.List failed: %v", err)
 	}
 
-	if len(apps) < 6 {
-		t.Errorf("expected at least 6 apps, got %d", len(apps))
+	if len(apps) < 7 {
+		t.Errorf("expected at least 7 apps, got %d", len(apps))
 	}
 
 	foundDrive := false
 	foundRadio := false
+	foundChat := false
 	for _, a := range apps {
 		if a.Slug == "zoth-drive" {
 			foundDrive = true
@@ -89,6 +91,15 @@ func TestManager_SeedDefaultApps(t *testing.T) {
 				t.Errorf("unexpected icon for zoth-radio: %s", a.IconBraille)
 			}
 		}
+		if a.Slug == "zoth-chat" {
+			foundChat = true
+			if a.Name != "ZothChat E2EE Messenger" {
+				t.Errorf("unexpected name for zoth-chat: %s", a.Name)
+			}
+			if a.IconBraille != "💬" {
+				t.Errorf("unexpected icon for zoth-chat: %s", a.IconBraille)
+			}
+		}
 	}
 
 	if !foundDrive {
@@ -96,6 +107,9 @@ func TestManager_SeedDefaultApps(t *testing.T) {
 	}
 	if !foundRadio {
 		t.Errorf("zoth-radio not found in mgr.List()")
+	}
+	if !foundChat {
+		t.Errorf("zoth-chat not found in mgr.List()")
 	}
 }
 
@@ -161,6 +175,39 @@ func TestManager_Search_ZothRadio(t *testing.T) {
 		}
 		if !matched {
 			t.Errorf("query %q did not match zoth-radio in results", q)
+		}
+	}
+}
+
+func TestManager_Search_ZothChat(t *testing.T) {
+	tempDir, err := os.MkdirTemp("", "zothnet_apps_search_chat_*")
+	if err != nil {
+		t.Fatalf("failed to create temp dir: %v", err)
+	}
+	defer os.RemoveAll(tempDir)
+
+	id := createTestIdentity(t)
+	mgr, err := NewManager(id, tempDir)
+	if err != nil {
+		t.Fatalf("NewManager failed: %v", err)
+	}
+
+	queries := []string{"chat", "messenger", "e2ee", "sphinx", "burn", "panic"}
+	for _, q := range queries {
+		results, err := mgr.Search(q)
+		if err != nil {
+			t.Fatalf("Search(%q) failed: %v", q, err)
+		}
+
+		matched := false
+		for _, r := range results {
+			if r.Slug == "zoth-chat" || strings.Contains(strings.ToLower(r.Title), "chat") {
+				matched = true
+				break
+			}
+		}
+		if !matched {
+			t.Errorf("query %q did not match zoth-chat in results", q)
 		}
 	}
 }
@@ -256,5 +303,17 @@ func TestManager_ServeHTTP(t *testing.T) {
 	}
 	if !strings.Contains(rrRadio.Body.String(), "ZOTHRADIO") {
 		t.Errorf("expected response to contain ZOTHRADIO")
+	}
+
+	// Test serving zoth-chat
+	reqChat := httptest.NewRequest("GET", "/apps/zoth-chat/", nil)
+	rrChat := httptest.NewRecorder()
+	mgr.ServeHTTP(rrChat, reqChat)
+
+	if rrChat.Code != http.StatusOK {
+		t.Errorf("expected 200 OK for /apps/zoth-chat/, got %d", rrChat.Code)
+	}
+	if !strings.Contains(rrChat.Body.String(), "ZothChat") {
+		t.Errorf("expected response to contain ZothChat")
 	}
 }

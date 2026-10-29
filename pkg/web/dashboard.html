@@ -1206,6 +1206,7 @@
       <div class="bookmark-item" onclick="navigateTo('zoth://zoth-radio')">📻 ZothRadio</div>
       <div class="bookmark-item" onclick="navigateTo('zoth://apps/ghost-notes')">⚡ Ghost Notes</div>
       <div class="bookmark-item" onclick="navigateTo('zoth://apps/mesh-board')">📡 Mesh Board</div>
+      <div class="bookmark-item" style="color:var(--neon-cyan); font-weight:700;" onclick="navigateTo('zoth://zoth-chat')">💬 ZothChat E2EE</div>
       <div class="bookmark-item" onclick="navigateTo('zoth://studio')">🛠️ ZML Studio</div>
       <div class="bookmark-item" onclick="openStrictMerchantModal()">💰 Strict Pay Builder</div>
       <div class="bookmark-item" onclick="window.open('https://buy.stripe.com/3cIfZg27PdKo2D64Ocfw40X', '_blank')">☕ Buy Us a Coffee</div>
@@ -2142,6 +2143,9 @@
       } else if (url === 'zoth://dht') {
         document.getElementById('page-dht').classList.add('active');
         fetchDHTData();
+      } else if (url === 'zoth://chat') {
+        navigateTo('zoth://zoth-chat', addToHistory);
+        return;
       } else if (url.startsWith('zoth://search')) {
         document.getElementById('page-search').classList.add('active');
         let q = '';
@@ -2166,7 +2170,7 @@
       const val = document.getElementById('omnibar-input').value.trim();
       if (!val) return;
 
-      const directPages = ['radar', 'storefront', 'studio', 'apps', 'keys', 'search', 'mesh', 'academy', 'zoth-drive', 'zoth-radio', 'dht'];
+      const directPages = ['radar', 'storefront', 'studio', 'apps', 'keys', 'search', 'mesh', 'academy', 'zoth-drive', 'zoth-radio', 'dht', 'zoth-chat', 'chat'];
       const stripped = val.replace('zoth://', '').replace('/', '');
 
       if (val.startsWith('http://') || val.startsWith('https://')) {

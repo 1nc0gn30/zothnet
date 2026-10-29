@@ -431,6 +431,8 @@ func (m *Manager) seedDefaultApps() error {
 	m.seedApp("zoth-drive", "ZothDrive Vault", "Client-side encrypted 1,280B chunked file vault with SHA-256 CIDs and mesh sharing", "💾", starterAppZothDrive)
 	// 6. ZothRadio Darknet Synth
 	m.seedApp("zoth-radio", "ZothRadio Darknet Synth", "Cybernetic generative synthesizer, procedural ambient drone player, and real-time frequency visualizer", "📻", starterAppZothRadio)
+	// 7. ZothChat E2EE Messenger
+	m.seedApp("zoth-chat", "ZothChat E2EE Messenger", "Sovereign end-to-end encrypted direct messenger with 3-hop Sphinx mixnet onion routing, burn timers, and panic wipe", "💬", starterAppZothChat)
 	return nil
 }
 
@@ -455,7 +457,7 @@ func (m *Manager) seedApp(slug, name, desc, icon, html string) {
 	} else if slug == "storefront" {
 		// Ensure storefront catalog contains latest sovereign applications
 		if data, err := os.ReadFile(indexPath); err == nil {
-			if !strings.Contains(string(data), "ZothDrive Encrypted Vault") {
+			if !strings.Contains(string(data), "ZothChat E2EE Messenger") {
 				_ = os.WriteFile(indexPath, []byte(html), 0644)
 			}
 		}
@@ -817,6 +819,14 @@ const starterAppStorefront = `<!DOCTYPE html>
         <p>Pure WebAudio cybernetic synthesizer, procedural ambient drone generator, and real-time FFT visualizer.</p>
         <div class="price">0 ◈ VLR (FREE)</div>
         <button onclick="addToCart('ZothRadio Darknet Synth', 0)">+ Add to Cart</button>
+      </div>
+
+      <div class="card">
+        <div class="card-category">COMMUNICATIONS & SECURITY</div>
+        <h3>ZothChat E2EE Messenger</h3>
+        <p>Sovereign end-to-end encrypted direct messaging with 3-hop Sphinx mixnet onion routing, ephemeral burn timers, and amnesic panic wipe.</p>
+        <div class="price">0 ◈ VLR (FREE)</div>
+        <button onclick="addToCart('ZothChat E2EE Messenger', 0)">+ Add to Cart</button>
       </div>
     </div>
 
