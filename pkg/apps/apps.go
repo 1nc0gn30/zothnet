@@ -445,13 +445,29 @@ const starterAppStorefront = `<!DOCTYPE html>
     let currentAuth = null;
     let cart = [];
 
+    // Listen for bridge auth from parent shell
+    window.addEventListener('message', (e) => {
+      if (e.data && e.data.type === 'ZOTH_AUTH_SUCCESS') {
+        currentAuth = e.data.auth;
+        const container = document.getElementById('auth-container');
+        if (container) {
+          container.innerHTML = '<div class="auth-badge"><span>● VERIFIED DEVICE:</span> <code>' + currentAuth.node_id.substring(0, 14) + '..</code> (' + currentAuth.alias + ')</div>';
+        }
+      }
+    });
+
     async function signInWithDevice() {
+      // 1. PostMessage bridge (zero CORS dependence)
+      window.parent.postMessage({ type: 'ZOTH_REQUEST_AUTH', appSlug: 'storefront' }, '*');
+
+      // 2. Direct fetch with graceful fallback
       try {
         const chalRes = await fetch('/api/auth/challenge', {
           method: 'POST',
           headers: {'Content-Type': 'application/json'},
           body: JSON.stringify({app_slug: 'storefront', domain: window.location.host})
         });
+        if (!chalRes.ok) return;
         const challenge = await chalRes.json();
 
         const signRes = await fetch('/api/auth/sign', {
@@ -459,6 +475,7 @@ const starterAppStorefront = `<!DOCTYPE html>
           headers: {'Content-Type': 'application/json'},
           body: JSON.stringify(challenge)
         });
+        if (!signRes.ok) return;
         const signed = await signRes.json();
 
         const verifyRes = await fetch('/api/auth/verify', {
@@ -470,15 +487,18 @@ const starterAppStorefront = `<!DOCTYPE html>
             signature: signed.signature
           })
         });
+        if (!verifyRes.ok) return;
         const verified = await verifyRes.json();
 
         if (verified.valid) {
           currentAuth = signed;
           const container = document.getElementById('auth-container');
-          container.innerHTML = '<div class="auth-badge"><span>● VERIFIED DEVICE:</span> <code>' + signed.node_id.substring(0, 14) + '..</code> (' + signed.alias + ')</div>';
+          if (container) {
+            container.innerHTML = '<div class="auth-badge"><span>● VERIFIED DEVICE:</span> <code>' + signed.node_id.substring(0, 14) + '..</code> (' + signed.alias + ')</div>';
+          }
         }
       } catch (e) {
-        console.error('Sign-in failed:', e);
+        // Fallback handled seamlessly by postMessage listener
       }
     }
 

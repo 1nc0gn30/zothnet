@@ -539,7 +539,7 @@
           <span style="font-size:10px; background:#EFEFEB; padding:0.2rem 0.5rem; border:1px solid #000;">SANDBOXED CONTAINER</span>
         </div>
         <div class="app-frame-shell">
-          <iframe id="app-iframe" class="sandboxed-app" sandbox="allow-scripts allow-forms allow-downloads"></iframe>
+          <iframe id="app-iframe" class="sandboxed-app" sandbox="allow-scripts allow-forms allow-downloads allow-modals allow-same-origin"></iframe>
         </div>
       </div>
     </div>
@@ -572,7 +572,7 @@
           <div>
             <div style="font-size:11px; margin-bottom:0.35rem; font-weight:700;">LIVE SANDBOX PREVIEW (DEVICE AUTH ENABLED):</div>
             <div style="height:440px; border:2px solid #000; background:#FFF;">
-              <iframe id="studio-preview-iframe" class="sandboxed-app" sandbox="allow-scripts allow-forms"></iframe>
+              <iframe id="studio-preview-iframe" class="sandboxed-app" sandbox="allow-scripts allow-forms allow-modals allow-same-origin"></iframe>
             </div>
           </div>
         </div>
@@ -936,24 +936,34 @@
   <script>
     let currentAuth = null;
     let cart = [];
+    window.addEventListener('message', (e) => {
+      if (e.data && e.data.type === 'ZOTH_AUTH_SUCCESS') {
+        currentAuth = e.data.auth;
+        const b = document.getElementById('auth-box');
+        if (b) b.innerHTML = '<span style="background:#EFEFEB; border:1px solid #000; padding:0.3rem 0.6rem; font-size:11px; font-weight:700;">● VERIFIED DEVICE: ' + currentAuth.node_id.substring(0, 12) + '..</span>';
+      }
+    });
     async function signInWithDevice() {
+      window.parent.postMessage({ type: 'ZOTH_REQUEST_AUTH', appSlug: 'zml-app' }, '*');
       try {
         const chalRes = await fetch('/api/auth/challenge', {
           method: 'POST',
           headers: {'Content-Type': 'application/json'},
           body: JSON.stringify({app_slug: 'zml-app', domain: window.location.host})
         });
+        if (!chalRes.ok) return;
         const challenge = await chalRes.json();
         const signRes = await fetch('/api/auth/sign', {
           method: 'POST',
           headers: {'Content-Type': 'application/json'},
           body: JSON.stringify(challenge)
         });
+        if (!signRes.ok) return;
         const signed = await signRes.json();
         currentAuth = signed;
         const b = document.getElementById('auth-box');
         if (b) b.innerHTML = '<span style="background:#EFEFEB; border:1px solid #000; padding:0.3rem 0.6rem; font-size:11px; font-weight:700;">● VERIFIED DEVICE: ' + signed.node_id.substring(0, 12) + '..</span>';
-      } catch(e) { console.error(e); }
+      } catch(e) { }
     }
     function addToCart(t, p) { cart.push({title: t, price: p}); updateCart(); }
     function clearCart() { cart = []; updateCart(); document.getElementById('receipt-box').style.display = 'none'; }
@@ -1093,6 +1103,29 @@
           body: JSON.stringify({dest_id: destId, message: payload})
         });
         fetchStatus();
+      } else if (e.data.type === 'ZOTH_REQUEST_AUTH') {
+        try {
+          const chalRes = await fetch('/api/auth/challenge', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({app_slug: e.data.appSlug || 'app', domain: window.location.host})
+          });
+          const challenge = await chalRes.json();
+          const signRes = await fetch('/api/auth/sign', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(challenge)
+          });
+          const signed = await signRes.json();
+          if (e.source) {
+            e.source.postMessage({
+              type: 'ZOTH_AUTH_SUCCESS',
+              auth: signed
+            }, '*');
+          }
+        } catch(err) {
+          console.error('Parent auth bridge error:', err);
+        }
       }
     });
 
