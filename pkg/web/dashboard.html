@@ -1664,7 +1664,7 @@
       <!-- Top Storybook Bar -->
       <div class="kids-book-header">
         <div style="display:flex; align-items:center; gap:0.75rem; flex-wrap:wrap;">
-          <div class="kids-badge" id="academy-chapter-badge">⭐ CHAPTER 1 OF 6</div>
+          <div class="kids-badge" id="academy-chapter-badge">⭐ CHAPTER 1 OF 8</div>
           <div class="chapter-stars" id="academy-star-bar">
             <!-- Dynamic 6 star dots -->
           </div>
@@ -1713,7 +1713,7 @@
       <!-- Bottom Action Row -->
       <div class="kids-nav-row">
         <button type="button" class="kids-btn kids-btn-prev" id="academy-btn-prev" onclick="prevAcademyChapter()">⬅️ Previous Page</button>
-        <div style="font-family:var(--font-comic); font-size:14px; font-weight:700; color:#555;" id="academy-step-counter">Page 1 of 6</div>
+        <div style="font-family:var(--font-comic); font-size:14px; font-weight:700; color:#555;" id="academy-step-counter">Page 1 of 8</div>
         <button type="button" class="kids-btn kids-btn-next" id="academy-btn-next" onclick="nextAcademyChapter()">Next Chapter ➡️</button>
       </div>
 
@@ -2435,7 +2435,7 @@
     const academyChapters = [
       {
         title: "🚀 Meet Your Sovereign Golden Key (Zero Passwords Forever!)",
-        badge: "⭐ CHAPTER 1 OF 6",
+        badge: "⭐ CHAPTER 1 OF 8",
         story: "Hey Cadet! 👋 You know how old websites make you type your email address, remember a 16-character password with a special symbol, and click pictures of fire hydrants? <strong>NOT HERE!</strong><br><br>In ZothNet, your computer has its own cryptographic <strong>Golden Key</strong>. The instant you open any store, game, or chat, your device key whispers a mathematical proof. You are instantly recognized with <strong>ZERO SIGN-UP</strong> and zero passwords to forget!",
         normalView: `
           <div style="background:#141B2B; border:1px solid #24324D; border-radius:8px; padding:0.6rem; font-family:var(--font-mono); font-size:11px;">
@@ -2468,7 +2468,7 @@
       },
       {
         title: "🧅 The Sphinx 1,280-Byte Invisibility Cloak!",
-        badge: "⭐ CHAPTER 2 OF 6",
+        badge: "⭐ CHAPTER 2 OF 8",
         story: "Did you know big tech spies on the normal internet can guess what you are doing just by measuring the <em>size</em> of your packets? 🕵️‍♂️<br><br>If you send a photo vs a one-word text, the packet sizes leak everything! In ZothNet, <strong>EVERY SINGLE PACKET</strong> is put inside a magic steel box that always weighs <strong>EXACTLY 1,280 BYTES</strong>! Then it bounces like a pinball across 3 random nodes before reaching your friend. Spies get dizzy and see only static!",
         normalView: `
           <div style="background:#06090F; border:1px solid #3B4E75; border-radius:8px; padding:0.75rem; font-family:var(--font-mono);">
@@ -2499,7 +2499,7 @@
       },
       {
         title: "📻 Local Mesh Radar (Off-Grid Radio Magic!)",
-        badge: "⭐ CHAPTER 3 OF 6",
+        badge: "⭐ CHAPTER 3 OF 8",
         story: "What happens if a thunderstorm knocks out the cell towers or the big cloud companies go down? ⛈️ <strong>ZothNet keeps working!</strong><br><br>Your node broadcasts friendly, gentle radio chirps on UDP port <strong>42069</strong>. Any laptop, phone, or tablet on your Wi-Fi or mobile hotspot will hear it and reply: <em>'Howdy, neighbor!'</em>. You can chat, share files, and run web apps completely off-grid with zero internet cable!",
         normalView: `
           <div style="background:#0E1422; border:1px solid #24324D; border-radius:8px; padding:0.75rem; font-family:var(--font-mono); font-size:11px;">
@@ -2532,7 +2532,7 @@
       },
       {
         title: "🪙 The Feeless Storefront & Vaelor (◈ VLR)!",
-        badge: "⭐ CHAPTER 4 OF 6",
+        badge: "⭐ CHAPTER 4 OF 8",
         story: "Banks and credit card companies charge 3% to 5% every single time someone buys something online. That means creators lose tons of money! 📉<br><br>ZothNet uses <strong>Vaelor (◈ VLR)</strong>, a feeless Layer-1 account lattice DAG! It settles payments in <strong>under 20 milliseconds</strong>, costs <strong>$0.00 in gas fees forever</strong>, and gives you an instant cryptographic receipt. 100% of the money goes straight to the merchant's hardware node!",
         normalView: `
           <div style="background:#0E1422; border:1px solid #24324D; border-radius:8px; padding:0.75rem; font-family:var(--font-mono); font-size:11px;">
@@ -2565,7 +2565,7 @@
       },
       {
         title: "🧱 ZML App Studio & Strict Pay (Build Your Own App!)",
-        badge: "⭐ CHAPTER 5 OF 6",
+        badge: "⭐ CHAPTER 5 OF 8",
         story: "You don't need to be a wizard coder to make websites on ZothNet! 🧙‍♂️<br><br>With <strong>ZML (Zoth Markup Language)</strong> and our <strong>Strict Merchant Builder</strong>, you can type 3 lines or use the visual generator to launch your own private shop or game. The pay links are <strong>strictly locked to your wallet</strong> and can NEVER be hijacked by anyone else. One click publishes it to <code>zoth://your-app</code>!",
         normalView: `
           <div style="background:#070A10; border:1px solid #3B4E75; border-radius:8px; padding:0.6rem; font-family:var(--font-mono); font-size:10.5px; color:#00FFA3;">
@@ -2595,14 +2595,82 @@
         `
       },
       {
+        title: "💾 ZothDrive & 💬 ZothChat (Secret Vaults & Burn Timers!)",
+        badge: "⭐ CHAPTER 6 OF 8",
+        story: "Need to stash a secret file or send a message that self-destructs? 💥<br><br><strong>ZothDrive</strong> chops any file into 1,280-byte Sphinx puzzle blocks, encrypts them with AES-GCM-256, and generates a Merkle SHA-256 root CID (<code>zoth:cid:...</code>) you can share across the mesh! And with <strong>ZothChat</strong>, you can turn on <strong>Self-Destruct Burn Timers</strong> (like 10 seconds or 1 hour). When the timer counts down to zero, the message dissolves into dust and is cryptographically wiped from memory!",
+        normalView: `
+          <div style="background:#090E1A; border:1px solid #1E293F; border-radius:8px; padding:0.6rem; font-family:var(--font-mono); font-size:11px;">
+            <div style="display:flex; justify-content:space-between; margin-bottom:0.3rem;">
+              <span style="color:#00E5FF; font-weight:700;">💾 ZothDrive • Vault</span>
+              <span style="color:#FFB800;">⏳ BURN: 10s</span>
+            </div>
+            <div style="background:#070A11; border:1px solid #334468; border-radius:6px; padding:0.4rem; font-size:10px; color:#8E9FB8;">
+              Root CID: <code style="color:#00FFA3;">zoth:cid:8e4a91f...</code> (12 Sphinx Chunks)<br>
+              ZothChat: <em>"Burn this message after reading! 🕵️"</em>
+            </div>
+          </div>
+        `,
+        zoomView: `
+          <div class="lens-focus-box">
+            <div class="pointing-arrow-sticker">👉 AUTO-DISSOLVE ON TIMER!</div>
+            <div style="font-family:var(--font-mono); font-size:13px; font-weight:800; color:#FFB800;">
+              [ 1,280B SPHINX CHUNKS ] ──> ⏳ 00:04 FADING...
+            </div>
+            <div style="font-size:11px; color:#FFE600; font-family:var(--font-comic); font-weight:700; margin-top:0.3rem;">
+              🔒 CLIENT-SIDE PBKDF2 + AES-GCM-256 ENCRYPTION
+            </div>
+          </div>
+          <div class="layer-badges-list">
+            <div class="layer-badge"><span class="layer-tag">LAYER 1</span> 1,280B Sphinx Packet Chunking & Merkle SHA-256 CIDs</div>
+            <div class="layer-badge"><span class="layer-tag">LAYER 2</span> Ephemeral Burn Timers with Visual Particle Dissolution</div>
+            <div class="layer-badge"><span class="layer-tag">LAYER 3</span> 1-Click Amnesic Panic Wipe (Erases all transcripts)</div>
+          </div>
+        `
+      },
+      {
+        title: "🔍 ZothSearch & 📡 Network Inspector (Explore the Mesh & 256 K-Buckets!)",
+        badge: "⭐ CHAPTER 7 OF 8",
+        story: "How do you find other people, stores, and apps on a darknet with no Google and no Amazon? 🧭<br><br>Meet <strong>ZothSearch</strong>! It indexes darknet apps, products, and mesh nodes right on your computer and through peer gossip with <strong>ZERO TRACKING</strong> and zero search ads! And with the <strong>Network Inspector (<code>zoth://dht</code>)</strong>, you can watch all 256 K-buckets in real-time, inspect peer latency down to the millisecond, and explore the entire topology in 256-bit XOR space!",
+        normalView: `
+          <div style="background:#0C111E; border:1px solid #1E293F; border-radius:8px; padding:0.6rem; font-family:var(--font-mono); font-size:11px;">
+            <div style="display:flex; justify-content:space-between; margin-bottom:0.3rem;">
+              <span style="color:#00FFA3; font-weight:700;">🔍 ZothSearch // Results</span>
+              <span style="color:#B829F7;">256 K-BUCKETS ACTIVE</span>
+            </div>
+            <div style="background:#070A10; border:1px solid #334468; border-radius:6px; padding:0.4rem; font-size:10px; color:#8E9FB8;">
+              Found: <strong>ZothChat E2EE Messenger</strong> (Score: 145)<br>
+              Topology: <span style="color:#B829F7;">Bucket 12 (XOR Distance: 2^244) • 1.4ms</span>
+            </div>
+          </div>
+        `,
+        zoomView: `
+          <div class="lens-focus-box">
+            <div class="pointing-arrow-sticker">👉 256-BIT XOR HEATMAP!</div>
+            <div style="font-family:var(--font-mono); font-size:13px; font-weight:800; color:#B829F7;">
+              [ 256 K-BUCKETS: K=20 ] ──> ZERO CENTRAL DIRECTORY
+            </div>
+            <div style="font-size:11px; color:#FFE600; font-family:var(--font-comic); font-weight:700; margin-top:0.3rem;">
+              📡 KADEMLIA DISTRIBUTED HASH TABLE + REPUTATION METRICS
+            </div>
+          </div>
+          <div class="layer-badges-list">
+            <div class="layer-badge"><span class="layer-tag">LAYER 1</span> Zero-Cloud Full-Text Local & Peer Mesh Indexer</div>
+            <div class="layer-badge"><span class="layer-tag">LAYER 2</span> 256 K-Bucket XOR Topology Real-Time Heatmap</div>
+            <div class="layer-badge"><span class="layer-tag">LAYER 3</span> Nanosecond RTT Latency & Multi-Factor Scoring</div>
+          </div>
+        `
+      },
+      {
         title: "🎓 Congratulations Cadet! You Are Mesh-Ready!",
-        badge: "🎉 GRADUATION MISSION",
-        story: `HOORAY! 🥳 You have mastered all 5 core superpowers of ZothNet:<br>
+        badge: "🎉 GRADUATION MISSION (CHAPTER 8 OF 8)",
+        story: `HOORAY! 🥳 You have mastered all 7 core superpowers of ZothNet:<br>
           1. <strong>Golden Device Passport</strong> (Zero signups)<br>
           2. <strong>Sphinx Onion Mixnet</strong> (Constant 1,280-byte shields)<br>
           3. <strong>Local UDP Mesh Radar</strong> (Off-grid auto-linking)<br>
           4. <strong>Feeless Vaelor L1 DAG</strong> ($0.00 gas forever)<br>
-          5. <strong>ZML App Studio</strong> (Build and publish sovereign sites)<br><br>
+          5. <strong>ZML App Studio</strong> (Build and publish sovereign sites)<br>
+          6. <strong>ZothDrive & ZothChat</strong> (Chunked vaults & burn timers)<br>
+          7. <strong>ZothSearch & DHT Inspector</strong> (Zero-tracking exploration)<br><br>
           You are now officially a <strong>Certified Sovereign Mesh Cadet</strong>. Tap the button below to enter the darknet!`,
         normalView: `
           <div style="background:#FFE600; border:3px solid #1E1B18; border-radius:12px; padding:1.2rem; text-align:center; font-family:var(--font-comic); color:#1E1B18;">

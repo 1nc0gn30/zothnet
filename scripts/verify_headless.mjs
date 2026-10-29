@@ -428,9 +428,91 @@ async function run() {
     console.log(`  [SFX TOGGLE ON] passed=${sfxOnPassed} sfxEnabled=${sfxOn.sfxEnabled} btnText="${sfxOn.btnText}"`);
 
     // =========================================================================
+    // 5. Kids Book Mesh Academy Walkthrough Verification
+    // =========================================================================
+    console.log('\n--- 5. Kids Book Mesh Academy Walkthrough Verification ---');
+    const errAcad0 = results.consoleErrors.length + results.uncaughtExceptions.length;
+    
+    // Open Chapter 0 (Golden Passport)
+    const acadState0 = await evaluate(`
+      (function() {
+        openAcademyCourse(0);
+        const modal = document.getElementById('academy-modal');
+        const title = document.getElementById('academy-chapter-title');
+        const badge = document.getElementById('academy-chapter-badge');
+        const stars = document.querySelectorAll('.chapter-star-dot');
+        const normalView = document.getElementById('academy-normal-view');
+        const zoomView = document.getElementById('academy-zoom-view');
+        return {
+          modalVisible: modal ? modal.style.display === 'flex' : false,
+          titleText: title ? title.textContent.trim() : '',
+          badgeText: badge ? badge.textContent.trim() : '',
+          starCount: stars.length,
+          hasNormal: normalView ? normalView.innerHTML.length > 50 : false,
+          hasZoom: zoomView ? zoomView.innerHTML.length > 50 : false
+        };
+      })()
+    `);
+
+    // Jump to Chapter 5 (ZothDrive & ZothChat)
+    const acadState5 = await evaluate(`
+      (function() {
+        openAcademyCourse(5);
+        const title = document.getElementById('academy-chapter-title');
+        const badge = document.getElementById('academy-chapter-badge');
+        return {
+          titleText: title ? title.textContent.trim() : '',
+          badgeText: badge ? badge.textContent.trim() : ''
+        };
+      })()
+    `);
+
+    // Jump to Chapter 6 (ZothSearch & Network Inspector)
+    const acadState6 = await evaluate(`
+      (function() {
+        openAcademyCourse(6);
+        const title = document.getElementById('academy-chapter-title');
+        const badge = document.getElementById('academy-chapter-badge');
+        return {
+          titleText: title ? title.textContent.trim() : '',
+          badgeText: badge ? badge.textContent.trim() : ''
+        };
+      })()
+    `);
+
+    // Close modal
+    const acadClosed = await evaluate(`
+      (function() {
+        closeAcademyCourse();
+        const modal = document.getElementById('academy-modal');
+        return modal ? modal.style.display === 'none' : false;
+      })()
+    `);
+
+    const errAcad1 = results.consoleErrors.length + results.uncaughtExceptions.length;
+    const acadPassed = acadState0.modalVisible &&
+                       acadState0.starCount === 8 &&
+                       acadState0.hasNormal &&
+                       acadState0.hasZoom &&
+                       acadState5.badgeText.includes('CHAPTER 6') &&
+                       acadState6.badgeText.includes('CHAPTER 7') &&
+                       acadClosed &&
+                       (errAcad1 === errAcad0);
+
+    results.academyVerification = {
+      chapter0: acadState0,
+      chapter5: acadState5,
+      chapter6: acadState6,
+      closed: acadClosed,
+      passed: acadPassed
+    };
+    if (!acadPassed) results.allPassed = false;
+    console.log(`  [ACADEMY 8-CHAPTER WALKTHROUGH] passed=${acadPassed} stars=${acadState0.starCount} closed=${acadClosed} newErrors=${errAcad1 - errAcad0}`);
+
+    // =========================================================================
     // Final Summary
     // =========================================================================
-    console.log('\n--- 5. Verification Results Summary ---');
+    console.log('\n--- 6. Verification Results Summary ---');
     console.log(`Total Console Errors: ${results.consoleErrors.length}`);
     console.log(`Total Uncaught Exceptions: ${results.uncaughtExceptions.length}`);
     console.log(`Screenshots Captured: ${results.screenshots.length}`);

@@ -1,6 +1,6 @@
 {
   "target": "http://127.0.0.1:9900/",
-  "timestamp": "2026-10-29T08:14:04.903Z",
+  "timestamp": "2026-10-29T08:37:59.435Z",
   "viewports": {
     "mobile": {
       "viewport": "375x667",
@@ -167,5 +167,25 @@
   "consoleErrors": [],
   "consoleWarnings": [],
   "uncaughtExceptions": [],
-  "allPassed": true
+  "allPassed": true,
+  "academyVerification": {
+    "chapter0": {
+      "modalVisible": true,
+      "titleText": "🚀 Meet Your Sovereign Golden Key (Zero Passwords Forever!)",
+      "badgeText": "⭐ CHAPTER 1 OF 8",
+      "starCount": 8,
+      "hasNormal": true,
+      "hasZoom": true
+    },
+    "chapter5": {
+      "titleText": "💾 ZothDrive & 💬 ZothChat (Secret Vaults & Burn Timers!)",
+      "badgeText": "⭐ CHAPTER 6 OF 8"
+    },
+    "chapter6": {
+      "titleText": "🔍 ZothSearch & 📡 Network Inspector (Explore the Mesh & 256 K-Buckets!)",
+      "badgeText": "⭐ CHAPTER 7 OF 8"
+    },
+    "closed": true,
+    "passed": true
+  }
 }
