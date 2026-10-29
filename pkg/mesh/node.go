@@ -44,6 +44,7 @@ type Node struct {
 	ListenUDP int
 	conn      *net.UDPConn
 	beacon    *discovery.Broadcaster
+	guard     *onion.Guard
 
 	// Peer sessions (keyed by clean hex BoxPub)
 	peersMu sync.RWMutex
@@ -90,6 +91,7 @@ func NewNode(id *identity.Identity, port int) (*Node, error) {
 		ID:        id,
 		ListenUDP: port,
 		beacon:    beacon,
+		guard:     onion.NewGuard(),
 		peers:     make(map[string]*PeerSession),
 		ctx:       ctx,
 		cancel:    cancel,
@@ -196,6 +198,11 @@ func (n *Node) readPacketLoop() {
 
 		var frame onion.RawPacket
 		copy(frame[:], buf[:onion.PacketSize])
+
+		// Protocol Guard: Anti-Replay, Token-Bucket Rate Limiter & IP Ban check
+		if !n.guard.ValidateInbound(remoteAddr, frame) {
+			continue // Drop replayed, flooded, or banned packets
+		}
 
 		// Inspect packet type
 		packetType := frame[4]

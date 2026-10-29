@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/1nc0gn30/zothnet/pkg/apps"
+	"github.com/1nc0gn30/zothnet/pkg/auth"
 	"github.com/1nc0gn30/zothnet/pkg/mesh"
 )
 
@@ -58,6 +59,11 @@ func (s *Server) Start() error {
 	if s.appManager != nil {
 		mux.Handle("/apps/", s.appManager)
 	}
+
+	// Device Cryptographic Authentication (Sign-In with ZothNet)
+	mux.HandleFunc("/api/auth/challenge", s.handleAuthChallenge)
+	mux.HandleFunc("/api/auth/sign", s.handleAuthSign)
+	mux.HandleFunc("/api/auth/verify", s.handleAuthVerify)
 
 	s.httpServer = &http.Server{
 		Addr:    s.listenAddr,
@@ -151,6 +157,88 @@ func (s *Server) handleDeleteApp(w http.ResponseWriter, r *http.Request) {
 	}
 	w.Header().Set("Content-Type", "application/json")
 	_ = json.NewEncoder(w).Encode(map[string]string{"status": "deleted"})
+}
+
+func (s *Server) handleAuthChallenge(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+	var req struct {
+		AppSlug string `json:"app_slug"`
+		Domain  string `json:"domain"`
+	}
+	_ = json.NewDecoder(r.Body).Decode(&req)
+	if req.AppSlug == "" {
+		req.AppSlug = "generic-app"
+	}
+
+	challenge, err := auth.GenerateChallenge(req.AppSlug, req.Domain)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	_ = json.NewEncoder(w).Encode(challenge)
+}
+
+func (s *Server) handleAuthSign(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+	var c auth.Challenge
+	if err := json.NewDecoder(r.Body).Decode(&c); err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+
+	signature, err := auth.SignChallenge(s.node.ID, &c)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	_ = json.NewEncoder(w).Encode(map[string]interface{}{
+		"device_pub": s.node.ID.SignPubHex,
+		"node_id":    s.node.ID.NodeID(),
+		"alias":      s.node.ID.Alias,
+		"signature":  signature,
+		"challenge":  c,
+	})
+}
+
+func (s *Server) handleAuthVerify(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+	var req struct {
+		DevicePub string         `json:"device_pub"`
+		Challenge auth.Challenge `json:"challenge"`
+		Signature string         `json:"signature"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+
+	valid, err := auth.VerifyChallenge(req.DevicePub, &req.Challenge, req.Signature)
+	if err != nil || !valid {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusUnauthorized)
+		_ = json.NewEncoder(w).Encode(map[string]interface{}{"valid": false, "error": "signature verification failed"})
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	_ = json.NewEncoder(w).Encode(map[string]interface{}{
+		"valid":      true,
+		"device_pub": req.DevicePub,
+		"status":     "authenticated",
+	})
 }
 
 func (s *Server) handleStatus(w http.ResponseWriter, r *http.Request) {
