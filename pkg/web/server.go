@@ -2,10 +2,13 @@ package web
 
 import (
 	_ "embed"
+	"encoding/base64"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"io"
 	"net/http"
+	"strconv"
 	"strings"
 	"time"
 
@@ -13,6 +16,7 @@ import (
 	"github.com/1nc0gn30/zothnet/pkg/auth"
 	"github.com/1nc0gn30/zothnet/pkg/discovery"
 	"github.com/1nc0gn30/zothnet/pkg/mesh"
+	"github.com/1nc0gn30/zothnet/pkg/storage"
 )
 
 //go:embed dashboard.html
@@ -62,6 +66,10 @@ func (s *Server) Start() error {
 	mux.HandleFunc("/api/dht", s.handleDHT)
 	mux.HandleFunc("/api/names", s.handleNames)
 	mux.HandleFunc("/api/resolve", s.handleResolve)
+	mux.HandleFunc("/api/blocks/put", s.handleBlockPut)
+	mux.HandleFunc("/api/blocks/get", s.handleBlockGet)
+	mux.HandleFunc("/api/blocks/manifest", s.handleBlockManifest)
+	mux.HandleFunc("/api/blocks/stats", s.handleBlockStats)
 	if s.appManager != nil {
 		mux.Handle("/apps/", s.appManager)
 	}
@@ -542,6 +550,132 @@ func (s *Server) handleResolve(w http.ResponseWriter, r *http.Request) {
 	}
 
 	_ = json.NewEncoder(w).Encode(rec)
+}
+
+func (s *Server) handleBlockPut(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+	if r.Method != http.MethodPost {
+		http.Error(w, `{"error":"method not allowed"}`, http.StatusMethodNotAllowed)
+		return
+	}
+
+	body, err := io.ReadAll(io.LimitReader(r.Body, storage.MaxBlockSize+100))
+	if err != nil {
+		http.Error(w, `{"error":"failed to read request body"}`, http.StatusBadRequest)
+		return
+	}
+
+	var rawBytes []byte
+	if strings.HasPrefix(strings.TrimSpace(string(body)), "{") {
+		var req struct {
+			Data   string `json:"data"` // base64
+			Hex    string `json:"hex"`
+			String string `json:"string"`
+		}
+		if err := json.Unmarshal(body, &req); err == nil {
+			if req.Data != "" {
+				rawBytes, _ = base64.StdEncoding.DecodeString(req.Data)
+			} else if req.Hex != "" {
+				rawBytes, _ = hex.DecodeString(req.Hex)
+			} else if req.String != "" {
+				rawBytes = []byte(req.String)
+			}
+		}
+	}
+	if len(rawBytes) == 0 {
+		rawBytes = body
+	}
+
+	blk, err := s.node.StoreBlock(rawBytes)
+	if err != nil {
+		w.WriteHeader(http.StatusBadRequest)
+		_ = json.NewEncoder(w).Encode(map[string]string{"error": err.Error()})
+		return
+	}
+
+	_ = json.NewEncoder(w).Encode(blk)
+}
+
+func (s *Server) handleBlockGet(w http.ResponseWriter, r *http.Request) {
+	bs := s.node.Storage()
+	if bs == nil {
+		http.Error(w, "storage not initialized", http.StatusInternalServerError)
+		return
+	}
+
+	cid := r.URL.Query().Get("cid")
+	if cid == "" {
+		http.Error(w, "missing cid query param", http.StatusBadRequest)
+		return
+	}
+
+	data, blk, err := bs.GetBlock(cid)
+	if err != nil {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusNotFound)
+		_ = json.NewEncoder(w).Encode(map[string]string{"error": err.Error()})
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/octet-stream")
+	w.Header().Set("X-Block-CID", blk.CID)
+	w.Header().Set("X-Content-Length", strconv.Itoa(blk.Size))
+	_, _ = w.Write(data)
+}
+
+func (s *Server) handleBlockManifest(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+	bs := s.node.Storage()
+	if bs == nil {
+		http.Error(w, `{"error":"storage not initialized"}`, http.StatusInternalServerError)
+		return
+	}
+
+	if r.Method == http.MethodGet {
+		root := r.URL.Query().Get("root")
+		if root == "" {
+			list := bs.ListManifests()
+			_ = json.NewEncoder(w).Encode(list)
+			return
+		}
+		mf, err := bs.GetManifest(root)
+		if err != nil {
+			w.WriteHeader(http.StatusNotFound)
+			_ = json.NewEncoder(w).Encode(map[string]string{"error": err.Error()})
+			return
+		}
+		_ = json.NewEncoder(w).Encode(mf)
+		return
+	}
+
+	if r.Method == http.MethodPost {
+		var mf storage.FileManifest
+		if err := json.NewDecoder(r.Body).Decode(&mf); err != nil {
+			http.Error(w, `{"error":"invalid json body"}`, http.StatusBadRequest)
+			return
+		}
+
+		saved, err := bs.PutManifest(mf)
+		if err != nil {
+			w.WriteHeader(http.StatusBadRequest)
+			_ = json.NewEncoder(w).Encode(map[string]string{"error": err.Error()})
+			return
+		}
+		_ = json.NewEncoder(w).Encode(saved)
+		return
+	}
+
+	http.Error(w, `{"error":"method not allowed"}`, http.StatusMethodNotAllowed)
+}
+
+func (s *Server) handleBlockStats(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+	bs := s.node.Storage()
+	if bs == nil {
+		http.Error(w, `{"error":"storage not initialized"}`, http.StatusInternalServerError)
+		return
+	}
+	_ = json.NewEncoder(w).Encode(bs.Stats())
 }
 
 func (s *Server) handleEvents(w http.ResponseWriter, r *http.Request) {

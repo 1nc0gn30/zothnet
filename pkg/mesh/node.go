@@ -19,6 +19,7 @@ import (
 	"github.com/1nc0gn30/zothnet/pkg/identity"
 	"github.com/1nc0gn30/zothnet/pkg/names"
 	"github.com/1nc0gn30/zothnet/pkg/onion"
+	"github.com/1nc0gn30/zothnet/pkg/storage"
 )
 
 // MessageEvent represents an incoming decrypted mesh message
@@ -53,6 +54,7 @@ type Node struct {
 	topics    *TopicEngine
 	mailbox   *Mailbox
 	names     *names.Registry
+	storage   *storage.BlockStore
 
 	// Peer sessions (keyed by clean hex BoxPub)
 	peersMu sync.RWMutex
@@ -123,6 +125,12 @@ func NewNode(id *identity.Identity, port int) (*Node, error) {
 		log.Printf("[ZothNet Names] Warning: could not init names registry: %v", err)
 	}
 	node.names = namesReg
+
+	blockStore, err := storage.NewBlockStore("")
+	if err != nil {
+		log.Printf("[ZothNet Storage] Warning: could not init block store: %v", err)
+	}
+	node.storage = blockStore
 
 	return node, nil
 }
@@ -1019,4 +1027,34 @@ func (n *Node) namesSyncLoop() {
 			}
 		}
 	}
+}
+
+// Storage returns the node's content-addressable block store
+func (n *Node) Storage() *storage.BlockStore {
+	return n.storage
+}
+
+// StoreBlock saves a raw data slice into CAS and announces the CID over topic #blocks
+func (n *Node) StoreBlock(data []byte) (*storage.Block, error) {
+	if n.storage == nil {
+		return nil, errors.New("block store not initialized")
+	}
+	blk, err := n.storage.PutBlock(data)
+	if err != nil {
+		return nil, err
+	}
+	// Announce block CID to mesh peers over topic #blocks
+	if n.topics != nil {
+		announcement := map[string]interface{}{
+			"type":      "block_announce",
+			"cid":       blk.CID,
+			"size":      blk.Size,
+			"node_id":   n.ID.NodeID(),
+			"timestamp": time.Now().Unix(),
+		}
+		if p, err := json.Marshal(announcement); err == nil {
+			_ = n.PublishTopic("blocks", p)
+		}
+	}
+	return blk, nil
 }
