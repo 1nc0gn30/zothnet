@@ -939,9 +939,171 @@
     .browser-status-bar a:hover {
       text-decoration: underline;
     }
+
+    /* =========================================================================
+       UNCOMMON WEB COMMODITIES (webdev.teknium.io)
+       ========================================================================= */
+
+    /* 1. CRT Phosphor Scanlines, Bloom & Vignette */
+    .crt-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 999999;
+      display: none;
+    }
+    body.crt-mode-green .crt-overlay {
+      display: block;
+      background: 
+        linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.38) 50%),
+        linear-gradient(90deg, rgba(0, 255, 163, 0.03), rgba(0, 255, 163, 0.01), rgba(0, 255, 163, 0.03));
+      background-size: 100% 3px, 6px 100%;
+      box-shadow: inset 0 0 100px rgba(0, 0, 0, 0.82), inset 0 0 200px rgba(0, 255, 163, 0.07);
+      animation: crt-flicker 0.16s infinite;
+    }
+    body.crt-mode-green {
+      filter: contrast(1.06) brightness(1.02);
+      text-shadow: 0 0 2px rgba(0, 255, 163, 0.4);
+    }
+    body.crt-mode-amber .crt-overlay {
+      display: block;
+      background: 
+        linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.42) 50%),
+        linear-gradient(90deg, rgba(255, 184, 0, 0.04), rgba(255, 184, 0, 0.01), rgba(255, 184, 0, 0.04));
+      background-size: 100% 3px, 6px 100%;
+      box-shadow: inset 0 0 100px rgba(0, 0, 0, 0.88), inset 0 0 200px rgba(255, 184, 0, 0.09);
+      animation: crt-flicker 0.2s infinite;
+    }
+    body.crt-mode-amber {
+      filter: sepia(0.65) hue-rotate(5deg) contrast(1.1);
+      text-shadow: 0 0 2px rgba(255, 184, 0, 0.5);
+    }
+    @keyframes crt-flicker {
+      0% { opacity: 0.98; }
+      50% { opacity: 1; }
+      100% { opacity: 0.97; }
+    }
+
+    /* 2. Tactile Mechanical Rolling Digit Odometer (uncommon-17-tactile-odd-widgets) */
+    .stat-odometer {
+      display: inline-flex !important;
+      align-items: center;
+      height: 1.6em;
+      overflow: hidden;
+      font-family: var(--font-mono) !important;
+      font-weight: 800 !important;
+      font-size: 1.3rem !important;
+      color: var(--neon-cyan) !important;
+      line-height: 1.6em;
+      background: #06090F;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0 0.35rem;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.8), 0 1px 0 rgba(255, 255, 255, 0.05);
+      letter-spacing: -0.02em;
+    }
+    .odo-col {
+      display: inline-block;
+      height: 1.6em;
+      overflow: hidden;
+      position: relative;
+    }
+    .odo-ribbon {
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: transform;
+    }
+    .odo-digit {
+      height: 1.6em;
+      line-height: 1.6em;
+      text-align: center;
+      min-width: 0.65em;
+      user-select: none;
+    }
+
+    /* 3. Bayer Dithering & Avant-Garde Commodities (uncommon-01-dither-ascii) */
+    .bayer-dither-card {
+      position: relative;
+      background: linear-gradient(180deg, #101726 0%, #0A0F1A 100%);
+      border: 1px solid var(--border-bright);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+    }
+    .bayer-dither-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: 
+        radial-gradient(rgba(0, 229, 255, 0.06) 1px, transparent 1px),
+        radial-gradient(rgba(0, 255, 163, 0.04) 1px, transparent 1px);
+      background-size: 4px 4px, 8px 8px;
+      background-position: 0 0, 2px 2px;
+      pointer-events: none;
+      border-radius: inherit;
+    }
+
+    /* 4. Toolbar & Radar Controls */
+    .nav-btn-action {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 0.35rem 0.65rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .nav-btn-action:hover {
+      background: var(--surface-elevated);
+      border-color: var(--neon-cyan);
+      color: var(--text-main);
+    }
+    .nav-btn-action:active { transform: translateY(1px); }
+    .nav-btn-action.active-green {
+      border-color: var(--neon-emerald);
+      color: var(--neon-emerald);
+      background: rgba(0, 255, 163, 0.12);
+      box-shadow: 0 0 10px rgba(0, 255, 163, 0.2);
+    }
+    .nav-btn-action.active-amber {
+      border-color: var(--neon-amber);
+      color: var(--neon-amber);
+      background: rgba(255, 184, 0, 0.12);
+      box-shadow: 0 0 10px rgba(255, 184, 0, 0.2);
+    }
+
+    .radar-mode-btn {
+      background: #090E18;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      color: var(--text-dim);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 0.2rem 0.5rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .radar-mode-btn:hover {
+      color: var(--text-main);
+      border-color: var(--border-bright);
+    }
+    .radar-mode-btn.active {
+      background: rgba(0, 255, 163, 0.12);
+      border-color: var(--neon-emerald);
+      color: var(--neon-emerald);
+      box-shadow: 0 0 8px rgba(0, 255, 163, 0.25);
+    }
   </style>
 </head>
 <body>
+  <div id="crt-overlay" class="crt-overlay"></div>
 
   <!-- =========================================================================
        AVANT-GARDE SOVEREIGN BROWSER SHELL
@@ -1015,6 +1177,12 @@
         <input type="text" id="omnibar-input" class="address-input" value="zoth://radar" onkeydown="if(event.key==='Enter')handleOmnibarSubmit()" spellcheck="false">
       </div>
 
+      <!-- Avant-Garde Commodities Toolbar -->
+      <div style="display:flex; align-items:center; gap:0.4rem;">
+        <button id="crt-toggle-btn" class="nav-btn-action" onclick="cycleCrtMode()" title="Cycle Retro CRT Phosphor Mode">📺 CRT: OFF</button>
+        <button id="sfx-toggle-btn" class="nav-btn-action" onclick="toggleSfx()" title="Toggle Tactile Mechanical Relay Audio">🔊 SFX: ON</button>
+      </div>
+
       <!-- Ambient Verified Identity Badge -->
       <div class="ambient-identity-badge" onclick="navigateTo('zoth://keys')" title="Physical Device Ed25519 Key: Ambient zero-signup session active on ZothNet">
         <span class="pulse-dot"></span>
@@ -1045,16 +1213,41 @@
         <div class="bento-grid-2col">
           <!-- Left Column: Radar Telemetry & Peers -->
           <div style="display:flex; flex-direction:column; gap:0.85rem;">
-            <!-- Braille Sub-Pixel Telemetry Oscilloscope -->
-            <div class="braille-telemetry-box">
-              <div style="display:flex; justify-content:space-between; font-size:10px; color:var(--text-dim); font-weight:700;">
-                <span>[ ⌬ 2×4 SUB-PIXEL BRAILLE OSCILLOSCOPE ]</span>
-                <span id="braille-phase-hz" style="color:var(--neon-cyan);">60 FPS</span>
+            <!-- Cybernetic Mesh Radar Scope (Canvas + 2x4 Sub-Pixel Braille Matrix) -->
+            <div class="card bayer-dither-card" style="padding:0.75rem;">
+              <div class="card-header" style="border-bottom:1px solid var(--border-bright); margin-bottom:0.5rem; padding-bottom:0.4rem;">
+                <div style="display:flex; align-items:center; gap:0.4rem;">
+                  <span style="color:var(--neon-emerald); font-size:12px;">⌬</span>
+                  <span style="letter-spacing:0.06em;">CYBERNETIC MESH RADAR SCOPE</span>
+                </div>
+                <div style="display:flex; gap:0.25rem;">
+                  <button class="radar-mode-btn active" id="radar-mode-sweep" onclick="setRadarMode('sweep')" title="2D Vector Phosphor Sweep">☵ Vector</button>
+                  <button class="radar-mode-btn" id="radar-mode-braille" onclick="setRadarMode('braille')" title="2×4 Sub-Pixel Unicode Braille Matrix">⣿ Braille</button>
+                  <button class="radar-mode-btn" id="radar-mode-fft" onclick="setRadarMode('fft')" title="Wire Telemetry Oscilloscope">∿ Wire FFT</button>
+                </div>
               </div>
-              <div class="braille-wave-row" id="braille-wave-line">⣿⣷⣯⣟⡿⢿⣻⣽⣾⣷⣯⣟⡿⢿</div>
-              <div style="font-size:9.5px; color:var(--text-dim); display:flex; justify-content:space-between; margin-top:0.25rem;">
-                <span>CONSTANT 1,280B WIRE SPHINX MIX</span>
-                <span id="radar-tx-rate" style="color:var(--neon-emerald);">TX: 0 B/s</span>
+
+              <!-- Scope Viewport -->
+              <div style="position:relative; width:100%; height:220px; background:#04070D; border:1px solid #1E293B; border-radius:8px; overflow:hidden; display:flex; align-items:center; justify-content:center; box-shadow:inset 0 0 20px rgba(0,0,0,0.85);">
+                <canvas id="radar-scope-canvas" width="360" height="220" style="display:block; width:100%; height:100%; cursor:crosshair;"></canvas>
+                
+                <!-- Braille Sub-Pixel Overlay -->
+                <div id="radar-braille-overlay" style="display:none; position:absolute; inset:0; padding:0.6rem; font-family:var(--font-mono); font-size:10.5px; line-height:1.15; letter-spacing:0.18em; color:var(--neon-emerald); overflow:hidden; text-align:center; background:#04070D; user-select:none; text-shadow:0 0 6px rgba(0,255,163,0.5); white-space:pre;"></div>
+
+                <!-- Scope Reticle Badges -->
+                <div style="position:absolute; top:6px; left:8px; font-family:var(--font-mono); font-size:9px; color:var(--text-dim); pointer-events:none;">AZM: <span id="radar-azimuth-val" style="color:var(--neon-cyan);">000°</span></div>
+                <div style="position:absolute; top:6px; right:8px; font-family:var(--font-mono); font-size:9px; color:var(--text-dim); pointer-events:none;">RNG: <span style="color:var(--neon-emerald);">50 KM HORIZON</span></div>
+                <div style="position:absolute; bottom:6px; left:8px; font-family:var(--font-mono); font-size:9px; color:var(--text-dim); pointer-events:none;">CHAN: <span style="color:var(--neon-amber);">UDP 42069</span></div>
+                <div style="position:absolute; bottom:6px; right:8px; font-family:var(--font-mono); font-size:9px; color:var(--text-dim); pointer-events:none;">WIRE: <span id="radar-fps-tag" style="color:var(--neon-emerald);">60 FPS</span></div>
+              </div>
+
+              <!-- Wire Telemetry Waveform -->
+              <div style="margin-top:0.5rem; display:flex; justify-content:space-between; align-items:center; font-family:var(--font-mono); font-size:10px; background:#080C14; border:1px solid var(--border); border-radius:6px; padding:0.35rem 0.65rem;">
+                <div style="display:flex; align-items:center; gap:0.45rem;">
+                  <span style="color:var(--text-dim);">WIRE TELEMETRY:</span>
+                  <span id="braille-wave-line" style="font-size:13px; letter-spacing:0.2em; color:var(--neon-emerald);">⣿⣷⣯⣟⡿⢿⣻⣽⣾⣷⣯⣟⡿⢿</span>
+                </div>
+                <span id="radar-tx-rate" style="color:var(--neon-cyan); font-weight:700;">TX: 0 B/s</span>
               </div>
             </div>
 
@@ -1068,23 +1261,23 @@
                 Loading...
               </div>
 
-              <!-- Stat Matrix -->
+              <!-- Stat Matrix with Mechanical Rolling Digit Odometers -->
               <div class="stat-matrix">
                 <div class="stat-cell">
                   <div class="stat-label">Packets Sent</div>
-                  <div class="stat-val" id="stat-sent">0</div>
+                  <div class="stat-val stat-odometer" id="stat-sent">0</div>
                 </div>
                 <div class="stat-cell">
                   <div class="stat-label">Packets Rcvd</div>
-                  <div class="stat-val" id="stat-rcvd">0</div>
+                  <div class="stat-val stat-odometer" id="stat-rcvd">0</div>
                 </div>
                 <div class="stat-cell">
                   <div class="stat-label">Relayed Hops</div>
-                  <div class="stat-val" id="stat-relayed">0</div>
+                  <div class="stat-val stat-odometer" id="stat-relayed">0</div>
                 </div>
                 <div class="stat-cell">
                   <div class="stat-label">Mesh Peers</div>
-                  <div class="stat-val" id="stat-peers">0</div>
+                  <div class="stat-val stat-odometer" id="stat-peers">0</div>
                 </div>
               </div>
             </div>
@@ -1434,6 +1627,383 @@
 
   <script>
     // =========================================================================
+    // UNCOMMON WEB COMMODITIES (webdev.teknium.io)
+    // =========================================================================
+
+    // A. Zero-Dependency WebAudio Tactile Synthesizer (uncommon-22-music-synths)
+    class TactileAudioEngine {
+      constructor() {
+        this.ctx = null;
+        this.enabled = localStorage.getItem('zoth_sfx_enabled') !== 'false';
+      }
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+      click() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        try {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(1400, this.ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(380, this.ctx.currentTime + 0.016);
+          gain.gain.setValueAtTime(0.045, this.ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.0001, this.ctx.currentTime + 0.016);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start();
+          osc.stop(this.ctx.currentTime + 0.016);
+        } catch (e) {}
+      }
+      relay() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        try {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(900, this.ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(240, this.ctx.currentTime + 0.035);
+          gain.gain.setValueAtTime(0.06, this.ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.0001, this.ctx.currentTime + 0.035);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start();
+          osc.stop(this.ctx.currentTime + 0.035);
+        } catch (e) {}
+      }
+    }
+    window.tactileAudio = new TactileAudioEngine();
+
+    // B. CRT Mode Controller
+    let currentCrtMode = localStorage.getItem('zoth_crt_mode') || 'off';
+    function applyCrtMode() {
+      document.body.classList.remove('crt-mode-green', 'crt-mode-amber');
+      const btn = document.getElementById('crt-toggle-btn');
+      if (currentCrtMode === 'green') {
+        document.body.classList.add('crt-mode-green');
+        if (btn) {
+          btn.className = 'nav-btn-action active-green';
+          btn.textContent = '📺 CRT: P31 GREEN';
+        }
+      } else if (currentCrtMode === 'amber') {
+        document.body.classList.add('crt-mode-amber');
+        if (btn) {
+          btn.className = 'nav-btn-action active-amber';
+          btn.textContent = '📺 CRT: P3 AMBER';
+        }
+      } else {
+        if (btn) {
+          btn.className = 'nav-btn-action';
+          btn.textContent = '📺 CRT: OFF';
+        }
+      }
+      localStorage.setItem('zoth_crt_mode', currentCrtMode);
+    }
+
+    function cycleCrtMode() {
+      if (window.tactileAudio) window.tactileAudio.relay();
+      if (currentCrtMode === 'off') currentCrtMode = 'green';
+      else if (currentCrtMode === 'green') currentCrtMode = 'amber';
+      else currentCrtMode = 'off';
+      applyCrtMode();
+    }
+
+    // C. Sound FX Controller
+    let sfxEnabled = localStorage.getItem('zoth_sfx_enabled') !== 'false';
+    function toggleSfx() {
+      sfxEnabled = !sfxEnabled;
+      if (window.tactileAudio) {
+        window.tactileAudio.enabled = sfxEnabled;
+        if (sfxEnabled) window.tactileAudio.click();
+      }
+      const btn = document.getElementById('sfx-toggle-btn');
+      if (btn) {
+        btn.textContent = sfxEnabled ? '🔊 SFX: ON' : '🔇 SFX: OFF';
+        btn.style.borderColor = sfxEnabled ? 'var(--neon-emerald)' : 'var(--border)';
+        btn.style.color = sfxEnabled ? 'var(--neon-emerald)' : 'var(--text-dim)';
+      }
+      localStorage.setItem('zoth_sfx_enabled', sfxEnabled);
+    }
+
+    // D. Dynamic Character Scramble Decode (uncommon-04-typography-text)
+    function scrambleDecode(element, finalString, duration = 220) {
+      if (!element) return;
+      const chars = '01XZ⌬☵⣿░▒▓#%*!?&_~';
+      const start = performance.now();
+      if (window.tactileAudio) window.tactileAudio.click();
+
+      function tick(now) {
+        const progress = Math.min((now - start) / duration, 1);
+        const lockLen = Math.floor(progress * finalString.length);
+        let display = '';
+        for (let i = 0; i < finalString.length; i++) {
+          if (i < lockLen) {
+            display += finalString[i];
+          } else if (finalString[i] === ' ' || finalString[i] === '/' || finalString[i] === ':' || finalString[i] === '?') {
+            display += finalString[i];
+          } else {
+            display += chars[Math.floor(Math.random() * chars.length)];
+          }
+        }
+        if (element.tagName === 'INPUT') element.value = display;
+        else element.textContent = display;
+
+        if (progress < 1) {
+          requestAnimationFrame(tick);
+        } else {
+          if (element.tagName === 'INPUT') element.value = finalString;
+          else element.textContent = finalString;
+        }
+      }
+      requestAnimationFrame(tick);
+    }
+
+    // E. Mechanical Rolling Digit Odometer (uncommon-17-tactile-odd-widgets)
+    function updateOdometer(elemId, num) {
+      const el = document.getElementById(elemId);
+      if (!el) return;
+      const numStr = String(num);
+
+      if (!el.classList.contains('odometer-initialized') || el.getAttribute('data-digits') !== String(numStr.length)) {
+        el.classList.add('stat-odometer', 'odometer-initialized');
+        el.setAttribute('data-digits', String(numStr.length));
+        el.innerHTML = '';
+        for (let i = 0; i < numStr.length; i++) {
+          const col = document.createElement('div');
+          col.className = 'odo-col';
+          const ribbon = document.createElement('div');
+          ribbon.className = 'odo-ribbon';
+          for (let d = 0; d <= 9; d++) {
+            const dig = document.createElement('div');
+            dig.className = 'odo-digit';
+            dig.textContent = d;
+            ribbon.appendChild(dig);
+          }
+          col.appendChild(ribbon);
+          el.appendChild(col);
+        }
+      }
+
+      const cols = el.querySelectorAll('.odo-ribbon');
+      for (let i = 0; i < numStr.length; i++) {
+        const digit = parseInt(numStr[i], 10) || 0;
+        if (cols[i]) {
+          cols[i].style.transform = `translateY(-${digit * 10}%)`;
+        }
+      }
+    }
+
+    // F. Cybernetic Mesh Radar Scope (Canvas + U+2800 Braille Matrix)
+    let radarMode = 'sweep';
+    let radarAngle = 0;
+    window.lastPeersList = [];
+
+    function setRadarMode(mode) {
+      if (window.tactileAudio) window.tactileAudio.click();
+      radarMode = mode;
+      document.querySelectorAll('.radar-mode-btn').forEach(b => b.classList.remove('active'));
+      const activeBtn = document.getElementById('radar-mode-' + mode);
+      if (activeBtn) activeBtn.classList.add('active');
+
+      const brailleOverlay = document.getElementById('radar-braille-overlay');
+      if (brailleOverlay) {
+        brailleOverlay.style.display = (mode === 'braille') ? 'block' : 'none';
+      }
+    }
+
+    function initRadarScope() {
+      const canvas = document.getElementById('radar-scope-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+
+      function resize() {
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+          canvas.width = rect.width * (window.devicePixelRatio || 1);
+          canvas.height = rect.height * (window.devicePixelRatio || 1);
+        }
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      function draw() {
+        requestAnimationFrame(draw);
+        if (!ctx) return;
+        const w = canvas.width;
+        const h = canvas.height;
+        const cx = w / 2;
+        const cy = h / 2;
+        const radius = Math.min(cx, cy) - 14 * (window.devicePixelRatio || 1);
+
+        radarAngle = (radarAngle + 0.024) % (Math.PI * 2);
+        const azm = Math.floor((radarAngle * 180 / Math.PI)) % 360;
+        const azmEl = document.getElementById('radar-azimuth-val');
+        if (azmEl) azmEl.textContent = String(azm).padStart(3, '0') + '°';
+
+        if (radarMode === 'sweep') {
+          // Phosphor decay trail
+          ctx.fillStyle = 'rgba(4, 7, 13, 0.16)';
+          ctx.fillRect(0, 0, w, h);
+
+          ctx.save();
+          // Concentric Distance Rings
+          ctx.strokeStyle = 'rgba(0, 229, 255, 0.16)';
+          ctx.lineWidth = 1;
+          for (let r = 0.25; r <= 1.0; r += 0.25) {
+            ctx.beginPath();
+            ctx.arc(cx, cy, radius * r, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          // Azimuth Grid Crosshairs
+          ctx.setLineDash([2, 4]);
+          ctx.beginPath();
+          ctx.moveTo(cx - radius, cy); ctx.lineTo(cx + radius, cy);
+          ctx.moveTo(cx, cy - radius); ctx.lineTo(cx, cy + radius);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Sweeping Beam Wedge
+          const gradient = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius);
+          gradient.addColorStop(0, 'rgba(0, 255, 163, 0.55)');
+          gradient.addColorStop(0.8, 'rgba(0, 255, 163, 0.12)');
+          gradient.addColorStop(1, 'rgba(0, 255, 163, 0.0)');
+
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.arc(cx, cy, radius, radarAngle - 0.45, radarAngle, false);
+          ctx.closePath();
+          ctx.fillStyle = gradient;
+          ctx.fill();
+
+          // Leading Phosphor Ray
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(cx + Math.cos(radarAngle) * radius, cy + Math.sin(radarAngle) * radius);
+          ctx.strokeStyle = '#00FFA3';
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+
+          // Peer Blips
+          const activePeers = (window.lastPeersList && window.lastPeersList.length > 0) ? window.lastPeersList : [
+            { alias: 'Carrier Beacon', short_id: 'udp-42069', angle: 0.82, dist: 0.62 },
+            { alias: 'Sphinx Gateway', short_id: 'hop-1', angle: 2.38, dist: 0.38 },
+            { alias: 'DAG Witness', short_id: 'vlr-main', angle: 4.45, dist: 0.74 }
+          ];
+
+          activePeers.forEach((p, idx) => {
+            const pAngle = p.angle !== undefined ? p.angle : (idx * 1.8 + 0.6) % (Math.PI * 2);
+            const pDist = p.dist !== undefined ? p.dist : 0.35 + (idx * 0.25) % 0.55;
+            const bx = cx + Math.cos(pAngle) * radius * pDist;
+            const by = cy + Math.sin(pAngle) * radius * pDist;
+
+            let diff = Math.abs(radarAngle - pAngle);
+            if (diff > Math.PI) diff = Math.PI * 2 - diff;
+
+            let alpha = 0.35;
+            if (diff < 0.22) {
+              alpha = 1.0;
+              ctx.beginPath();
+              ctx.arc(bx, by, 9 * (1 - diff / 0.22), 0, Math.PI * 2);
+              ctx.strokeStyle = 'rgba(0, 255, 163, 0.85)';
+              ctx.lineWidth = 1;
+              ctx.stroke();
+            }
+
+            ctx.beginPath();
+            ctx.arc(bx, by, 3.5, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(0, 255, 163, ${alpha})`;
+            ctx.fill();
+
+            ctx.font = `${Math.floor(9 * (window.devicePixelRatio || 1))}px 'JetBrains Mono', monospace`;
+            ctx.fillStyle = `rgba(200, 240, 255, ${Math.max(0.4, alpha)})`;
+            ctx.fillText(p.alias || p.short_id, bx + 6, by - 4);
+          });
+
+          ctx.restore();
+
+        } else if (radarMode === 'fft') {
+          // Wire Oscilloscope FFT mode
+          ctx.fillStyle = 'rgba(4, 7, 13, 0.24)';
+          ctx.fillRect(0, 0, w, h);
+
+          ctx.strokeStyle = 'rgba(0, 229, 255, 0.12)';
+          ctx.lineWidth = 1;
+          for (let y = 0; y < h; y += 32) {
+            ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+          }
+          for (let x = 0; x < w; x += 32) {
+            ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+          }
+
+          ctx.beginPath();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = '#00FFA3';
+          for (let x = 0; x < w; x++) {
+            const t = (x / w) * 14 + radarAngle * 3.5;
+            const wave = Math.sin(t) * 22 + Math.sin(t * 2.2) * 12 + Math.sin(t * 0.4) * 16;
+            const y = cy + wave;
+            if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+
+        } else if (radarMode === 'braille') {
+          // Sub-Pixel Unicode Braille 2x4 matrix calculation
+          const overlay = document.getElementById('radar-braille-overlay');
+          if (overlay) {
+            const rows = 8;
+            const cols = 22;
+            let brailleText = '';
+            for (let r = 0; r < rows; r++) {
+              let line = '';
+              for (let c = 0; c < cols; c++) {
+                let byte = 0;
+                for (let subY = 0; subY < 4; subY++) {
+                  for (let subX = 0; subX < 2; subX++) {
+                    const px = (c * 2 + subX) / (cols * 2) - 0.5;
+                    const py = (r * 4 + subY) / (rows * 4) - 0.5;
+                    const dist = Math.hypot(px, py);
+                    const angle = (Math.atan2(py, px) + Math.PI * 2) % (Math.PI * 2);
+                    let on = false;
+                    if (Math.abs(dist - 0.42) < 0.035 || Math.abs(dist - 0.22) < 0.035) on = true;
+                    let dAngle = Math.abs(angle - radarAngle);
+                    if (dAngle > Math.PI) dAngle = Math.PI * 2 - dAngle;
+                    if (dAngle < 0.24 && dist < 0.45) on = true;
+
+                    if (on) {
+                      const dotMap = [
+                        [0x01, 0x08],
+                        [0x02, 0x10],
+                        [0x04, 0x20],
+                        [0x40, 0x80]
+                      ];
+                      byte |= dotMap[subY][subX];
+                    }
+                  }
+                }
+                line += String.fromCharCode(0x2800 + byte);
+              }
+              brailleText += line + '\n';
+            }
+            overlay.textContent = brailleText;
+          }
+        }
+      }
+
+      requestAnimationFrame(draw);
+    }
+
+    // =========================================================================
     // BROWSER NAVIGATION ENGINE
     // =========================================================================
     let navHistory = ['zoth://radar'];
@@ -1449,7 +2019,8 @@
       }
 
       const omnibar = document.getElementById('omnibar-input');
-      omnibar.value = url;
+      scrambleDecode(omnibar, url, 200);
+      if (window.tactileAudio) window.tactileAudio.click();
 
       // Update active tab strip item
       document.querySelectorAll('.browser-tab').forEach(tab => {
@@ -1972,10 +2543,10 @@
         document.getElementById('my-node-id').textContent = data.node_id;
         document.getElementById('keys-box-pub').textContent = data.node_id;
 
-        document.getElementById('stat-sent').textContent = data.stats.packets_sent || 0;
-        document.getElementById('stat-rcvd').textContent = data.stats.packets_received || 0;
-        document.getElementById('stat-relayed').textContent = data.stats.packets_relayed || 0;
-        document.getElementById('stat-peers').textContent = data.peer_count;
+        updateOdometer('stat-sent', data.stats.packets_sent || 0);
+        updateOdometer('stat-rcvd', data.stats.packets_received || 0);
+        updateOdometer('stat-relayed', data.stats.packets_relayed || 0);
+        updateOdometer('stat-peers', data.peer_count || 0);
         document.getElementById('peer-count-tag').textContent = data.peer_count + ' ACTIVE';
 
         updatePeers(data.peers);
@@ -1985,6 +2556,7 @@
     }
 
     function updatePeers(peers) {
+      window.lastPeersList = peers || [];
       const container = document.getElementById('peers-container');
       const select = document.getElementById('chat-target-select');
       const cur = select.value;
@@ -2610,6 +3182,16 @@
     setInterval(fetchStatus, 3000);
     initSSE();
     loadZMLTemplate();
+    applyCrtMode();
+    initRadarScope();
+
+    // Attach tactile sound listeners to interactive elements
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('button, .browser-tab, .bookmark-item, .window-dot, .search-filter-pill');
+      if (btn && window.tactileAudio) {
+        window.tactileAudio.click();
+      }
+    });
 
     // Check if first-time user: prompt with Kids Book Cadet Academy Course
     if (!localStorage.getItem('zothnet_academy_v1_done')) {
