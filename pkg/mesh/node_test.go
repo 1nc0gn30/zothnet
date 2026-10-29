@@ -1,6 +1,7 @@
 package mesh
 
 import (
+	"bytes"
 	"fmt"
 	"net"
 	"testing"
@@ -8,6 +9,7 @@ import (
 
 	"github.com/1nc0gn30/zothnet/pkg/identity"
 	"github.com/1nc0gn30/zothnet/pkg/onion"
+	"github.com/1nc0gn30/zothnet/pkg/storage"
 )
 
 func getFreePort(t *testing.T) int {
@@ -313,5 +315,85 @@ func TestPeerScoringSelectionOptimization(t *testing.T) {
 
 	if bestRelay.Alias != "FastRelay" {
 		t.Fatalf("Expected highest scoring peer FastRelay to be selected first, got %s (Score: %.1f)", bestRelay.Alias, bestRelay.Score)
+	}
+}
+
+func TestP2PBlockSwarmExchange(t *testing.T) {
+	portA := getFreePort(t)
+	portB := getFreePort(t)
+
+	idA, err := identity.Generate("SeederNode")
+	if err != nil {
+		t.Fatal(err)
+	}
+	idB, err := identity.Generate("LeecherNode")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	nodeA, err := NewNode(idA, portA)
+	if err != nil {
+		t.Fatal(err)
+	}
+	bsA, err := storage.NewBlockStore(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	nodeA.storage = bsA
+	nodeA.SetGuard(onion.NewGuardWithRate(1000))
+	if err := nodeA.Start(); err != nil {
+		t.Fatal(err)
+	}
+	defer nodeA.Stop()
+
+	nodeB, err := NewNode(idB, portB)
+	if err != nil {
+		t.Fatal(err)
+	}
+	bsB, err := storage.NewBlockStore(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	nodeB.storage = bsB
+	nodeB.SetGuard(onion.NewGuardWithRate(1000))
+	if err := nodeB.Start(); err != nil {
+		t.Fatal(err)
+	}
+	defer nodeB.Stop()
+
+	// Connect node B to node A
+	if err := nodeB.ConnectManual(fmt.Sprintf("127.0.0.1:%d", portA)); err != nil {
+		t.Fatalf("ConnectManual failed: %v", err)
+	}
+
+	// Give time for handshake and topic loops to initialize
+	time.Sleep(1200 * time.Millisecond)
+
+	// Seed block on Node A
+	rawBlock := []byte("ZOTHNET_CAS_MERKLE_SWARM_INTEGRITY_VERIFICATION_PAYLOAD_CHUNK_0")
+	blk, err := nodeA.StoreBlock(rawBlock)
+	if err != nil {
+		t.Fatalf("nodeA.StoreBlock failed: %v", err)
+	}
+
+	if !nodeA.Storage().HasBlock(blk.CID) {
+		t.Fatalf("Expected nodeA to have block %s", blk.CID)
+	}
+	if nodeB.Storage().HasBlock(blk.CID) {
+		t.Fatalf("Expected nodeB to NOT have block %s before swarm pull", blk.CID)
+	}
+
+	// Node B fetches block over P2P mesh
+	fetched, err := nodeB.FetchBlock(blk.CID, 4*time.Second)
+	if err != nil {
+		t.Fatalf("nodeB.FetchBlock failed: %v", err)
+	}
+
+	if !bytes.Equal(fetched, rawBlock) {
+		t.Fatalf("Fetched block content mismatch: got %q, want %q", string(fetched), string(rawBlock))
+	}
+
+	if !nodeB.Storage().HasBlock(blk.CID) {
+		t.Fatalf("Expected nodeB to have persisted block %s in local CAS", blk.CID)
 	}
 }

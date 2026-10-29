@@ -3,6 +3,7 @@ package mesh
 import (
 	"bytes"
 	"context"
+	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -64,6 +65,10 @@ type Node struct {
 	subMu sync.RWMutex
 	subs  []chan MessageEvent
 
+	// Block request waiters (CID -> list of channels waiting for raw block bytes)
+	blockWaitMu  sync.Mutex
+	blockWaiters map[string][]chan []byte
+
 	// Packet stats
 	Stats struct {
 		PacketsSent     uint64 `json:"packets_sent"`
@@ -108,14 +113,15 @@ func NewNode(id *identity.Identity, port int) (*Node, error) {
 	dht := discovery.NewDHT(id.BoxPub, uint16(port), id.Alias)
 
 	node := &Node{
-		ID:        id,
-		ListenUDP: port,
-		beacon:    beacon,
-		guard:     onion.NewGuard(),
-		dht:       dht,
-		peers:     make(map[string]*PeerSession),
-		ctx:       ctx,
-		cancel:    cancel,
+		ID:           id,
+		ListenUDP:    port,
+		beacon:       beacon,
+		guard:        onion.NewGuard(),
+		dht:          dht,
+		peers:        make(map[string]*PeerSession),
+		blockWaiters: make(map[string][]chan []byte),
+		ctx:          ctx,
+		cancel:       cancel,
 	}
 	node.topics = NewTopicEngine(node)
 	node.mailbox = NewMailbox(DefaultMailboxConfig())
@@ -172,6 +178,9 @@ func (n *Node) Start() error {
 
 	// Decentralized .zoth Name Service (ZNS) GossipSub sync loop
 	go n.namesSyncLoop()
+
+	// Decentralized CAS Merkle Swarm GossipSub sync loop
+	go n.blocksSyncLoop()
 
 	log.Printf("[ZothNet] Sovereign node online | Address: %s (%s) | Listening on UDP :%d", n.ID.NodeID(), n.ID.Alias, n.ListenUDP)
 	return nil
@@ -605,6 +614,8 @@ func (n *Node) handleDirectData(frame onion.RawPacket, remoteAddr *net.UDPAddr) 
 		}
 		log.Printf("[ZothNet Message] From %s (%s): %s", evt.FromAlias, evt.FromID[:10]+"..", evt.Content)
 		n.broadcastMessageEvent(evt)
+	} else if subtype == onion.SubtypeFile {
+		n.handleDirectFileChunk(hexKey, remoteAddr, content)
 	}
 }
 
@@ -1057,4 +1068,248 @@ func (n *Node) StoreBlock(data []byte) (*storage.Block, error) {
 		}
 	}
 	return blk, nil
+}
+
+type blockTopicWire struct {
+	Type         string `json:"type"`                     // "block_announce", "block_query", "block_data"
+	CID          string `json:"cid"`                      // zoth:blk:<hex>
+	Size         int    `json:"size,omitempty"`
+	NodeID       string `json:"node_id,omitempty"`
+	RequesterPub string `json:"requester_pub,omitempty"` // Hex BoxPub
+	Data         string `json:"data,omitempty"`          // Base64 block data
+	Timestamp    int64  `json:"timestamp"`
+}
+
+func (n *Node) handleDirectFileChunk(senderHex string, remoteAddr *net.UDPAddr, content []byte) {
+	if len(content) < 2 {
+		return
+	}
+	action := content[0]
+	cidLen := int(content[1])
+	if len(content) < 2+cidLen {
+		return
+	}
+	cid := string(content[2 : 2+cidLen])
+
+	switch action {
+	case 0x01: // ActionBlockReq
+		if n.storage != nil && n.storage.HasBlock(cid) {
+			data, _, err := n.storage.GetBlock(cid)
+			if err == nil {
+				n.sendDirectBlock(senderHex, cid, data)
+			}
+		}
+	case 0x02: // ActionBlockResp
+		data := content[2+cidLen:]
+		if storage.ComputeBlockCID(data) == cid {
+			if n.storage != nil {
+				_, _ = n.storage.PutBlock(data)
+			}
+			n.notifyBlockWaiters(cid, data)
+		}
+	}
+}
+
+func (n *Node) notifyBlockWaiters(cid string, data []byte) {
+	n.blockWaitMu.Lock()
+	waiters, exists := n.blockWaiters[cid]
+	if exists {
+		for _, w := range waiters {
+			select {
+			case w <- data:
+			default:
+			}
+		}
+		delete(n.blockWaiters, cid)
+	}
+	n.blockWaitMu.Unlock()
+}
+
+func (n *Node) sendDirectBlock(destPubHex string, cid string, data []byte) {
+	cleanPub := strings.TrimPrefix(destPubHex, "zoth:")
+	pubBytes, err := hex.DecodeString(cleanPub)
+	if err != nil || len(pubBytes) != 32 {
+		return
+	}
+	var destPub [32]byte
+	copy(destPub[:], pubBytes)
+
+	n.peersMu.RLock()
+	session, exists := n.peers[cleanPub]
+	var remoteAddr *net.UDPAddr
+	var sharedKey [32]byte
+	if exists {
+		remoteAddr = session.RemoteAddr
+		sharedKey = session.SharedKey
+	}
+	n.peersMu.RUnlock()
+
+	if remoteAddr == nil {
+		if n.dht != nil && n.dht.Table != nil {
+			contact, found := n.dht.Table.GetByHex(cleanPub)
+			if found && contact != nil && contact.RemoteAddr != nil {
+				remoteAddr = contact.RemoteAddr
+				if computed, err := crypto.ComputeSharedSecret(n.ID.BoxPriv, destPub); err == nil {
+					sharedKey = computed
+				}
+			}
+		}
+	}
+
+	if remoteAddr == nil {
+		return
+	}
+
+	cidBytes := []byte(cid)
+	payload := make([]byte, 2+len(cidBytes)+len(data))
+	payload[0] = 0x02 // ActionBlockResp
+	payload[1] = byte(len(cidBytes))
+	copy(payload[2:2+len(cidBytes)], cidBytes)
+	copy(payload[2+len(cidBytes):], data)
+
+	pkt, err := onion.EncodeDirectData(n.ID.BoxPub, sharedKey, onion.SubtypeFile, payload)
+	if err == nil && n.conn != nil {
+		_, _ = n.conn.WriteToUDP(pkt[:], remoteAddr)
+	}
+}
+
+// blocksSyncLoop listens for block announcements and queries on #blocks GossipSub channel
+func (n *Node) blocksSyncLoop() {
+	time.Sleep(1 * time.Second)
+	ch, err := n.SubscribeTopic("blocks")
+	if err != nil {
+		log.Printf("[ZothNet Storage] Could not subscribe to #blocks: %v", err)
+		return
+	}
+	defer n.UnsubscribeTopic("blocks", ch)
+
+	for {
+		select {
+		case <-n.ctx.Done():
+			return
+		case msg, ok := <-ch:
+			if !ok {
+				return
+			}
+			if len(msg.Payload) == 0 {
+				continue
+			}
+			var wire blockTopicWire
+			if err := json.Unmarshal(msg.Payload, &wire); err != nil {
+				continue
+			}
+
+			switch wire.Type {
+			case "block_data":
+				if wire.CID != "" && wire.Data != "" {
+					raw, err := base64.StdEncoding.DecodeString(wire.Data)
+					if err == nil && storage.ComputeBlockCID(raw) == wire.CID {
+						if n.storage != nil {
+							_, _ = n.storage.PutBlock(raw)
+						}
+						n.notifyBlockWaiters(wire.CID, raw)
+					}
+				}
+			case "block_query":
+				if wire.CID != "" && wire.NodeID != n.ID.NodeID() {
+					if n.storage != nil && n.storage.HasBlock(wire.CID) {
+						data, _, err := n.storage.GetBlock(wire.CID)
+						if err == nil {
+							if len(data) <= 900 {
+								resp := blockTopicWire{
+									Type:      "block_data",
+									CID:       wire.CID,
+									Data:      base64.StdEncoding.EncodeToString(data),
+									NodeID:    n.ID.NodeID(),
+									Timestamp: time.Now().Unix(),
+								}
+								if b, err := json.Marshal(resp); err == nil {
+									_ = n.PublishTopic("blocks", b)
+								}
+							}
+							if wire.RequesterPub != "" {
+								n.sendDirectBlock(wire.RequesterPub, wire.CID, data)
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+}
+
+// FetchBlock retrieves a block from local storage or requests it from the mesh swarm
+func (n *Node) FetchBlock(cid string, timeout time.Duration) ([]byte, error) {
+	if n.storage == nil {
+		return nil, errors.New("storage not initialized")
+	}
+	if data, _, err := n.storage.GetBlock(cid); err == nil {
+		return data, nil
+	}
+
+	ch := make(chan []byte, 1)
+	n.blockWaitMu.Lock()
+	n.blockWaiters[cid] = append(n.blockWaiters[cid], ch)
+	n.blockWaitMu.Unlock()
+
+	defer func() {
+		n.blockWaitMu.Lock()
+		waiters := n.blockWaiters[cid]
+		var remaining []chan []byte
+		for _, w := range waiters {
+			if w != ch {
+				remaining = append(remaining, w)
+			}
+		}
+		if len(remaining) == 0 {
+			delete(n.blockWaiters, cid)
+		} else {
+			n.blockWaiters[cid] = remaining
+		}
+		n.blockWaitMu.Unlock()
+	}()
+
+	// 1. Broadcast query on topic #blocks
+	if n.topics != nil {
+		query := blockTopicWire{
+			Type:         "block_query",
+			CID:          cid,
+			NodeID:       n.ID.NodeID(),
+			RequesterPub: hex.EncodeToString(n.ID.BoxPub[:]),
+			Timestamp:    time.Now().Unix(),
+		}
+		if qBytes, err := json.Marshal(query); err == nil {
+			_ = n.PublishTopic("blocks", qBytes)
+		}
+	}
+
+	// 2. Also directly ping known connected peers with SubtypeFile ActionBlockReq
+	reqPayload := make([]byte, 2+len(cid))
+	reqPayload[0] = 0x01 // ActionBlockReq
+	reqPayload[1] = byte(len(cid))
+	copy(reqPayload[2:], []byte(cid))
+
+	n.peersMu.RLock()
+	peersCopy := make([]*PeerSession, 0, len(n.peers))
+	for _, p := range n.peers {
+		peersCopy = append(peersCopy, p)
+	}
+	n.peersMu.RUnlock()
+
+	for _, p := range peersCopy {
+		if p.RemoteAddr != nil {
+			if pkt, err := onion.EncodeDirectData(n.ID.BoxPub, p.SharedKey, onion.SubtypeFile, reqPayload); err == nil && n.conn != nil {
+				_, _ = n.conn.WriteToUDP(pkt[:], p.RemoteAddr)
+			}
+		}
+	}
+
+	select {
+	case data := <-ch:
+		return data, nil
+	case <-time.After(timeout):
+		return nil, storage.ErrBlockNotFound
+	case <-n.ctx.Done():
+		return nil, n.ctx.Err()
+	}
 }

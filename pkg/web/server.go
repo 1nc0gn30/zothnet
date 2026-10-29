@@ -189,8 +189,8 @@ func (s *Server) handleSearch(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Check if active peers match query
-	if query != "" && s.node != nil {
-		qLower := strings.ToLower(query)
+	qLower := strings.ToLower(strings.TrimSpace(query))
+	if qLower != "" && s.node != nil {
 		for _, p := range s.node.GetPeers() {
 			if strings.Contains(strings.ToLower(p.Alias), qLower) || strings.Contains(strings.ToLower(p.NodeID), qLower) {
 				results = append(results, apps.SearchResult{
@@ -202,6 +202,46 @@ func (s *Server) handleSearch(w http.ResponseWriter, r *http.Request) {
 					Author:     p.Alias,
 					Icon:       "📡",
 					MatchScore: 80,
+				})
+			}
+		}
+	}
+
+	// Check decentralized .zoth Sovereign Names
+	if s.node != nil && s.node.Names() != nil {
+		for _, rec := range s.node.Names().List() {
+			if qLower == "" || strings.Contains(strings.ToLower(rec.Domain), qLower) || strings.Contains(strings.ToLower(rec.TargetRoute), qLower) {
+				ownerSnippet := "Genesis Anchor"
+				if len(rec.OwnerPub) >= 12 {
+					ownerSnippet = "Owner: " + rec.OwnerPub[:12] + ".."
+				}
+				results = append(results, apps.SearchResult{
+					Type:       "domain",
+					Title:      rec.Domain,
+					Slug:       rec.Domain,
+					URL:        rec.Domain,
+					Snippet:    fmt.Sprintf("Sovereign .zoth Domain → Resolves to %s • %s", rec.TargetRoute, ownerSnippet),
+					Author:     "ZNS Registry",
+					Icon:       "🌐",
+					MatchScore: 90,
+				})
+			}
+		}
+	}
+
+	// Check CAS Merkle Swarm Files & Manifests
+	if s.node != nil && s.node.Storage() != nil {
+		for _, mf := range s.node.Storage().ListManifests() {
+			if qLower == "" || strings.Contains(strings.ToLower(mf.FileName), qLower) || strings.Contains(strings.ToLower(mf.RootCID), qLower) || strings.Contains(strings.ToLower(mf.MimeType), qLower) {
+				results = append(results, apps.SearchResult{
+					Type:       "file",
+					Title:      mf.FileName,
+					Slug:       mf.RootCID,
+					URL:        "zoth://zoth-drive?cid=" + mf.RootCID,
+					Snippet:    fmt.Sprintf("CAS Swarm Merkle Root %s • %d block(s) • %d bytes • %s", mf.RootCID, mf.TotalBlocks, mf.FileSize, mf.MimeType),
+					Author:     "CAS Swarm",
+					Icon:       "📦",
+					MatchScore: 85,
 				})
 			}
 		}
@@ -616,6 +656,18 @@ func (s *Server) handleBlockGet(w http.ResponseWriter, r *http.Request) {
 	}
 
 	data, blk, err := bs.GetBlock(cid)
+	if err != nil && s.node != nil {
+		remoteData, fetchErr := s.node.FetchBlock(cid, 2*time.Second)
+		if fetchErr == nil {
+			data = remoteData
+			blk = &storage.Block{
+				CID:       cid,
+				Size:      len(data),
+				CreatedAt: time.Now(),
+			}
+			err = nil
+		}
+	}
 	if err != nil {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusNotFound)

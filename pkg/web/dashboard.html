@@ -1484,15 +1484,18 @@
               <button type="button" class="search-filter-pill primary" data-filter="all" onclick="setSearchFilter('all', this)" style="padding:0.25rem 0.55rem; font-size:10.5px;">All Results</button>
               <button type="button" class="search-filter-pill secondary" data-filter="product" onclick="setSearchFilter('product', this)" style="padding:0.25rem 0.55rem; font-size:10.5px;">🛒 Products</button>
               <button type="button" class="search-filter-pill secondary" data-filter="app" onclick="setSearchFilter('app', this)" style="padding:0.25rem 0.55rem; font-size:10.5px;">⚡ Apps & Tools</button>
+              <button type="button" class="search-filter-pill secondary" data-filter="domain" onclick="setSearchFilter('domain', this)" style="padding:0.25rem 0.55rem; font-size:10.5px;">🌐 Names (.zoth)</button>
+              <button type="button" class="search-filter-pill secondary" data-filter="file" onclick="setSearchFilter('file', this)" style="padding:0.25rem 0.55rem; font-size:10.5px;">📦 Files (CAS)</button>
               <button type="button" class="search-filter-pill secondary" data-filter="node" onclick="setSearchFilter('node', this)" style="padding:0.25rem 0.55rem; font-size:10.5px;">📡 Peers & Nodes</button>
             </div>
             <div style="display:flex; gap:0.4rem; align-items:center; flex-wrap:wrap;">
               <span style="color:var(--text-dim); font-weight:700;">POPULAR:</span>
-              <span style="color:var(--neon-cyan); cursor:pointer; text-decoration:underline;" onclick="quickSearch('storefront')">Storefront</span>
-              <span style="color:var(--neon-cyan); cursor:pointer; text-decoration:underline;" onclick="quickSearch('seed card')">Seed Card</span>
-              <span style="color:var(--neon-cyan); cursor:pointer; text-decoration:underline;" onclick="quickSearch('ghost notes')">Ghost Notes</span>
-              <span style="color:var(--neon-cyan); cursor:pointer; text-decoration:underline;" onclick="quickSearch('beacon')">Beacon</span>
-              <span style="color:var(--neon-cyan); cursor:pointer; text-decoration:underline;" onclick="quickSearch('calculator')">Calc</span>
+              <span style="color:var(--neon-cyan); cursor:pointer; text-decoration:underline;" onclick="quickSearch('storefront')">Store</span>
+              <span style="color:var(--neon-cyan); cursor:pointer; text-decoration:underline;" onclick="quickSearch('portal.zoth')">portal.zoth</span>
+              <span style="color:var(--neon-cyan); cursor:pointer; text-decoration:underline;" onclick="quickSearch('drive')">Drive</span>
+              <span style="color:var(--neon-cyan); cursor:pointer; text-decoration:underline;" onclick="quickSearch('chat')">Chat</span>
+              <span style="color:var(--neon-cyan); cursor:pointer; text-decoration:underline;" onclick="quickSearch('wallet')">Wallet</span>
+              <span style="color:var(--neon-cyan); cursor:pointer; text-decoration:underline;" onclick="quickSearch('radio')">Radio</span>
             </div>
           </div>
         </div>
@@ -2440,6 +2443,10 @@
           typeBadge = `<span style="background:rgba(255,184,0,0.15); border:1px solid #FFB800; color:#FFB800; font-size:10px; font-weight:800; padding:0.15rem 0.45rem; border-radius:4px;">🛒 PRODUCT • ${escapeHtml(r.price)}</span>`;
         } else if (r.type === 'node') {
           typeBadge = '<span style="background:rgba(0,229,255,0.15); border:1px solid #00E5FF; color:#00E5FF; font-size:10px; font-weight:800; padding:0.15rem 0.45rem; border-radius:4px;">📡 PEER RELAY</span>';
+        } else if (r.type === 'domain') {
+          typeBadge = '<span style="background:rgba(189,0,255,0.15); border:1px solid #BD00FF; color:#BD00FF; font-size:10px; font-weight:800; padding:0.15rem 0.45rem; border-radius:4px;">🌐 SOVEREIGN DOMAIN (.ZOTH)</span>';
+        } else if (r.type === 'file') {
+          typeBadge = '<span style="background:rgba(255,110,0,0.15); border:1px solid #FF6E00; color:#FF6E00; font-size:10px; font-weight:800; padding:0.15rem 0.45rem; border-radius:4px;">📦 CAS MERKLE SWARM</span>';
         }
 
         card.innerHTML = `
@@ -2455,7 +2462,7 @@
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-top:0.25rem;">
             <span style="font-size:10px; color:var(--text-dim); font-family:var(--font-mono);">Source: ${escapeHtml(r.author || 'Local Node')}</span>
             <div style="display:flex; gap:0.4rem;">
-              ${r.type === 'product' ? `<button class="primary" style="font-size:11px; padding:0.35rem 0.75rem;" onclick="navigateTo('${r.url}')">◈ View & Buy</button>` : `<button class="primary" style="font-size:11px; padding:0.35rem 0.75rem;" onclick="navigateTo('${r.url}')">◈ Open in Browser</button>`}
+              ${r.type === 'product' ? `<button class="primary" style="font-size:11px; padding:0.35rem 0.75rem;" onclick="navigateTo('${r.url}')">◈ View & Buy</button>` : r.type === 'file' ? `<button class="primary" style="font-size:11px; padding:0.35rem 0.75rem;" onclick="navigateTo('${r.url}')">📥 Pull from Swarm</button>` : `<button class="primary" style="font-size:11px; padding:0.35rem 0.75rem;" onclick="navigateTo('${r.url}')">◈ Open in Browser</button>`}
             </div>
           </div>
         `;
