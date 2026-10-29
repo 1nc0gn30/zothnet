@@ -1,6 +1,6 @@
 {
   "target": "http://127.0.0.1:9900/",
-  "timestamp": "2026-10-29T11:10:44.026Z",
+  "timestamp": "2026-10-29T11:42:26.107Z",
   "viewports": {
     "mobile": {
       "viewport": "375x667",
@@ -8,7 +8,7 @@
       "scrollWidth": 375,
       "clientHeight": 667,
       "scrollHeight": 1894,
-      "buttonCount": 40,
+      "buttonCount": 48,
       "tabCount": 8,
       "hasBodyText": true,
       "omnibarVisible": true,
@@ -21,8 +21,8 @@
       "clientWidth": 768,
       "scrollWidth": 768,
       "clientHeight": 1024,
-      "scrollHeight": 1730,
-      "buttonCount": 40,
+      "scrollHeight": 1723,
+      "buttonCount": 48,
       "tabCount": 8,
       "hasBodyText": true,
       "omnibarVisible": true,
@@ -36,7 +36,7 @@
       "scrollWidth": 1433,
       "clientHeight": 900,
       "scrollHeight": 1165,
-      "buttonCount": 40,
+      "buttonCount": 48,
       "tabCount": 8,
       "hasBodyText": true,
       "omnibarVisible": true,
@@ -216,6 +216,20 @@
     "hasNamesTab": true,
     "isClosed": true,
     "currentActiveUrl": "zoth://zoth-drive",
+    "passed": true
+  },
+  "modalVerification": {
+    "circuitVisible": true,
+    "circuitHasHops": true,
+    "circuitClosed": true,
+    "historyVisible": true,
+    "historyHasItems": true,
+    "historyClosed": true,
+    "transfersVisible": true,
+    "transfersClosed": true,
+    "suggestionsVisible": true,
+    "suggestionsCount": 3,
+    "suggestionsClosed": true,
     "passed": true
   }
 }

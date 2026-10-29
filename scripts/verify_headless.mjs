@@ -568,9 +568,78 @@ async function run() {
     console.log(`  [DYNAMIC TABS] passed=${tabsPassed} driveTabAdded=${tabState0.hasDriveTab} namesTabAdded=${tabState0.hasNamesTab} tabClosed=${tabState0.isClosed}`);
 
     // =========================================================================
+    // 7. Sphinx Mixnet Circuit, History, and Transfers Modals Verification
+    // =========================================================================
+    console.log('\n--- 7. Sphinx Circuit, History, and Transfers Modals Verification ---');
+    const modalVerification = await evaluate(`
+      (async function() {
+        // 1. Circuit Modal
+        await openCircuitModal();
+        const circuitModal = document.getElementById('circuit-modal');
+        const circuitVisible = circuitModal && circuitModal.style.display === 'flex';
+        const circuitHasHops = document.getElementById('circuit-hops-container').textContent.includes('HOP');
+        closeCircuitModal();
+        const circuitClosed = circuitModal && circuitModal.style.display === 'none';
+
+        // 2. History Modal
+        openHistoryModal();
+        const historyModal = document.getElementById('history-modal');
+        const historyVisible = historyModal && historyModal.style.display === 'flex';
+        const historyHasItems = document.getElementById('history-items-list').children.length > 0;
+        closeHistoryModal();
+        const historyClosed = historyModal && historyModal.style.display === 'none';
+
+        // 3. Transfers Modal
+        await openTransfersModal();
+        const transfersModal = document.getElementById('transfers-modal');
+        const transfersVisible = transfersModal && transfersModal.style.display === 'flex';
+        closeTransfersModal();
+        const transfersClosed = transfersModal && transfersModal.style.display === 'none';
+
+        // 4. Omnibar Autocomplete
+        const omniInput = document.getElementById('omnibar-input');
+        omniInput.value = 'radio';
+        handleOmnibarInput({ target: omniInput });
+        const suggestionsBox = document.getElementById('omnibar-suggestions');
+        const suggestionsVisible = suggestionsBox && suggestionsBox.style.display === 'flex';
+        const suggestionsCount = suggestionsBox ? suggestionsBox.children.length : 0;
+        closeOmnibarSuggestions();
+        const suggestionsClosed = suggestionsBox && suggestionsBox.style.display === 'none';
+
+        return {
+          circuitVisible,
+          circuitHasHops,
+          circuitClosed,
+          historyVisible,
+          historyHasItems,
+          historyClosed,
+          transfersVisible,
+          transfersClosed,
+          suggestionsVisible,
+          suggestionsCount,
+          suggestionsClosed
+        };
+      })()
+    `);
+
+    const modalsPassed = modalVerification.circuitVisible &&
+                         modalVerification.circuitClosed &&
+                         modalVerification.historyVisible &&
+                         modalVerification.historyClosed &&
+                         modalVerification.transfersVisible &&
+                         modalVerification.transfersClosed &&
+                         modalVerification.suggestionsVisible &&
+                         modalVerification.suggestionsCount > 0 &&
+                         modalVerification.suggestionsClosed;
+
+    results.modalVerification = { ...modalVerification, passed: modalsPassed };
+    if (!modalsPassed) results.allPassed = false;
+    console.log(`  [SOVEREIGN MODALS & AUTOCOMPLETE] passed=${modalsPassed} circuit=${modalVerification.circuitVisible} history=${modalVerification.historyVisible} transfers=${modalVerification.transfersVisible} autocompleteItems=${modalVerification.suggestionsCount}`);
+
+    // =========================================================================
     // Final Summary
     // =========================================================================
-    console.log('\n--- 7. Verification Results Summary ---');
+    console.log('\n--- 8. Verification Results Summary ---');
     console.log(`Total Console Errors: ${results.consoleErrors.length}`);
     console.log(`Total Uncaught Exceptions: ${results.uncaughtExceptions.length}`);
     console.log(`Screenshots Captured: ${results.screenshots.length}`);

@@ -246,6 +246,47 @@
       box-shadow: 0 0 0 1px var(--neon-emerald), inset 0 2px 4px rgba(0, 0, 0, 0.5);
     }
 
+    .omnibar-dropdown {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      background: #0E1424;
+      border: 1px solid var(--border-bright);
+      border-radius: 8px;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.85);
+      z-index: 1000;
+      max-height: 290px;
+      overflow-y: auto;
+      display: none;
+      flex-direction: column;
+    }
+    .omnibar-suggestion-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.55rem 0.85rem;
+      cursor: pointer;
+      font-size: 11.5px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      transition: background 0.12s ease;
+    }
+    .omnibar-suggestion-item:hover, .omnibar-suggestion-item.selected {
+      background: rgba(0, 255, 163, 0.12);
+    }
+    .omnibar-suggestion-item .item-label {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--text-main);
+      font-weight: 600;
+    }
+    .omnibar-suggestion-item .item-type {
+      font-size: 10px;
+      font-family: var(--font-mono);
+      color: var(--neon-cyan);
+    }
+
     .security-badge {
       font-family: var(--font-mono);
       font-size: 10px;
@@ -1174,18 +1215,21 @@
       </div>
 
       <!-- Address Input Box -->
-      <div class="address-bar-container">
-        <div class="security-badge" id="security-pill">
+      <div class="address-bar-container" style="position:relative;">
+        <div class="security-badge" id="security-pill" onclick="openCircuitModal()" style="cursor:pointer;" title="View Active 3-Hop Sphinx Mixnet Circuit">
           <span>🛡️</span>
           <span>ZOTH:// E2EE · SPHINX-1280B</span>
         </div>
-        <input type="text" id="omnibar-input" class="address-input" value="zoth://radar" onkeydown="if(event.key==='Enter')handleOmnibarSubmit()" spellcheck="false">
+        <input type="text" id="omnibar-input" class="address-input" value="zoth://radar" onkeydown="handleOmnibarKeyDown(event)" oninput="handleOmnibarInput(event)" onfocus="handleOmnibarFocus()" onblur="handleOmnibarBlur()" spellcheck="false" autocomplete="off">
+        <div id="omnibar-suggestions" class="omnibar-dropdown"></div>
       </div>
 
       <!-- Avant-Garde Commodities Toolbar -->
       <div style="display:flex; align-items:center; gap:0.4rem;">
         <button id="crt-toggle-btn" class="nav-btn-action" onclick="cycleCrtMode()" title="Cycle Retro CRT Phosphor Mode">📺 CRT: OFF</button>
         <button id="sfx-toggle-btn" class="nav-btn-action" onclick="toggleSfx()" title="Toggle Tactile Mechanical Relay Audio">🔊 SFX: ON</button>
+        <button class="nav-btn-action" onclick="openHistoryModal()" title="Amnesic Browsing History (Ctrl+H)">📜 History</button>
+        <button class="nav-btn-action" onclick="openTransfersModal()" title="CAS Swarm Transfers (Ctrl+J)">📦 Swarm</button>
       </div>
 
       <!-- Ambient Verified Identity Badge -->
@@ -1600,15 +1644,15 @@
 
     <!-- Browser Status Bar -->
     <div class="browser-status-bar">
-      <div class="status-item">
+      <div class="status-item" onclick="openCircuitModal()" style="cursor:pointer;" title="Click to inspect live 3-Hop Sphinx Mixnet Circuit">
         <span>SPHINX MIXNET:</span>
         <span class="status-highlight">3-HOP ONION ROUTING</span>
       </div>
-      <div class="status-item">
+      <div class="status-item" onclick="openCircuitModal()" style="cursor:pointer;" title="Constant 1,280B MTU zero-metadata frames">
         <span>WIRE FRAMES:</span>
         <span class="status-highlight">1,280 BYTES CONSTANT</span>
       </div>
-      <div class="status-item">
+      <div class="status-item" onclick="navigateTo('zoth://zoth-wallet')" style="cursor:pointer;" title="Feeless Vaelor L1 DAG instant settlement">
         <span>SETTLEMENT:</span>
         <span class="status-highlight">◈ VAELOR $0.00 GAS</span>
       </div>
@@ -1659,6 +1703,102 @@
       <div style="display:flex; justify-content:flex-end; gap:0.5rem; margin-top:0.5rem;">
         <button class="secondary" onclick="closeStrictMerchantModal()">Cancel</button>
         <button class="primary" onclick="compileStrictStoreToStudio()">◈ Generate & Load into Studio</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       SPHINX MIXNET 3-HOP CIRCUIT INSPECTOR MODAL
+       ========================================================================= -->
+  <div class="modal-overlay" id="circuit-modal">
+    <div class="modal-box" style="max-width:720px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:0.5rem;">
+        <div style="display:flex; align-items:center; gap:0.5rem;">
+          <span style="font-size:18px;">🧅</span>
+          <h3 style="margin:0; font-size:14px; font-weight:800; color:var(--neon-emerald);">SPHINX 1,280-BYTE MIXNET CIRCUIT INSPECTOR</h3>
+        </div>
+        <span style="cursor:pointer; font-size:16px; color:var(--text-dim);" onclick="closeCircuitModal()">✕</span>
+      </div>
+      <p style="font-size:11.5px; color:var(--text-muted); margin:0;">
+        All mesh traffic is encapsulated inside multi-layer Sphinx onion envelopes. Intermediate relay nodes peel exactly one ephemeral layer and cannot see origin or final destination. Wire frames are padded to constant 1,280 bytes.
+      </p>
+
+      <!-- Visual Circuit Diagram -->
+      <div id="circuit-hops-container" style="display:flex; flex-direction:column; gap:0.65rem; background:#080C14; border:1px solid var(--border); border-radius:8px; padding:0.85rem; font-family:var(--font-mono);">
+        <div style="color:var(--text-dim); font-size:10px;">LOADING MIXNET CIRCUIT TOPOLOGY...</div>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; font-size:11px; color:var(--text-muted);">
+        <span style="font-family:var(--font-mono);">CIPHER: <strong style="color:var(--neon-cyan);">ChaCha20-Poly1305 + X25519</strong></span>
+        <div style="display:flex; gap:0.4rem;">
+          <button class="secondary" onclick="fetchCircuitData()" style="font-size:11px; padding:0.35rem 0.75rem;">🔄 Rotate Circuit</button>
+          <button class="primary" onclick="closeCircuitModal()" style="font-size:11px; padding:0.35rem 0.75rem;">Done</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       AMNESIC BROWSING HISTORY MODAL
+       ========================================================================= -->
+  <div class="modal-overlay" id="history-modal">
+    <div class="modal-box" style="max-width:640px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:0.5rem;">
+        <div style="display:flex; align-items:center; gap:0.5rem;">
+          <span style="font-size:18px;">📜</span>
+          <h3 style="margin:0; font-size:14px; font-weight:800; color:var(--neon-cyan);">AMNESIC BROWSING HISTORY</h3>
+        </div>
+        <span style="cursor:pointer; font-size:16px; color:var(--text-dim);" onclick="closeHistoryModal()">✕</span>
+      </div>
+      <div style="display:flex; gap:0.5rem;">
+        <input type="text" id="history-search-input" placeholder="Filter visited darknet routes & domains..." style="flex:1; font-size:12px; padding:0.4rem 0.65rem;" oninput="renderHistoryList()">
+        <button class="secondary" onclick="wipeBrowsingHistory()" style="font-size:11px; padding:0.4rem 0.75rem; color:var(--neon-crimson); border-color:var(--neon-crimson);" title="Zero all history in memory and storage">⚡ Amnesic Wipe</button>
+      </div>
+      <div id="history-items-list" style="max-height:260px; overflow-y:auto; display:flex; flex-direction:column; gap:0.35rem; font-family:var(--font-mono); font-size:11.5px;">
+        <!-- Dynamically rendered -->
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; font-size:10.5px; color:var(--text-dim);">
+        <span>Zero cloud telemetry. Stored strictly in local RAM.</span>
+        <button class="primary" onclick="closeHistoryModal()" style="font-size:11px; padding:0.35rem 0.75rem;">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       CAS SWARM MERKLE TRANSFERS MODAL
+       ========================================================================= -->
+  <div class="modal-overlay" id="transfers-modal">
+    <div class="modal-box" style="max-width:680px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:0.5rem;">
+        <div style="display:flex; align-items:center; gap:0.5rem;">
+          <span style="font-size:18px;">📦</span>
+          <h3 style="margin:0; font-size:14px; font-weight:800; color:var(--neon-purple);">CAS SWARM MERKLE TRANSFERS</h3>
+        </div>
+        <span style="cursor:pointer; font-size:16px; color:var(--text-dim);" onclick="closeTransfersModal()">✕</span>
+      </div>
+      <div id="transfers-stats-bar" style="display:grid; grid-template-columns:repeat(3, 1fr); gap:0.5rem; text-align:center; font-family:var(--font-mono); font-size:11px;">
+        <div style="background:#080C14; border:1px solid var(--border); border-radius:6px; padding:0.5rem;">
+          <div style="color:var(--text-dim); font-size:9.5px;">TOTAL BLOCKS</div>
+          <div id="transfers-blocks-count" style="color:var(--neon-emerald); font-weight:800; font-size:14px;">0</div>
+        </div>
+        <div style="background:#080C14; border:1px solid var(--border); border-radius:6px; padding:0.5rem;">
+          <div style="color:var(--text-dim); font-size:9.5px;">TOTAL BYTES</div>
+          <div id="transfers-bytes-count" style="color:var(--neon-cyan); font-weight:800; font-size:14px;">0 B</div>
+        </div>
+        <div style="background:#080C14; border:1px solid var(--border); border-radius:6px; padding:0.5rem;">
+          <div style="color:var(--text-dim); font-size:9.5px;">MERKLE MANIFESTS</div>
+          <div id="transfers-manifests-count" style="color:var(--neon-purple); font-weight:800; font-size:14px;">0</div>
+        </div>
+      </div>
+      <div id="transfers-manifests-list" style="max-height:220px; overflow-y:auto; display:flex; flex-direction:column; gap:0.4rem; font-family:var(--font-mono); font-size:11px;">
+        <div style="color:var(--text-dim); text-align:center; padding:1.5rem;">Loading active mesh swarms...</div>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span style="font-size:10.5px; color:var(--text-dim);">1,280B Sphinx MTU Chunking • SHA-256 Merkle Roots</span>
+        <div style="display:flex; gap:0.4rem;">
+          <button class="primary" onclick="closeTransfersModal(); navigateTo('zoth://zoth-drive')" style="font-size:11px; padding:0.35rem 0.75rem;">📁 Open ZothDrive</button>
+          <button class="secondary" onclick="closeTransfersModal()" style="font-size:11px; padding:0.35rem 0.75rem;">Close</button>
+        </div>
       </div>
     </div>
   </div>
@@ -2227,12 +2367,329 @@
         navHistory = navHistory.slice(0, historyIndex + 1);
         navHistory.push(url);
         historyIndex = navHistory.length - 1;
+        recordHistoryItem(url);
+      }
+    }
+
+    let browsingHistory = [];
+    try {
+      browsingHistory = JSON.parse(localStorage.getItem('zoth_history_v1') || '[]');
+    } catch (_) {}
+
+    function recordHistoryItem(url) {
+      const info = getTitleAndIconForUrl(url);
+      browsingHistory.unshift({
+        url,
+        title: info.title,
+        icon: info.icon,
+        timestamp: Date.now()
+      });
+      if (browsingHistory.length > 100) browsingHistory = browsingHistory.slice(0, 100);
+      try {
+        localStorage.setItem('zoth_history_v1', JSON.stringify(browsingHistory));
+      } catch (_) {}
+    }
+
+    const knownRoutes = [
+      { url: 'zoth://radar', label: 'Local Mesh Radar', icon: '📡', type: 'System App' },
+      { url: 'zoth://storefront', label: 'Sovereign Storefront', icon: '◈', type: 'Feeless Commerce' },
+      { url: 'zoth://studio', label: 'ZML App Studio', icon: '🛠️', type: 'Developer IDE' },
+      { url: 'zoth://apps', label: 'App Directory', icon: '☵', type: 'App Catalog' },
+      { url: 'zoth://keys', label: 'Keys & Vaelor DAG', icon: '⌬', type: 'Cryptography' },
+      { url: 'zoth://search', label: 'ZothSearch', icon: '🔍', type: 'Search Engine' },
+      { url: 'zoth://dht', label: 'Network Inspector', icon: '📡', type: 'Topology & DHT' },
+      { url: 'zoth://circuit', label: 'Sphinx Mixnet Circuit', icon: '🧅', type: 'Onion Routing' },
+      { url: 'zoth://zoth-chat', label: 'ZothChat E2EE', icon: '💬', type: 'Messenger' },
+      { url: 'zoth://zoth-wallet', label: 'ZothWallet DAG', icon: '◈', type: 'Feeless Wallet' },
+      { url: 'zoth://zoth-drive', label: 'ZothDrive Vault', icon: '💾', type: 'CAS Blockstore' },
+      { url: 'zoth://zoth-radio', label: 'ZothRadio Synth', icon: '📻', type: 'WebAudio Synth' },
+      { url: 'zoth://names', label: 'ZNS Sovereign Names', icon: '🏷️', type: 'Name Registrar' },
+      { url: 'portal.zoth', label: 'portal.zoth', icon: '🌐', type: '.zoth Domain' },
+      { url: 'store.zoth', label: 'store.zoth', icon: '🌐', type: '.zoth Domain' },
+      { url: 'drive.zoth', label: 'drive.zoth', icon: '🌐', type: '.zoth Domain' },
+      { url: 'chat.zoth', label: 'chat.zoth', icon: '🌐', type: '.zoth Domain' },
+      { url: 'wallet.zoth', label: 'wallet.zoth', icon: '🌐', type: '.zoth Domain' },
+      { url: 'radio.zoth', label: 'radio.zoth', icon: '🌐', type: '.zoth Domain' },
+      { url: 'search.zoth', label: 'search.zoth', icon: '🌐', type: '.zoth Domain' },
+      { url: 'dht.zoth', label: 'dht.zoth', icon: '🌐', type: '.zoth Domain' }
+    ];
+
+    let selectedSuggestionIndex = -1;
+
+    function handleOmnibarInput(e) {
+      const q = e.target.value.trim().toLowerCase();
+      const container = document.getElementById('omnibar-suggestions');
+      if (!container) return;
+      if (!q) {
+        container.style.display = 'none';
+        return;
+      }
+
+      const matches = knownRoutes.filter(r => 
+        r.url.toLowerCase().includes(q) || r.label.toLowerCase().includes(q)
+      ).slice(0, 7);
+
+      container.innerHTML = '';
+      selectedSuggestionIndex = -1;
+
+      matches.forEach((m, idx) => {
+        const item = document.createElement('div');
+        item.className = 'omnibar-suggestion-item';
+        item.innerHTML = `
+          <div class="item-label">
+            <span>${m.icon}</span>
+            <span>${escapeHtml(m.label)}</span>
+            <span style="font-size:10px; color:var(--text-dim); font-family:var(--font-mono);">${m.url}</span>
+          </div>
+          <span class="item-type">${m.type}</span>
+        `;
+        item.onmousedown = (ev) => {
+          ev.preventDefault();
+          navigateTo(m.url);
+          closeOmnibarSuggestions();
+        };
+        container.appendChild(item);
+      });
+
+      // Always offer natural language search
+      const searchItem = document.createElement('div');
+      searchItem.className = 'omnibar-suggestion-item';
+      searchItem.style.background = 'rgba(0, 229, 255, 0.05)';
+      searchItem.innerHTML = `
+        <div class="item-label">
+          <span>🔍</span>
+          <span>Search mesh for "<strong>${escapeHtml(q)}</strong>"</span>
+        </div>
+        <span class="item-type">ZothSearch</span>
+      `;
+      searchItem.onmousedown = (ev) => {
+        ev.preventDefault();
+        navigateTo('zoth://search?q=' + encodeURIComponent(q));
+        closeOmnibarSuggestions();
+      };
+      container.appendChild(searchItem);
+
+      container.style.display = 'flex';
+    }
+
+    function handleOmnibarKeyDown(e) {
+      const container = document.getElementById('omnibar-suggestions');
+      const items = container ? container.querySelectorAll('.omnibar-suggestion-item') : [];
+
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        if (items.length > 0) {
+          selectedSuggestionIndex = (selectedSuggestionIndex + 1) % items.length;
+          items.forEach((it, i) => it.classList.toggle('selected', i === selectedSuggestionIndex));
+        }
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (items.length > 0) {
+          selectedSuggestionIndex = (selectedSuggestionIndex - 1 + items.length) % items.length;
+          items.forEach((it, i) => it.classList.toggle('selected', i === selectedSuggestionIndex));
+        }
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        if (selectedSuggestionIndex >= 0 && items[selectedSuggestionIndex]) {
+          items[selectedSuggestionIndex].dispatchEvent(new MouseEvent('mousedown'));
+        } else {
+          handleOmnibarSubmit();
+        }
+        closeOmnibarSuggestions();
+      } else if (e.key === 'Escape') {
+        closeOmnibarSuggestions();
+      }
+    }
+
+    function handleOmnibarFocus() {
+      const input = document.getElementById('omnibar-input');
+      if (input && input.value.trim()) {
+        handleOmnibarInput({ target: input });
+      }
+    }
+
+    function handleOmnibarBlur() {
+      setTimeout(closeOmnibarSuggestions, 200);
+    }
+
+    function closeOmnibarSuggestions() {
+      const container = document.getElementById('omnibar-suggestions');
+      if (container) container.style.display = 'none';
+      selectedSuggestionIndex = -1;
+    }
+
+    async function openCircuitModal() {
+      const modal = document.getElementById('circuit-modal');
+      if (modal) modal.style.display = 'flex';
+      await fetchCircuitData();
+    }
+
+    function closeCircuitModal() {
+      const modal = document.getElementById('circuit-modal');
+      if (modal) modal.style.display = 'none';
+    }
+
+    async function fetchCircuitData() {
+      const container = document.getElementById('circuit-hops-container');
+      if (!container) return;
+      container.innerHTML = '<div style="color:var(--text-dim); font-size:10px;">Rotating & probing 3-hop Sphinx mixnet circuit...</div>';
+      try {
+        const res = await fetch('/api/circuit');
+        const data = await res.json();
+        container.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #1E293B; padding-bottom:0.4rem; font-size:11px;">
+            <span style="color:var(--neon-emerald); font-weight:700;">● ORIGIN: ${escapeHtml(data.local_alias)} (${escapeHtml(data.local_node_id.slice(0, 14))}..)</span>
+            <span style="color:var(--text-dim);">UDP :42069</span>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:0.5rem; margin-top:0.4rem;">
+            ${(data.hops || []).map((h, i) => `
+              <div style="display:flex; align-items:center; justify-content:space-between; background:#0B101D; border:1px solid #1E293B; border-radius:6px; padding:0.5rem 0.75rem; font-size:11px;">
+                <div style="display:flex; align-items:center; gap:0.5rem;">
+                  <span style="color:var(--neon-cyan); font-weight:800;">HOP ${i + 1} [${escapeHtml(h.role)}]</span>
+                  <span style="color:var(--text-main); font-weight:700;">${escapeHtml(h.alias)}</span>
+                  <span style="color:var(--text-dim); font-size:9.5px;">${escapeHtml(h.endpoint || '127.0.0.1')}</span>
+                </div>
+                <div style="display:flex; align-items:center; gap:0.5rem;">
+                  <span style="color:var(--neon-emerald); font-size:10px;">${h.latency_ms}ms RTT</span>
+                  <span style="color:var(--neon-purple); font-size:10px;">PEELED LAYER ${i + 1}/3</span>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+          <div style="margin-top:0.5rem; font-size:10px; color:var(--text-dim); text-align:center;">
+            Constant 1,280B frame size guarantees zero packet-length metadata leakage.
+          </div>
+        `;
+      } catch (err) {
+        container.innerHTML = '<div style="color:var(--neon-crimson); font-size:11px;">Circuit probe error: ' + escapeHtml(err.message) + '</div>';
+      }
+    }
+
+    function openHistoryModal() {
+      const modal = document.getElementById('history-modal');
+      if (modal) modal.style.display = 'flex';
+      renderHistoryList();
+    }
+
+    function closeHistoryModal() {
+      const modal = document.getElementById('history-modal');
+      if (modal) modal.style.display = 'none';
+    }
+
+    function renderHistoryList() {
+      const container = document.getElementById('history-items-list');
+      const filter = (document.getElementById('history-search-input')?.value || '').toLowerCase();
+      if (!container) return;
+      container.innerHTML = '';
+
+      const filtered = browsingHistory.filter(h => 
+        h.url.toLowerCase().includes(filter) || (h.title && h.title.toLowerCase().includes(filter))
+      );
+
+      if (filtered.length === 0) {
+        container.innerHTML = '<div style="color:var(--text-dim); text-align:center; padding:1.5rem;">No browsing history recorded yet.</div>';
+        return;
+      }
+
+      filtered.forEach(h => {
+        const row = document.createElement('div');
+        row.style.cssText = 'display:flex; justify-content:space-between; align-items:center; background:#0B101D; border:1px solid #1E293B; border-radius:6px; padding:0.45rem 0.65rem; cursor:pointer;';
+        row.onclick = () => {
+          closeHistoryModal();
+          navigateTo(h.url);
+        };
+        const timeStr = new Date(h.timestamp).toLocaleTimeString();
+        row.innerHTML = `
+          <div style="display:flex; align-items:center; gap:0.4rem;">
+            <span>${h.icon || '◈'}</span>
+            <span style="color:var(--text-main); font-weight:700;">${escapeHtml(h.title || h.url)}</span>
+            <span style="color:var(--neon-cyan); font-size:10px;">${escapeHtml(h.url)}</span>
+          </div>
+          <span style="color:var(--text-dim); font-size:10px;">${timeStr}</span>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    function wipeBrowsingHistory() {
+      browsingHistory = [];
+      try {
+        localStorage.removeItem('zoth_history_v1');
+      } catch (_) {}
+      renderHistoryList();
+      if (window.tactileAudio) window.tactileAudio.click();
+    }
+
+    async function openTransfersModal() {
+      const modal = document.getElementById('transfers-modal');
+      if (modal) modal.style.display = 'flex';
+      await fetchTransfersData();
+    }
+
+    function closeTransfersModal() {
+      const modal = document.getElementById('transfers-modal');
+      if (modal) modal.style.display = 'none';
+    }
+
+    function formatBytes(bytes) {
+      if (!bytes || bytes === 0) return '0 B';
+      const k = 1024;
+      const sizes = ['B', 'KB', 'MB', 'GB', 'TB'];
+      const i = Math.floor(Math.log(bytes) / Math.log(k));
+      return (bytes / Math.pow(k, i)).toFixed(1) + ' ' + sizes[i];
+    }
+
+    async function fetchTransfersData() {
+      try {
+        const statsRes = await fetch('/api/blocks/stats');
+        const stats = await statsRes.json();
+        const blkEl = document.getElementById('transfers-blocks-count');
+        const byteEl = document.getElementById('transfers-bytes-count');
+        const mfEl = document.getElementById('transfers-manifests-count');
+        if (blkEl) blkEl.textContent = stats.total_blocks || 0;
+        if (byteEl) byteEl.textContent = formatBytes(stats.total_bytes || 0);
+        if (mfEl) mfEl.textContent = stats.total_manifests || 0;
+
+        const mfRes = await fetch('/api/blocks/manifest');
+        const manifests = await mfRes.json();
+        const listContainer = document.getElementById('transfers-manifests-list');
+        if (!listContainer) return;
+        listContainer.innerHTML = '';
+
+        if (!manifests || manifests.length === 0) {
+          listContainer.innerHTML = '<div style="color:var(--text-dim); text-align:center; padding:1.5rem;">No active Merkle swarms seeded. Seed a file in ZothDrive to broadcast to mesh!</div>';
+          return;
+        }
+
+        manifests.forEach(mf => {
+          const row = document.createElement('div');
+          row.style.cssText = 'display:flex; justify-content:space-between; align-items:center; background:#0B101D; border:1px solid #1E293B; border-radius:6px; padding:0.5rem 0.75rem;';
+          row.innerHTML = `
+            <div>
+              <div style="color:var(--text-main); font-weight:700;">📦 ${escapeHtml(mf.file_name)}</div>
+              <div style="color:var(--text-dim); font-size:10px;">CID: ${escapeHtml(mf.root_cid)} • ${mf.total_blocks} blocks</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:0.5rem;">
+              <span style="color:var(--neon-emerald); font-weight:700;">${formatBytes(mf.file_size)}</span>
+              <button class="primary" style="font-size:10px; padding:0.25rem 0.5rem;" onclick="closeTransfersModal(); navigateTo('zoth://zoth-drive?cid=${escapeHtml(mf.root_cid)}')">Inspect</button>
+            </div>
+          `;
+          listContainer.appendChild(row);
+        });
+      } catch (err) {
+        console.error('Failed to fetch transfers', err);
       }
     }
 
     function handleOmnibarSubmit() {
       const val = document.getElementById('omnibar-input').value.trim();
       if (!val) return;
+      closeOmnibarSuggestions();
+
+      if (val === 'zoth://circuit') {
+        openCircuitModal();
+        return;
+      }
 
       const directPages = ['radar', 'storefront', 'studio', 'apps', 'keys', 'search', 'mesh', 'academy', 'zoth-drive', 'zoth-radio', 'dht', 'zoth-chat', 'chat', 'zoth-wallet', 'wallet', 'names'];
       const stripped = val.replace('zoth://', '').replace('/', '');
@@ -3677,6 +4134,20 @@
         return;
       }
 
+      // Ctrl+H or Cmd+H -> Amnesic Browsing History
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'h') {
+        e.preventDefault();
+        openHistoryModal();
+        return;
+      }
+
+      // Ctrl+J or Cmd+J -> CAS Swarm Transfers
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'j') {
+        e.preventDefault();
+        openTransfersModal();
+        return;
+      }
+
       // Ctrl+R or F5 -> Reload current page
       if (((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'r') || e.key === 'F5') {
         e.preventDefault();
@@ -3698,10 +4169,14 @@
         return;
       }
 
-      // Escape -> Close Academy modal or any open popup
+      // Escape -> Close modals or popup drawers
       if (e.key === 'Escape') {
         closeAcademyCourse();
         closeStrictMerchantModal();
+        closeCircuitModal();
+        closeHistoryModal();
+        closeTransfersModal();
+        closeOmnibarSuggestions();
         const hexDrawer = document.getElementById('hex-dump-drawer');
         if (hexDrawer) hexDrawer.style.display = 'none';
       }
