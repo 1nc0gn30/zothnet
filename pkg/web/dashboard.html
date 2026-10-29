@@ -3,683 +3,1200 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ZOTHNET • Sovereign Darknet Mesh & App Runtime</title>
+  <title>ZothNet Sovereign Browser • Darknet Mesh & App Engine</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-white: #F7F7F4;
-      --bg-pure-white: #FFFFFF;
-      --bg-grey-50: #EFEFEB;
-      --bg-grey-100: #DFDFD8;
-      --bg-grey-200: #C2C2B8;
-      --fg-grey-400: #1A1A16;
-      --fg-grey-600: #050505;
-      --pure-black: #000000;
-      --bayer-dither: radial-gradient(rgba(0, 0, 0, 0.14) 1px, transparent 1px);
-      --font-mono: ui-monospace, 'IBM Plex Mono', 'Cascadia Code', Menlo, Monaco, Consolas, monospace;
-      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, 'Space Grotesk', 'Segoe UI', Roboto, sans-serif;
+      --bg-dark: #080B10;
+      --bg-chassis: #0E131E;
+      --surface-1: #141B2B;
+      --surface-2: #1A2338;
+      --surface-elevated: #202B44;
+      --border: #24324D;
+      --border-bright: #3B4E75;
+      
+      --text-main: #F1F5F9;
+      --text-muted: #8E9FB8;
+      --text-dim: #54657E;
+
+      --neon-emerald: #00FFA3;
+      --neon-cyan: #00E5FF;
+      --neon-violet: #A855F7;
+      --neon-amber: #FFB800;
+      --neon-crimson: #FF4757;
+
+      --font-mono: 'JetBrains Mono', 'IBM Plex Mono', ui-monospace, monospace;
+      --font-sans: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+
+      --shadow-window: 0 25px 60px -15px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.08);
+      --shadow-tactile: 0 4px 12px rgba(0, 0, 0, 0.4);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      background-color: var(--bg-white);
-      background-image: var(--bayer-dither);
-      background-size: 4px 4px;
-      color: var(--pure-black);
-      font-family: var(--font-mono);
-      font-size: 13px;
-      font-weight: 600;
-      line-height: 1.45;
+      background-color: var(--bg-dark);
+      background-image: 
+        radial-gradient(rgba(0, 229, 255, 0.04) 1px, transparent 1px),
+        radial-gradient(circle at 50% 0%, rgba(0, 255, 163, 0.06), transparent 45%);
+      background-size: 8px 8px, 100% 100%;
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      line-height: 1.5;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
-      padding: 0.75rem;
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Top Sovereign Bar */
-    header {
-      background: var(--bg-pure-white);
-      border: 2px solid var(--pure-black);
-      box-shadow: 3px 3px 0 var(--pure-black);
-      max-width: 1200px;
-      margin: 0 auto 0.75rem auto;
-      width: 100%;
-      padding: 0.65rem 1rem;
+    /* Custom Scrollbars */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: var(--bg-chassis); }
+    ::-webkit-scrollbar-thumb { background: var(--border-bright); border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--neon-cyan); }
+
+    /* =========================================================================
+       AVANT-GARDE SOVEREIGN BROWSER WINDOW
+       ========================================================================= */
+    .browser-window {
+      max-width: 1440px;
+      margin: 0.75rem auto 1rem auto;
+      width: calc(100% - 1.5rem);
+      background: var(--bg-chassis);
+      border: 1px solid var(--border-bright);
+      border-radius: 12px;
+      box-shadow: var(--shadow-window);
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 0.5rem;
+      flex-direction: column;
+      flex: 1;
+      overflow: hidden;
+      position: relative;
     }
 
-    .brand-title {
+    /* Top Window Bar: Traffic Lights & Tab Strip */
+    .browser-top-bar {
+      background: #090D15;
+      border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
+      padding: 0 0.5rem;
       gap: 0.75rem;
+      user-select: none;
     }
 
-    .badge-braille {
-      background: var(--pure-black);
-      color: var(--bg-pure-white);
-      padding: 0.25rem 0.55rem;
+    .window-controls {
+      display: flex;
+      gap: 6px;
+      padding: 0 0.5rem;
+    }
+    .window-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      cursor: pointer;
+      opacity: 0.85;
+      transition: opacity 0.15s ease;
+    }
+    .window-dot:hover { opacity: 1; }
+    .dot-close { background: #FF5F56; }
+    .dot-min { background: #FFBD2E; }
+    .dot-max { background: #27C93F; }
+
+    /* Tab Bar */
+    .browser-tab-bar {
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+      overflow-x: auto;
+      padding-top: 6px;
+      flex: 1;
+    }
+
+    .browser-tab {
+      background: #111724;
+      border: 1px solid var(--border);
+      border-bottom: none;
+      border-top-left-radius: 8px;
+      border-top-right-radius: 8px;
+      padding: 0.45rem 0.95rem;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--text-muted);
+      position: relative;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .browser-tab:hover {
+      background: var(--surface-1);
+      color: var(--text-main);
+    }
+
+    .browser-tab.active {
+      background: var(--surface-1);
+      color: var(--neon-emerald);
+      border-color: var(--border-bright);
+      box-shadow: 0 -2px 0 var(--neon-emerald);
+      z-index: 2;
+    }
+
+    .tab-icon {
+      font-size: 13px;
+      color: inherit;
+    }
+
+    .tab-close {
+      opacity: 0.4;
+      font-size: 12px;
+      margin-left: 0.25rem;
+      border-radius: 4px;
+      padding: 0 2px;
+    }
+    .tab-close:hover {
+      opacity: 1;
+      background: rgba(255, 255, 255, 0.15);
+      color: var(--neon-crimson);
+    }
+
+    .btn-new-tab {
+      background: transparent;
+      border: 1px dashed var(--border-bright);
+      border-radius: 6px;
+      color: var(--text-muted);
       font-size: 14px;
-      font-weight: 900;
+      font-weight: 700;
+      width: 26px;
+      height: 26px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      margin-bottom: 4px;
+      transition: all 0.15s ease;
+    }
+    .btn-new-tab:hover {
+      border-style: solid;
+      color: var(--neon-emerald);
+      border-color: var(--neon-emerald);
+      background: var(--surface-1);
+    }
+
+    /* Omnibar / Address Toolbar */
+    .browser-omnibar-row {
+      background: var(--surface-1);
+      border-bottom: 1px solid var(--border);
+      padding: 0.5rem 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+      z-index: 10;
+    }
+
+    .nav-controls {
+      display: flex;
+      gap: 4px;
+    }
+
+    .nav-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text-main);
+      width: 30px;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .nav-btn:hover {
+      background: var(--surface-elevated);
+      border-color: var(--border-bright);
+      color: var(--neon-cyan);
+    }
+    .nav-btn:active { transform: translateY(1px); }
+
+    /* Address Bar Input */
+    .address-bar-container {
+      flex: 1;
+      min-width: 280px;
+      display: flex;
+      align-items: center;
+      border: 1px solid var(--border-bright);
+      border-radius: 8px;
+      background: #0A0F1A;
+      padding: 0 0.65rem;
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.4);
+      transition: border-color 0.15s ease;
+    }
+    .address-bar-container:focus-within {
+      border-color: var(--neon-emerald);
+      box-shadow: 0 0 0 1px var(--neon-emerald), inset 0 2px 4px rgba(0, 0, 0, 0.5);
+    }
+
+    .security-badge {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 800;
+      background: rgba(0, 255, 163, 0.12);
+      border: 1px solid rgba(0, 255, 163, 0.35);
+      color: var(--neon-emerald);
+      border-radius: 4px;
+      padding: 0.2rem 0.45rem;
+      margin-right: 0.5rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
       letter-spacing: 0.05em;
     }
 
-    .brand-text h1 {
-      font-size: 1.05rem;
-      font-weight: 800;
-      letter-spacing: -0.01em;
-      text-transform: uppercase;
+    .address-input {
+      flex: 1;
+      border: none !important;
+      background: transparent !important;
+      box-shadow: none !important;
+      font-family: var(--font-mono) !important;
+      font-size: 12.5px !important;
+      font-weight: 600 !important;
+      color: #E2E8F0 !important;
+      padding: 0.45rem 0 !important;
+      outline: none !important;
     }
 
-    .brand-text p {
-      font-size: 0.72rem;
-      color: #555;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-
-    .nav-tabs {
-      display: flex;
-      gap: 0.35rem;
-      flex-wrap: wrap;
-    }
-
-    .tab-btn {
-      background: var(--bg-grey-50);
-      color: var(--pure-black);
-      border: 2px solid var(--pure-black);
-      padding: 0.4rem 0.75rem;
+    /* Ambient Sovereign Identity Badge */
+    .ambient-identity-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: var(--surface-2);
+      border: 1px solid var(--border-bright);
+      border-radius: 6px;
+      padding: 0.35rem 0.75rem;
       font-family: var(--font-mono);
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
+      color: var(--text-main);
       cursor: pointer;
-      text-transform: uppercase;
-      transition: all 0.1s ease;
+      transition: all 0.15s ease;
+    }
+    .ambient-identity-badge:hover {
+      border-color: var(--neon-emerald);
+      background: var(--surface-elevated);
     }
 
-    .tab-btn:hover {
-      background: var(--bg-grey-100);
-      box-shadow: 2px 2px 0 var(--pure-black);
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      background: var(--neon-emerald);
+      border-radius: 50%;
+      box-shadow: 0 0 8px var(--neon-emerald);
+      animation: pulse 1.8s infinite;
+    }
+    @keyframes pulse {
+      0% { transform: scale(0.9); opacity: 0.7; }
+      50% { transform: scale(1.3); opacity: 1; }
+      100% { transform: scale(0.9); opacity: 0.7; }
     }
 
-    .tab-btn.active {
-      background: var(--pure-black);
-      color: var(--bg-pure-white);
-      box-shadow: 2px 2px 0 var(--pure-black);
-    }
-
-    .status-rotor {
+    /* Quick Jump Bookmark Ribbon */
+    .browser-bookmark-ribbon {
+      background: #0B101C;
+      border-bottom: 1px solid var(--border);
+      padding: 0.35rem 0.85rem;
       display: flex;
       align-items: center;
       gap: 0.5rem;
-      font-size: 12px;
-      background: var(--bg-grey-50);
-      border: 1px solid var(--pure-black);
-      padding: 0.25rem 0.6rem;
+      overflow-x: auto;
+      font-size: 11px;
+      font-family: var(--font-mono);
+    }
+    .bookmark-label {
+      color: var(--text-dim);
+      font-weight: 700;
+      margin-right: 0.25rem;
+    }
+    .bookmark-item {
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 0.2rem 0.55rem;
+      border-radius: 4px;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+    .bookmark-item:hover {
+      background: var(--surface-1);
+      color: var(--neon-cyan);
     }
 
-    /* Main Container */
-    main {
-      max-width: 1200px;
-      margin: 0 auto;
-      width: 100%;
+    /* =========================================================================
+       VIEWPORT & PAGES
+       ========================================================================= */
+    .browser-viewport {
       flex: 1;
+      background: #0A0E17;
       display: flex;
       flex-direction: column;
-      gap: 0.75rem;
+      overflow-y: auto;
+      padding: 1.25rem;
+      position: relative;
     }
 
-    .tab-content { display: none; }
-    .tab-content.active { display: flex; flex-direction: column; gap: 0.75rem; }
+    .page-view { display: none; }
+    .page-view.active { display: flex; flex-direction: column; gap: 1rem; }
 
-    /* Bento Grid Layouts */
-    .grid-mesh {
+    /* Bento Cards & Modules */
+    .bento-grid-2col {
       display: grid;
       grid-template-columns: 1fr;
-      gap: 0.75rem;
+      gap: 1rem;
     }
-
-    @media (min-width: 860px) {
-      .grid-mesh {
-        grid-template-columns: 340px 1fr;
-      }
+    @media (min-width: 960px) {
+      .bento-grid-2col { grid-template-columns: 380px 1fr; }
     }
 
     .card {
-      background: var(--bg-pure-white);
-      border: 2px solid var(--pure-black);
-      box-shadow: 4px 4px 0 var(--pure-black);
-      padding: 1rem;
+      background: var(--surface-1);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.15rem;
       display: flex;
       flex-direction: column;
-      gap: 0.75rem;
+      gap: 0.85rem;
+      box-shadow: var(--shadow-tactile);
+      transition: border-color 0.2s ease;
+    }
+    .card:hover {
+      border-color: var(--border-bright);
     }
 
-    .card-title {
-      font-size: 0.8rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      font-weight: 800;
-      border-bottom: 2px solid var(--pure-black);
-      padding-bottom: 0.45rem;
+    .card-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.6rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 0.82rem;
+      letter-spacing: 0.05em;
+      color: var(--text-main);
     }
 
-    .id-display {
-      background: var(--bg-grey-50);
-      border: 1px solid var(--pure-black);
-      padding: 0.65rem;
+    /* Sub-Pixel Braille Oscilloscope / Telemetry */
+    .braille-telemetry-box {
+      background: #06090F;
+      border: 1px solid var(--border-bright);
+      border-radius: 8px;
+      padding: 0.85rem 1rem;
       font-family: var(--font-mono);
-      font-size: 11.5px;
-      word-break: break-all;
-      cursor: pointer;
-    }
-    .id-display:hover { background: var(--bg-grey-100); }
-
-    /* Tactical Stats */
-    .stat-row {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 0.4rem;
-    }
-
-    .stat-box {
-      border: 1px solid var(--pure-black);
-      background: var(--bg-grey-50);
-      padding: 0.5rem;
       display: flex;
       flex-direction: column;
-      gap: 0.2rem;
+      gap: 0.35rem;
+      box-shadow: inset 0 2px 6px rgba(0,0,0,0.6);
     }
-    .stat-lbl { font-size: 10px; color: #555; text-transform: uppercase; }
-    .stat-num { font-size: 1.15rem; font-weight: 800; }
 
-    /* Peers List */
-    .peers-container {
+    .braille-wave-row {
+      font-size: 18px;
+      letter-spacing: 0.25em;
+      color: var(--neon-emerald);
+      line-height: 1.2;
+      text-shadow: 0 0 10px rgba(0, 255, 163, 0.4);
+      user-select: none;
+    }
+
+    /* Tactical Stat Matrix */
+    .stat-matrix {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.5rem;
+    }
+    .stat-cell {
+      background: #0D1321;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.65rem;
+    }
+    .stat-label { 
+      font-size: 9.5px; 
+      color: var(--text-dim); 
+      text-transform: uppercase; 
+      font-weight: 700; 
+      letter-spacing: 0.05em;
+    }
+    .stat-val { 
+      font-size: 1.3rem; 
+      font-weight: 800; 
+      font-family: var(--font-mono); 
+      color: var(--neon-cyan);
+    }
+
+    /* Peer List */
+    .peer-scroller {
       max-height: 220px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 0.4rem;
+      gap: 0.45rem;
     }
-
-    .peer-row {
-      border: 1px solid var(--pure-black);
-      background: var(--bg-grey-50);
-      padding: 0.5rem;
+    .peer-card {
+      background: #0E1422;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.6rem 0.75rem;
       display: flex;
       justify-content: space-between;
       align-items: center;
       font-size: 11.5px;
     }
+    .peer-card strong { color: var(--text-main); }
 
-    /* Terminal & Chat Stream */
-    .terminal-box {
-      height: 480px;
+    /* Sphinx Chat Terminal */
+    .terminal-container {
+      height: 520px;
       display: flex;
       flex-direction: column;
     }
-
-    .chat-stream {
+    .chat-scroll {
       flex: 1;
       overflow-y: auto;
-      border: 1px solid var(--pure-black);
-      background: var(--bg-grey-50);
-      padding: 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #06090F;
+      padding: 0.85rem;
       display: flex;
       flex-direction: column;
-      gap: 0.6rem;
-      margin-bottom: 0.65rem;
+      gap: 0.75rem;
+      margin-bottom: 0.75rem;
     }
-
-    .bubble {
-      border: 2px solid var(--pure-black);
-      padding: 0.65rem 0.85rem;
-      max-width: 88%;
+    .chat-bubble {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem 0.95rem;
+      max-width: 85%;
       word-break: break-word;
-      box-shadow: 2px 2px 0 var(--pure-black);
       font-size: 12.5px;
+      line-height: 1.45;
     }
-
     .bubble-in {
-      background: var(--bg-pure-white);
+      background: #101726;
+      border-color: #25334D;
+      color: #E2E8F0;
       align-self: flex-start;
     }
-
     .bubble-out {
-      background: var(--pure-black);
-      color: var(--bg-pure-white);
+      background: #132729;
+      border-color: rgba(0, 255, 163, 0.4);
+      color: #F1F5F9;
       align-self: flex-end;
     }
-
-    .bubble-onion {
-      background: var(--bg-grey-100);
-      align-self: flex-start;
-    }
-
     .bubble-meta {
-      font-size: 10px;
-      opacity: 0.75;
-      margin-top: 0.35rem;
+      font-size: 9.5px;
+      opacity: 0.7;
+      margin-top: 0.4rem;
       display: flex;
-      gap: 0.5rem;
+      gap: 0.6rem;
+      font-family: var(--font-mono);
       text-transform: uppercase;
     }
 
-    .input-bar {
-      display: flex;
-      gap: 0.4rem;
-    }
-
-    input, select, textarea, button {
+    /* Forms, Buttons & Dark Inputs (Strict Dark Fix) */
+    input, select, textarea {
       font-family: var(--font-mono);
       font-size: 12.5px;
-      border: 2px solid var(--pure-black);
+      border: 1px solid var(--border-bright) !important;
+      border-radius: 6px;
       outline: none;
-      padding: 0.5rem 0.7rem;
-      background: #FFFFFF;
-      color: #000000;
+      padding: 0.55rem 0.75rem;
+      background: #0A0F1A !important;
+      color: #F1F5F9 !important;
+      transition: all 0.15s ease;
     }
-
     input:focus, select:focus, textarea:focus {
-      background: #FFFFFF !important;
-      color: #000000 !important;
-      box-shadow: 2px 2px 0 var(--pure-black);
-    }
-
-    .code-editor {
-      width: 100%;
-      height: 440px;
-      resize: vertical;
-      font-size: 12.5px;
-      line-height: 1.5;
-      background: #FFFFFF !important;
-      color: #000000 !important;
-      border: 2px solid var(--pure-black) !important;
-      padding: 0.75rem;
-      font-family: var(--font-mono);
-      caret-color: #000000;
-    }
-
-    .code-editor:focus {
-      background: #FFFFFF !important;
-      color: #000000 !important;
-      box-shadow: 3px 3px 0 var(--pure-black) !important;
-      outline: none !important;
+      border-color: var(--neon-cyan) !important;
+      box-shadow: 0 0 0 1px var(--neon-cyan) !important;
+      background: #0E1524 !important;
+      color: #FFF !important;
     }
 
     button {
-      background: var(--pure-black);
-      color: var(--bg-pure-white);
-      font-weight: 800;
+      background: var(--surface-2);
+      color: var(--text-main);
+      border: 1px solid var(--border-bright);
+      border-radius: 6px;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 0.5rem 0.85rem;
       cursor: pointer;
       text-transform: uppercase;
-      box-shadow: 2px 2px 0 var(--pure-black);
-      transition: all 0.1s ease;
+      letter-spacing: 0.04em;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
     }
-
     button:hover {
-      background: #333333;
+      background: var(--surface-elevated);
+      border-color: var(--neon-emerald);
+      color: var(--neon-emerald);
+    }
+    button:active { transform: translateY(1px); }
+
+    button.primary {
+      background: linear-gradient(135deg, rgba(0, 255, 163, 0.2), rgba(0, 229, 255, 0.2));
+      border: 1px solid var(--neon-emerald);
+      color: var(--neon-emerald);
+    }
+    button.primary:hover {
+      background: var(--neon-emerald);
+      color: #000;
+      box-shadow: 0 0 12px rgba(0, 255, 163, 0.4);
     }
 
     button.secondary {
-      background: var(--bg-pure-white);
-      color: var(--pure-black);
+      background: var(--surface-1);
+      border-color: var(--border);
+      color: var(--text-muted);
     }
-    button.secondary:hover { background: var(--bg-grey-100); }
-
-    /* Apps Tab & App Launcher */
-    .apps-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-      gap: 0.75rem;
+    button.secondary:hover {
+      background: var(--surface-2);
+      border-color: var(--border-bright);
+      color: var(--text-main);
     }
 
-    .app-card {
-      border: 2px solid var(--pure-black);
-      background: var(--bg-pure-white);
-      box-shadow: 3px 3px 0 var(--pure-black);
-      padding: 1rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.5rem;
+    /* App Viewport Shell */
+    .app-viewport-shell {
+      height: 680px;
+      border: 1px solid var(--border-bright);
+      border-radius: 10px;
+      background: #0A0E17;
+      overflow: hidden;
+      box-shadow: var(--shadow-tactile);
     }
-
-    .app-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid var(--pure-black);
-      padding-bottom: 0.4rem;
-    }
-
-    .app-icon {
-      font-size: 1.2rem;
-      background: var(--bg-grey-50);
-      border: 1px solid var(--pure-black);
-      width: 28px;
-      height: 28px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .app-viewport-card {
-      display: flex;
-      flex-direction: column;
-      gap: 0.5rem;
-      height: 620px;
-    }
-
-    .app-frame-shell {
-      flex: 1;
-      border: 2px solid var(--pure-black);
-      background: #FFFFFF;
-    }
-
     iframe.sandboxed-app {
       width: 100%;
       height: 100%;
       border: none;
-      background: #FFFFFF;
+      background: #0A0E17;
     }
 
-    /* App Studio / Editor */
-    .editor-layout {
+    /* App Studio Layout */
+    .editor-grid {
       display: grid;
       grid-template-columns: 1fr;
-      gap: 0.75rem;
+      gap: 1rem;
     }
-
-    @media (min-width: 900px) {
-      .editor-layout {
-        grid-template-columns: 1fr 1fr;
-      }
+    @media (min-width: 960px) {
+      .editor-grid { grid-template-columns: 1fr 1fr; }
     }
-
-    /* Footer */
-    footer {
-      max-width: 1200px;
-      margin: 0.75rem auto 0 auto;
+    .code-editor {
       width: 100%;
-      text-align: center;
+      height: 480px;
+      resize: vertical;
+      font-size: 12.5px;
+      line-height: 1.5;
+      background: #070A10 !important;
+      color: #E2E8F0 !important;
+      border: 1px solid var(--border-bright) !important;
+      border-radius: 8px;
+      padding: 0.85rem;
+      font-family: var(--font-mono);
+    }
+
+    /* Component Palette */
+    .palette-container {
+      background: #0A0F1A;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.5rem 0.75rem;
+      display: flex;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    /* Strict Merchant Builder Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 7, 12, 0.8);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 1rem;
+    }
+    .modal-box {
+      background: var(--bg-chassis);
+      border: 1px solid var(--neon-emerald);
+      border-radius: 12px;
+      max-width: 680px;
+      width: 100%;
+      padding: 1.5rem;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    /* Bottom Status Bar */
+    .browser-status-bar {
+      background: #080C14;
+      border-top: 1px solid var(--border);
+      padding: 0.45rem 1rem;
       font-size: 11px;
-      color: #444;
+      font-family: var(--font-mono);
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
       gap: 0.5rem;
-      border-top: 1px solid var(--bg-grey-200);
-      padding-top: 0.5rem;
+      color: var(--text-dim);
     }
-
-    footer a { color: var(--pure-black); text-decoration: underline; font-weight: 700; }
+    .status-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .status-highlight {
+      color: var(--neon-emerald);
+      font-weight: 700;
+    }
+    .browser-status-bar a {
+      color: var(--neon-cyan);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .browser-status-bar a:hover {
+      text-decoration: underline;
+    }
   </style>
 </head>
 <body>
 
-  <!-- Top Navigation Header -->
-  <header>
-    <div class="brand-title">
-      <div class="badge-braille">⣿ ZOTHNET</div>
-      <div class="brand-text">
-        <h1>Sovereign Darknet Mesh</h1>
-        <p>White Monotone • Sphinx Mixnet • App Runtime</p>
+  <!-- =========================================================================
+       AVANT-GARDE SOVEREIGN BROWSER SHELL
+       ========================================================================= -->
+  <div class="browser-window">
+    
+    <!-- Top Window Titlebar & Tab Strip -->
+    <div class="browser-top-bar">
+      <!-- Window Controls -->
+      <div class="window-controls">
+        <div class="window-dot dot-close" title="Close Window"></div>
+        <div class="window-dot dot-min" title="Minimize Window"></div>
+        <div class="window-dot dot-max" title="Zoom Window"></div>
+      </div>
+
+      <!-- Tab Strip -->
+      <div class="browser-tab-bar" id="tab-strip">
+        <div class="browser-tab active" data-url="zoth://radar" onclick="navigateTo('zoth://radar')">
+          <span class="tab-icon">⣿</span>
+          <span>Mesh Wire & Radar</span>
+          <span class="tab-close" onclick="event.stopPropagation(); closeTab('zoth://radar')">✕</span>
+        </div>
+        <div class="browser-tab" data-url="zoth://storefront" onclick="navigateTo('zoth://storefront')">
+          <span class="tab-icon">◈</span>
+          <span>Sovereign Store</span>
+          <span class="tab-close" onclick="event.stopPropagation(); closeTab('zoth://storefront')">✕</span>
+        </div>
+        <div class="browser-tab" data-url="zoth://studio" onclick="navigateTo('zoth://studio')">
+          <span class="tab-icon">✎</span>
+          <span>App Studio & ZML</span>
+          <span class="tab-close" onclick="event.stopPropagation(); closeTab('zoth://studio')">✕</span>
+        </div>
+        <div class="browser-tab" data-url="zoth://apps" onclick="navigateTo('zoth://apps')">
+          <span class="tab-icon">☵</span>
+          <span>App Directory</span>
+          <span class="tab-close" onclick="event.stopPropagation(); closeTab('zoth://apps')">✕</span>
+        </div>
+        <div class="browser-tab" data-url="zoth://keys" onclick="navigateTo('zoth://keys')">
+          <span class="tab-icon">⌬</span>
+          <span>Keys & Vaelor DAG</span>
+          <span class="tab-close" onclick="event.stopPropagation(); closeTab('zoth://keys')">✕</span>
+        </div>
+        <button class="btn-new-tab" onclick="navigateTo('zoth://apps')" title="New Mesh App Tab">+</button>
       </div>
     </div>
 
-    <!-- Navigation Tabs -->
-    <div class="nav-tabs">
-      <button class="tab-btn active" onclick="switchTab('mesh')">⣿ Radar & Chat</button>
-      <button class="tab-btn" onclick="switchTab('apps')">◈ Mesh Apps</button>
-      <button class="tab-btn" onclick="switchTab('studio')">✎ App Studio</button>
-      <button class="tab-btn" onclick="switchTab('keys')">☵ Keys & Lattice</button>
-    </div>
+    <!-- Browser Omnibar (Navigation & Security Toolbar) -->
+    <div class="browser-omnibar-row">
+      <div class="nav-controls">
+        <button class="nav-btn" onclick="historyBack()" title="Back">←</button>
+        <button class="nav-btn" onclick="historyForward()" title="Forward">→</button>
+        <button class="nav-btn" onclick="reloadCurrentPage()" title="Reload">↻</button>
+        <button class="nav-btn" onclick="navigateTo('zoth://radar')" title="Home">⌂</button>
+      </div>
 
-    <!-- Live Braille Rotor & Node Alias -->
-    <div class="status-rotor">
-      <span id="braille-rotor">⠋</span>
-      <span id="top-alias">Initializing...</span>
-    </div>
-  </header>
-
-  <main>
-    <!-- TAB 1: MESH RADAR & CHAT -->
-    <div id="tab-mesh" class="tab-content active">
-      <div class="grid-mesh">
-        <!-- Left Sidebar: Node Identity & Peers -->
-        <div style="display:flex; flex-direction:column; gap:0.75rem;">
-          <div class="card">
-            <div class="card-title">
-              <span>This Node's Address</span>
-              <span style="font-size:10px; cursor:pointer;" onclick="copyId()">[CLICK TO COPY]</span>
-            </div>
-            <div class="id-display" id="my-node-id" onclick="copyId()">Loading sovereign identity...</div>
-
-            <div class="stat-row">
-              <div class="stat-box">
-                <span class="stat-lbl">Packets Sent</span>
-                <span class="stat-num" id="stat-sent">0</span>
-              </div>
-              <div class="stat-box">
-                <span class="stat-lbl">Packets Rcvd</span>
-                <span class="stat-num" id="stat-rcvd">0</span>
-              </div>
-              <div class="stat-box">
-                <span class="stat-lbl">Relayed Hops</span>
-                <span class="stat-num" id="stat-relayed">0</span>
-              </div>
-              <div class="stat-box">
-                <span class="stat-lbl">Mesh Peers</span>
-                <span class="stat-num" id="stat-peers">0</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="card-title">
-              <span>Connected Mesh Peers</span>
-              <span id="peers-count-tag" style="font-size:10px;">0 ACTIVE</span>
-            </div>
-            <div class="peers-container" id="peers-container">
-              <div style="text-align:center; padding:1.5rem; color:#666; font-size:11.5px;">
-                Beaconing on UDP:42069...<br>No peers in range yet.
-              </div>
-            </div>
-            <div style="display:flex; gap:0.35rem; margin-top:0.35rem;">
-              <input type="text" id="manual-peer-ip" placeholder="Remote IP:Port" style="flex:1; font-size:11.5px;">
-              <button onclick="connectPeerManual()" style="font-size:11px;">Link</button>
-            </div>
-          </div>
+      <!-- Address Input Box -->
+      <div class="address-bar-container">
+        <div class="security-badge" id="security-pill">
+          <span>🛡️</span>
+          <span>ZOTH:// E2EE · SPHINX-1280B</span>
         </div>
+        <input type="text" id="omnibar-input" class="address-input" value="zoth://radar" onkeydown="if(event.key==='Enter')handleOmnibarSubmit()" spellcheck="false">
+      </div>
 
-        <!-- Right Side: Encrypted Terminal -->
-        <div class="card terminal-box">
-          <div class="card-title">
-            <span>Sphinx Onion Terminal // Constant 1,280-Byte Frames</span>
-            <span style="font-size:10px;">E2EE CHACHA20-POLY1305</span>
-          </div>
-          <div class="chat-stream" id="chat-stream">
-            <div class="bubble bubble-in">
-              <div><strong>ZothNet Core:</strong> Sovereign overlay active. All payloads normalized to 1,280 bytes to defeat DPI packet-length side channels.</div>
-              <div class="bubble-meta"><span>ORIGIN: CORE</span><span>INITIALIZED</span></div>
-            </div>
-          </div>
-          <div class="input-bar">
-            <select id="chat-target" style="max-width:160px; font-size:11px;">
-              <option value="broadcast">◈ Broadcast (Mesh)</option>
-            </select>
-            <input type="text" id="chat-input" placeholder="Type message across darknet..." style="flex:1;" onkeydown="if(event.key==='Enter')sendChatMessage()">
-            <button onclick="sendChatMessage()">Send Frame</button>
-          </div>
-        </div>
+      <!-- Ambient Verified Identity Badge -->
+      <div class="ambient-identity-badge" onclick="navigateTo('zoth://keys')" title="Physical Device Ed25519 Key: Ambient zero-signup session active on ZothNet">
+        <span class="pulse-dot"></span>
+        <span id="ambient-device-label">zoth:authenticating...</span>
       </div>
     </div>
 
-    <!-- TAB 2: DECENTRALIZED APPS -->
-    <div id="tab-apps" class="tab-content">
-      <div id="apps-catalog-view">
-        <div class="card" style="margin-bottom:0.75rem;">
-          <div class="card-title">
+    <!-- Quick Jump Bookmark Ribbon -->
+    <div class="browser-bookmark-ribbon">
+      <span class="bookmark-label">FAVORITES:</span>
+      <div class="bookmark-item" onclick="navigateTo('zoth://storefront')">◈ Sovereign Store</div>
+      <div class="bookmark-item" onclick="navigateTo('zoth://apps/ghost-notes')">⚡ Ghost Notes</div>
+      <div class="bookmark-item" onclick="navigateTo('zoth://apps/mesh-board')">📡 Mesh Board</div>
+      <div class="bookmark-item" onclick="navigateTo('zoth://studio')">🛠️ ZML Studio</div>
+      <div class="bookmark-item" onclick="openStrictMerchantModal()">💰 Strict Pay Builder</div>
+      <div class="bookmark-item" onclick="window.open('https://buy.stripe.com/3cIfZg27PdKo2D64Ocfw40X', '_blank')">☕ Buy Us a Coffee</div>
+    </div>
+
+    <!-- Browser Viewport (Body Pages) -->
+    <div class="browser-viewport">
+
+      <!-- =======================================================================
+           PAGE 1: MESH RADAR & CHAT (zoth://radar)
+           ======================================================================= -->
+      <div id="page-radar" class="page-view active">
+        <div class="bento-grid-2col">
+          <!-- Left Column: Radar Telemetry & Peers -->
+          <div style="display:flex; flex-direction:column; gap:0.85rem;">
+            <!-- Braille Sub-Pixel Telemetry Oscilloscope -->
+            <div class="braille-telemetry-box">
+              <div style="display:flex; justify-content:space-between; font-size:10px; color:var(--text-dim); font-weight:700;">
+                <span>[ ⌬ 2×4 SUB-PIXEL BRAILLE OSCILLOSCOPE ]</span>
+                <span id="braille-phase-hz" style="color:var(--neon-cyan);">60 FPS</span>
+              </div>
+              <div class="braille-wave-row" id="braille-wave-line">⣿⣷⣯⣟⡿⢿⣻⣽⣾⣷⣯⣟⡿⢿</div>
+              <div style="font-size:9.5px; color:var(--text-dim); display:flex; justify-content:space-between; margin-top:0.25rem;">
+                <span>CONSTANT 1,280B WIRE SPHINX MIX</span>
+                <span id="radar-tx-rate" style="color:var(--neon-emerald);">TX: 0 B/s</span>
+              </div>
+            </div>
+
+            <!-- Node Identity Card -->
+            <div class="card">
+              <div class="card-header">
+                <span>Node Identity</span>
+                <span style="font-size:10px; color:var(--neon-cyan); cursor:pointer;" onclick="copyId()">[COPY PUBKEY]</span>
+              </div>
+              <div style="background:#090D16; border:1px solid var(--border); border-radius:6px; padding:0.6rem; font-family:var(--font-mono); font-size:11px; word-break:break-all; cursor:pointer; color:var(--text-main);" onclick="copyId()" id="my-node-id">
+                Loading...
+              </div>
+
+              <!-- Stat Matrix -->
+              <div class="stat-matrix">
+                <div class="stat-cell">
+                  <div class="stat-label">Packets Sent</div>
+                  <div class="stat-val" id="stat-sent">0</div>
+                </div>
+                <div class="stat-cell">
+                  <div class="stat-label">Packets Rcvd</div>
+                  <div class="stat-val" id="stat-rcvd">0</div>
+                </div>
+                <div class="stat-cell">
+                  <div class="stat-label">Relayed Hops</div>
+                  <div class="stat-val" id="stat-relayed">0</div>
+                </div>
+                <div class="stat-cell">
+                  <div class="stat-label">Mesh Peers</div>
+                  <div class="stat-val" id="stat-peers">0</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Connected Peers -->
+            <div class="card">
+              <div class="card-header">
+                <span>Connected Mesh Peers</span>
+                <span id="peer-count-tag" style="font-size:10px; color:var(--neon-emerald);">0 ACTIVE</span>
+              </div>
+              <div class="peer-scroller" id="peers-container">
+                <div style="text-align:center; padding:1.5rem; color:var(--text-dim); font-size:11.5px;">
+                  Beaconing UDP 42069...<br>No remote peers in range.
+                </div>
+              </div>
+              <div style="display:flex; gap:0.4rem; margin-top:0.25rem;">
+                <input type="text" id="manual-ip-input" placeholder="Remote IP:Port (e.g. 192.168.1.50:42069)" style="flex:1; font-size:11.5px;">
+                <button onclick="linkManualPeer()" style="font-size:11px; padding:0.45rem 0.75rem;">Link</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Sphinx Terminal -->
+          <div class="card terminal-container">
+            <div class="card-header">
+              <span>Sphinx Onion Terminal // Zero-Knowledge Darknet Wire</span>
+              <span style="font-size:10px; color:var(--neon-emerald);">● E2EE ACTIVE</span>
+            </div>
+            <div class="chat-scroll" id="chat-stream">
+              <div class="chat-bubble bubble-in">
+                <div><strong>ZothNet Core:</strong> Sovereign overlay mesh initialized. Packets fixed to 1,280 bytes to eliminate side-channel size leaks. Ambient device auth active.</div>
+                <div class="bubble-meta"><span>ORIGIN: DAEMON</span><span>INITIALIZED</span></div>
+              </div>
+            </div>
+            <div style="display:flex; gap:0.45rem;">
+              <select id="chat-target-select" style="max-width:180px; font-size:11px;">
+                <option value="broadcast">◈ Broadcast (Mesh)</option>
+              </select>
+              <input type="text" id="chat-msg-input" placeholder="Type encrypted frame across darknet..." style="flex:1;" onkeydown="if(event.key==='Enter')sendFrameMessage()">
+              <button class="primary" onclick="sendFrameMessage()">Transmit</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- =======================================================================
+           PAGE 2: SOVEREIGN STOREFRONT (zoth://storefront)
+           ======================================================================= -->
+      <div id="page-storefront" class="page-view">
+        <div class="app-viewport-shell">
+          <iframe id="storefront-iframe" class="sandboxed-app" src="/apps/storefront/" sandbox="allow-scripts allow-forms allow-downloads allow-modals allow-same-origin"></iframe>
+        </div>
+      </div>
+
+      <!-- =======================================================================
+           PAGE 3: APP STUDIO & ZML IDE (zoth://studio)
+           ======================================================================= -->
+      <div id="page-studio" class="page-view">
+        <div class="card">
+          <div class="card-header">
+            <div style="display:flex; align-items:center; gap:0.5rem;">
+              <span>◈ ZothApp Studio // ZML Declarative Compiler & Web IDE</span>
+            </div>
+            <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+              <button class="secondary" onclick="openStrictMerchantModal()" style="font-size:11px;">💰 Strict Store Builder</button>
+              <button class="secondary" onclick="loadZMLTemplate()" style="font-size:11px;">◈ Storefront (ZML)</button>
+              <button class="secondary" onclick="loadCalcTemplate()" style="font-size:11px;">✎ Calc (HTML)</button>
+              <button class="primary" onclick="publishStudioApp()" style="font-size:11px;">◈ Publish to Darknet</button>
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.6rem;">
+            <input type="text" id="studio-slug" placeholder="app-slug (e.g. cyber-shop)">
+            <input type="text" id="studio-name" placeholder="App Name (e.g. Cybernetic Merchant)">
+          </div>
+          <input type="text" id="studio-desc" placeholder="Brief application summary">
+
+          <!-- Uncommon Web: ASCII, Braille & Dither Component Palette -->
+          <div class="palette-container">
+            <span style="font-size:10px; font-weight:800; color:var(--text-dim); margin-right:0.25rem;">[+ INSERT COMMODITY]:</span>
+            <button type="button" class="secondary" style="font-size:10px; padding:0.25rem 0.55rem;" onclick="insertAsset('BRAILLE_TITLE')">⣿ Braille Hero</button>
+            <button type="button" class="secondary" style="font-size:10px; padding:0.25rem 0.55rem;" onclick="insertAsset('BAYER_DITHER')">░ Bayer Dither</button>
+            <button type="button" class="secondary" style="font-size:10px; padding:0.25rem 0.55rem;" onclick="insertAsset('LOCKED_PAY_LINK')">◈ Locked VLR Pay</button>
+            <button type="button" class="secondary" style="font-size:10px; padding:0.25rem 0.55rem;" onclick="insertAsset('AMBIENT_AUTH_CARD')">☵ Ambient Auth Pass</button>
+            <button type="button" class="secondary" style="font-size:10px; padding:0.25rem 0.55rem;" onclick="insertAsset('PRODUCT_GRID')">⚑ Product Grid</button>
+            <button type="button" class="secondary" style="font-size:10px; padding:0.25rem 0.55rem;" onclick="insertAsset('BRAILLE_OSCILLOSCOPE')">⌬ Braille Oscilloscope</button>
+            <button type="button" class="secondary" style="font-size:10px; padding:0.25rem 0.55rem;" onclick="insertAsset('ASCII_DIVIDER')">⎋ ASCII Divider</button>
+            <button type="button" class="secondary" style="font-size:10px; padding:0.25rem 0.55rem;" onclick="insertAsset('COFFEE_FALLBACK')">☕ Coffee Fallback</button>
+          </div>
+
+          <div class="editor-grid">
+            <div>
+              <div style="font-size:11px; margin-bottom:0.4rem; font-weight:700; display:flex; justify-content:space-between; color:var(--text-muted);">
+                <span>SOURCE CODE (ZML or HTML/JS):</span>
+                <span id="studio-mode-tag" style="color:var(--neon-emerald);">MODE: ZML ACTIVE</span>
+              </div>
+              <textarea id="studio-source" class="code-editor" spellcheck="false" oninput="onStudioSourceChange()"></textarea>
+            </div>
+            <div>
+              <div style="font-size:11px; margin-bottom:0.4rem; font-weight:700; color:var(--text-muted);">LIVE PREVIEW (AMBIENT DEVICE AUTH ACTIVE):</div>
+              <div style="height:480px; border:1px solid var(--border-bright); border-radius:8px; background:#070A10; overflow:hidden;">
+                <iframe id="studio-preview-frame" class="sandboxed-app" sandbox="allow-scripts allow-forms allow-modals allow-same-origin"></iframe>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- =======================================================================
+           PAGE 4: APP DIRECTORY (zoth://apps)
+           ======================================================================= -->
+      <div id="page-apps" class="page-view">
+        <div class="card">
+          <div class="card-header">
             <span>Decentralized ZothApps // Local & Mesh Hosted</span>
-            <button onclick="switchTab('studio')" style="font-size:11px; padding:0.25rem 0.5rem;">+ Create New App</button>
+            <button class="primary" onclick="navigateTo('zoth://studio')" style="font-size:11px; padding:0.35rem 0.65rem;">+ Create New App</button>
           </div>
-          <p style="font-size:12px; color:#444; margin-top:0.35rem;">
-            Apps are hosted peer-to-peer over ZothNet without centralized web servers. They execute in isolated sandboxed containers with zero access to node private keys.
+          <p style="font-size:12px; color:var(--text-muted);">
+            Apps hosted over ZothNet are served peer-to-peer without central DNS or cloud intermediaries. Every visitor is automatically identified by their physical device key with zero passwords or signups.
           </p>
         </div>
-        <div class="apps-grid" id="apps-list-grid">
-          <!-- Populated dynamically -->
+        <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(290px, 1fr)); gap:0.85rem;" id="apps-catalog-container">
+          <!-- Dynamically populated -->
         </div>
       </div>
 
-      <!-- App Viewport Runner -->
-      <div id="app-runner-view" style="display:none;" class="card app-viewport-card">
-        <div class="card-title">
-          <div style="display:flex; align-items:center; gap:0.5rem;">
-            <button class="secondary" onclick="closeAppRunner()" style="padding:0.25rem 0.5rem; font-size:11px;">← Catalog</button>
-            <span id="running-app-title">ZothApp Runner</span>
+      <!-- =======================================================================
+           PAGE 5: SOVEREIGN KEYS & VAELOR (zoth://keys)
+           ======================================================================= -->
+      <div id="page-keys" class="page-view">
+        <div class="card">
+          <div class="card-header">
+            <span>☵ Sovereign Cryptography & Vaelor L1 DAG Integration</span>
           </div>
-          <span style="font-size:10px; background:#EFEFEB; padding:0.2rem 0.5rem; border:1px solid #000;">SANDBOXED CONTAINER</span>
-        </div>
-        <div class="app-frame-shell">
-          <iframe id="app-iframe" class="sandboxed-app" sandbox="allow-scripts allow-forms allow-downloads allow-modals allow-same-origin"></iframe>
-        </div>
-      </div>
-    </div>
-
-    <!-- TAB 3: APP STUDIO & CREATOR -->
-    <div id="tab-studio" class="tab-content">
-      <div class="card">
-        <div class="card-title">
-          <span>◈ ZothApp Studio // ZML (Zoth Markup Language) & HTML Builder</span>
-          <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
-            <button class="secondary" onclick="loadZMLStorefrontTemplate()" style="font-size:11px;">◈ Storefront (ZML)</button>
-            <button class="secondary" onclick="loadStarterTemplate()" style="font-size:11px;">✎ Calc (HTML)</button>
-            <button onclick="publishApp()" style="font-size:11px;">◈ Publish to Darknet</button>
-          </div>
-        </div>
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.5rem; margin-bottom:0.5rem;">
-          <input type="text" id="studio-slug" placeholder="app-slug (e.g. my-darknet-store)">
-          <input type="text" id="studio-name" placeholder="App Name (e.g. Sovereign Dispensary)">
-        </div>
-        <input type="text" id="studio-desc" placeholder="Brief description of application" style="margin-bottom:0.5rem;">
-
-        <!-- ASCII & Braille Component Library Toolbar -->
-        <div style="background:var(--bg-grey-50); border:1px solid #000; padding:0.4rem 0.6rem; display:flex; gap:0.35rem; flex-wrap:wrap; align-items:center; margin-bottom:0.6rem;">
-          <span style="font-size:10px; font-weight:800; color:#555; margin-right:0.3rem;">[+ INSERT ASSET]:</span>
-          <button type="button" class="secondary" style="font-size:10px; padding:0.2rem 0.5rem;" onclick="insertSnippet('HEADER')">⣿ Braille Header</button>
-          <button type="button" class="secondary" style="font-size:10px; padding:0.2rem 0.5rem;" onclick="insertSnippet('DITHER')">░ Bayer Dither</button>
-          <button type="button" class="secondary" style="font-size:10px; padding:0.2rem 0.5rem;" onclick="insertSnippet('PAY_LINK')">◈ VLR Pay Link</button>
-          <button type="button" class="secondary" style="font-size:10px; padding:0.2rem 0.5rem;" onclick="insertSnippet('AMBIENT_AUTH')">☵ Ambient Auth</button>
-          <button type="button" class="secondary" style="font-size:10px; padding:0.2rem 0.5rem;" onclick="insertSnippet('GRID')">⚑ Product Grid</button>
-          <button type="button" class="secondary" style="font-size:10px; padding:0.2rem 0.5rem;" onclick="insertSnippet('RADAR')">⌬ Braille Radar</button>
-          <button type="button" class="secondary" style="font-size:10px; padding:0.2rem 0.5rem;" onclick="insertSnippet('DIVIDER')">⎋ ASCII Divider</button>
-        </div>
-
-        <div class="editor-layout">
-          <div>
-            <div style="font-size:11px; margin-bottom:0.35rem; font-weight:700; display:flex; justify-content:space-between;">
-              <span>SOURCE CODE (ZML or HTML/CSS/JS):</span>
-              <span id="lang-indicator" style="color:#059669;">MODE: ZML AUTO-DETECTED</span>
+          <p style="font-size:12.5px; color:var(--text-muted);">
+            Your ZothNet node operates as an autonomous sovereign entity. It holds an Ed25519 authentication keypair and an X25519 Curve25519 onion encryption keypair, natively mapped to the feeless Vaelor Account-Lattice DAG.
+          </p>
+          <div style="display:flex; flex-direction:column; gap:0.75rem; margin-top:0.5rem;">
+            <div>
+              <div style="font-size:10.5px; font-weight:700; color:var(--text-dim);">NODE ADDRESS (X25519 BOX PUBKEY - WIRE ENCRYPTION):</div>
+              <div style="background:#090D16; border:1px solid var(--border); border-radius:6px; padding:0.6rem; font-family:var(--font-mono); font-size:11.5px; word-break:break-all; color:var(--neon-emerald);" id="keys-box-pub">Loading...</div>
             </div>
-            <textarea id="studio-code" class="code-editor" spellcheck="false" oninput="onEditorInput()"></textarea>
-          </div>
-          <div>
-            <div style="font-size:11px; margin-bottom:0.35rem; font-weight:700;">LIVE SANDBOX PREVIEW (DEVICE AUTH ENABLED):</div>
-            <div style="height:440px; border:2px solid #000; background:#FFF;">
-              <iframe id="studio-preview-iframe" class="sandboxed-app" sandbox="allow-scripts allow-forms allow-modals allow-same-origin"></iframe>
+            <div>
+              <div style="font-size:10.5px; font-weight:700; color:var(--text-dim);">ED25519 SIGNING PUBKEY (AMBIENT DEVICE AUTHENTICATION):</div>
+              <div style="background:#090D16; border:1px solid var(--border); border-radius:6px; padding:0.6rem; font-family:var(--font-mono); font-size:11.5px; word-break:break-all; color:var(--neon-cyan);" id="keys-sign-pub">Loading...</div>
+            </div>
+            <div>
+              <div style="font-size:10.5px; font-weight:700; color:var(--text-dim);">VAELOR L1 SETTLEMENT STATUS:</div>
+              <div style="background:#090D16; border:1px solid var(--border); border-radius:6px; padding:0.6rem; font-family:var(--font-mono); font-size:11.5px; color:var(--neon-amber);">◈ VLR Feeless Account-Lattice Ready • Sub-20ms DAG Finality • Zero Gas Fee Forever</div>
             </div>
           </div>
         </div>
-        <div style="margin-top:0.5rem; display:flex; gap:0.5rem;">
-          <button class="secondary" onclick="updateStudioPreview()" style="font-size:11px;">↻ Force Refresh Preview</button>
+      </div>
+
+      <!-- =======================================================================
+           GENERIC APP RUNNER VIEWPORT (For launched custom apps)
+           ======================================================================= -->
+      <div id="page-custom-app" class="page-view">
+        <div class="app-viewport-shell">
+          <iframe id="custom-app-frame" class="sandboxed-app" sandbox="allow-scripts allow-forms allow-downloads allow-modals allow-same-origin"></iframe>
         </div>
       </div>
+
     </div>
 
-    <!-- TAB 4: KEYS & LATTICE -->
-    <div id="tab-keys" class="tab-content">
-      <div class="card">
-        <div class="card-title">
-          <span>☵ Sovereign Cryptography & Vaelor L1 Integration</span>
-        </div>
-        <p style="font-size:12px; margin-bottom:0.75rem;">
-          Your ZothNet node commands an autonomous Ed25519 signature key and X25519 encryption keypair. It is cryptographically aligned with the feeless Vaelor Account-Lattice DAG.
-        </p>
-
-        <div style="display:flex; flex-direction:column; gap:0.5rem;">
-          <div>
-            <span style="font-size:11px; font-weight:700;">NODE ADDRESS (X25519 BOX PUBKEY):</span>
-            <div class="id-display" id="key-node-address">Loading...</div>
-          </div>
-          <div>
-            <span style="font-size:11px; font-weight:700;">FINGERPRINT (SHA-256 PRE-IMAGE):</span>
-            <div class="id-display" id="key-fingerprint">Loading...</div>
-          </div>
-          <div>
-            <span style="font-size:11px; font-weight:700;">VAELOR ACCOUNT INTEGRATION:</span>
-            <div class="id-display">◈ VLR Feeless Account-Lattice Ready • Sub-20ms DAG Finality • Zero Gas</div>
-          </div>
-        </div>
+    <!-- Browser Status Bar -->
+    <div class="browser-status-bar">
+      <div class="status-item">
+        <span>SPHINX MIXNET:</span>
+        <span class="status-highlight">3-HOP ONION ROUTING</span>
+      </div>
+      <div class="status-item">
+        <span>WIRE FRAMES:</span>
+        <span class="status-highlight">1,280 BYTES CONSTANT</span>
+      </div>
+      <div class="status-item">
+        <span>SETTLEMENT:</span>
+        <span class="status-highlight">◈ VAELOR $0.00 GAS</span>
+      </div>
+      <div class="status-item">
+        <span>ENGINEERED BY:</span>
+        <a href="https://github.com/1nc0gn30/zothnet" target="_blank">Neal Frazier Tech (@1nc0gn30)</a>
+        <span>• NullAI</span>
       </div>
     </div>
-  </main>
+  </div>
 
-  <!-- High-Contrast Minimalist Footer -->
-  <footer>
-    <div>Engineered by <strong>Neal Frazier Tech</strong> (<a href="https://github.com/1nc0gn30" target="_blank">@1nc0gn30</a>) • NullAI Platform</div>
-    <div>100% Free & Open-Access • Zero Paywalls • <a href="https://buy.stripe.com/3cIfZg27PdKo2D64Ocfw40X" target="_blank">☕ Buy Us a Coffee</a></div>
-  </footer>
+  <!-- =========================================================================
+       STRICT MERCHANT BUILDER MODAL (1-Click Sovereign Payment Generator)
+       ========================================================================= -->
+  <div class="modal-overlay" id="strict-merchant-modal">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:0.5rem;">
+        <h3 style="margin:0; font-size:14px; font-weight:800; color:var(--neon-emerald);">◈ STRICT VAELOR MERCHANT BUILDER</h3>
+        <span style="cursor:pointer; font-size:16px; color:var(--text-dim);" onclick="closeStrictMerchantModal()">✕</span>
+      </div>
+      <p style="font-size:11.5px; color:var(--text-muted); margin:0;">
+        Create an immutable sovereign storefront. All payments are cryptographically locked to your node's Vaelor wallet. No one can ever redirect payment links or alter the settlement DAG address.
+      </p>
+      
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.5rem;">
+        <div>
+          <label style="font-size:10px; font-weight:700; color:var(--text-dim);">STORE NAME:</label>
+          <input type="text" id="builder-store-name" value="Sovereign Tech Emporium" style="width:100%;">
+        </div>
+        <div>
+          <label style="font-size:10px; font-weight:700; color:var(--text-dim);">APP SLUG:</label>
+          <input type="text" id="builder-store-slug" value="tech-emporium" style="width:100%;">
+        </div>
+      </div>
+
+      <div>
+        <label style="font-size:10px; font-weight:700; color:var(--text-dim);">BRAND TAGLINE:</label>
+        <input type="text" id="builder-store-tagline" value="Peer-to-Peer Hardware & Zero-Knowledge Software // Feeless Vaelor Settlement" style="width:100%;">
+      </div>
+
+      <div style="border:1px solid var(--border); border-radius:6px; padding:0.6rem; background:#070A10;">
+        <div style="font-size:10.5px; font-weight:700; margin-bottom:0.4rem; color:var(--neon-cyan);">PRODUCTS CATALOG (Strict Immutable Pay Links):</div>
+        <div id="builder-products-list" style="display:flex; flex-direction:column; gap:0.4rem; max-height:160px; overflow-y:auto;">
+          <!-- Product rows -->
+        </div>
+        <button type="button" class="secondary" onclick="addBuilderProductRow()" style="font-size:10.5px; margin-top:0.4rem; padding:0.25rem 0.5rem;">+ Add Product</button>
+      </div>
+
+      <div style="display:flex; justify-content:flex-end; gap:0.5rem; margin-top:0.5rem;">
+        <button class="secondary" onclick="closeStrictMerchantModal()">Cancel</button>
+        <button class="primary" onclick="compileStrictStoreToStudio()">◈ Generate & Load into Studio</button>
+      </div>
+    </div>
+  </div>
 
   <script>
-    // Tab Switching
-    function switchTab(tab) {
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    // =========================================================================
+    // BROWSER NAVIGATION ENGINE
+    // =========================================================================
+    let navHistory = ['zoth://radar'];
+    let historyIndex = 0;
+    let myNodeID = '';
+    let myAlias = 'node';
+    let mySignPub = '';
 
-      const targetBtn = Array.from(document.querySelectorAll('.tab-btn')).find(b => b.textContent.toLowerCase().includes(tab));
-      if (targetBtn) targetBtn.classList.add('active');
+    function navigateTo(url, addToHistory = true) {
+      const omnibar = document.getElementById('omnibar-input');
+      omnibar.value = url;
 
-      const targetContent = document.getElementById('tab-' + tab);
-      if (targetContent) targetContent.classList.add('active');
+      // Update active tab strip item
+      document.querySelectorAll('.browser-tab').forEach(tab => {
+        if (tab.getAttribute('data-url') === url) {
+          tab.classList.add('active');
+        } else {
+          tab.classList.remove('active');
+        }
+      });
 
-      if (tab === 'apps') fetchApps();
+      // Hide all pages
+      document.querySelectorAll('.page-view').forEach(p => p.classList.remove('active'));
+
+      if (url === 'zoth://radar' || url === 'zoth://mesh') {
+        document.getElementById('page-radar').classList.add('active');
+      } else if (url === 'zoth://storefront') {
+        document.getElementById('page-storefront').classList.add('active');
+      } else if (url === 'zoth://studio') {
+        document.getElementById('page-studio').classList.add('active');
+      } else if (url === 'zoth://apps') {
+        document.getElementById('page-apps').classList.add('active');
+        fetchCatalog();
+      } else if (url === 'zoth://keys') {
+        document.getElementById('page-keys').classList.add('active');
+      } else if (url.startsWith('zoth://apps/') || url.startsWith('zoth://')) {
+        const slug = url.replace('zoth://apps/', '').replace('zoth://', '').split('/')[0];
+        loadCustomAppIntoViewport(slug);
+      }
+
+      if (addToHistory && navHistory[historyIndex] !== url) {
+        navHistory = navHistory.slice(0, historyIndex + 1);
+        navHistory.push(url);
+        historyIndex = navHistory.length - 1;
+      }
     }
 
-    // Braille Animation Rotor
-    const brailleChars = ['⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏'];
-    let bIdx = 0;
-    setInterval(() => {
-      document.getElementById('braille-rotor').textContent = brailleChars[bIdx];
-      bIdx = (bIdx + 1) % brailleChars.length;
-    }, 120);
+    function handleOmnibarSubmit() {
+      const val = document.getElementById('omnibar-input').value.trim();
+      if (!val) return;
+      let target = val;
+      if (!target.startsWith('zoth://') && !target.startsWith('http://') && !target.startsWith('https://')) {
+        target = 'zoth://' + target;
+      }
+      navigateTo(target);
+    }
 
-    let myNodeID = '';
-    const chatStream = document.getElementById('chat-stream');
+    function historyBack() {
+      if (historyIndex > 0) {
+        historyIndex--;
+        navigateTo(navHistory[historyIndex], false);
+      }
+    }
+
+    function historyForward() {
+      if (historyIndex < navHistory.length - 1) {
+        historyIndex++;
+        navigateTo(navHistory[historyIndex], false);
+      }
+    }
+
+    function reloadCurrentPage() {
+      const cur = navHistory[historyIndex] || 'zoth://radar';
+      if (cur === 'zoth://storefront') {
+        const f = document.getElementById('storefront-iframe');
+        if (f) f.src = f.src;
+      } else if (cur.startsWith('zoth://apps/') || (cur !== 'zoth://radar' && cur !== 'zoth://studio' && cur !== 'zoth://apps' && cur !== 'zoth://keys')) {
+        const f = document.getElementById('custom-app-frame');
+        if (f) f.src = f.src;
+      }
+      fetchStatus();
+    }
+
+    function closeTab(url) {
+      if (navHistory.length <= 1) return;
+      const tab = document.querySelector(`.browser-tab[data-url="${url}"]`);
+      if (tab) tab.remove();
+      navigateTo('zoth://radar');
+    }
+
+    function loadCustomAppIntoViewport(slug) {
+      document.getElementById('page-custom-app').classList.add('active');
+      const frame = document.getElementById('custom-app-frame');
+      frame.src = '/apps/' + slug + '/';
+
+      frame.onload = () => {
+        frame.contentWindow.postMessage({
+          type: 'ZOTH_AUTH_SUCCESS',
+          auth: {
+            device_pub: mySignPub,
+            node_id: myNodeID,
+            alias: myAlias,
+            status: 'VERIFIED_SOVEREIGN_NODE'
+          }
+        }, '*');
+      };
+    }
+
+    // =========================================================================
+    // DAEMON STATUS & BRAILLE TELEMETRY
+    // =========================================================================
+    const brailleWaveTokens = [
+      '⣿⣷⣯⣟⡿⢿⣻⣽⣾⣷⣯⣟⡿⢿',
+      '⣾⣽⣻⢿⡿⣟⣯⣿⣷⣯⣟⡿⢿⣻',
+      '⣟⣯⣿⣷⣽⣻⢿⡿⣟⣯⣿⣷⣽⣻',
+      '⢿⡿⣟⣯⣿⣷⣽⣻⢿⡿⣟⣯⣿⣷',
+      '⣻⢿⡿⣟⣯⣿⣷⣯⣟⡿⢿⣻⣽⣾'
+    ];
+    let bWaveIdx = 0;
+    setInterval(() => {
+      const line = document.getElementById('braille-wave-line');
+      if (line) {
+        line.textContent = brailleWaveTokens[bWaveIdx % brailleWaveTokens.length];
+        bWaveIdx++;
+      }
+    }, 90);
 
     async function fetchStatus() {
       try {
         const res = await fetch('/api/status');
         const data = await res.json();
         myNodeID = data.node_id;
-        document.getElementById('top-alias').textContent = data.alias + ' (UDP :' + data.listen_udp + ')';
+        myAlias = data.alias;
+
+        document.getElementById('ambient-device-label').textContent = data.alias + ' (' + data.short_id + ')';
         document.getElementById('my-node-id').textContent = data.node_id;
-        document.getElementById('key-node-address').textContent = data.node_id;
-        document.getElementById('key-fingerprint').textContent = data.short_id;
+        document.getElementById('keys-box-pub').textContent = data.node_id;
 
         document.getElementById('stat-sent').textContent = data.stats.packets_sent || 0;
         document.getElementById('stat-rcvd').textContent = data.stats.packets_received || 0;
         document.getElementById('stat-relayed').textContent = data.stats.packets_relayed || 0;
         document.getElementById('stat-peers').textContent = data.peer_count;
-        document.getElementById('peers-count-tag').textContent = data.peer_count + ' ACTIVE';
+        document.getElementById('peer-count-tag').textContent = data.peer_count + ' ACTIVE';
 
         updatePeers(data.peers);
       } catch (err) {
@@ -689,11 +1206,11 @@
 
     function updatePeers(peers) {
       const container = document.getElementById('peers-container');
-      const select = document.getElementById('chat-target');
-      const curVal = select.value;
+      const select = document.getElementById('chat-target-select');
+      const cur = select.value;
 
       if (!peers || peers.length === 0) {
-        container.innerHTML = '<div style="text-align:center; padding:1.5rem; color:#666; font-size:11.5px;">Beaconing on UDP:42069...<br>No peers in range yet.</div>';
+        container.innerHTML = '<div style="text-align:center; padding:1.5rem; color:var(--text-dim); font-size:11.5px;">Beaconing UDP 42069...<br>No remote peers in range.</div>';
         select.innerHTML = '<option value="broadcast">◈ Broadcast (Mesh)</option>';
         return;
       }
@@ -703,8 +1220,8 @@
 
       peers.forEach(p => {
         const div = document.createElement('div');
-        div.className = 'peer-row';
-        div.innerHTML = '<div><strong>' + escapeHtml(p.alias) + '</strong><br><span style="font-size:10px; color:#555;">' + p.short_id + ' • ' + p.endpoint + '</span></div><button style="padding:0.2rem 0.5rem; font-size:10.5px;" onclick="directChat(\'' + p.node_id + '\')">Chat</button>';
+        div.className = 'peer-card';
+        div.innerHTML = `<div><strong>${escapeHtml(p.alias)}</strong><br><span style="font-size:10px; color:var(--text-dim);">${p.short_id} • ${p.endpoint}</span></div><button style="padding:0.25rem 0.55rem; font-size:10.5px;" onclick="selectPeerTarget('${p.node_id}')">Chat</button>`;
         container.appendChild(div);
 
         const opt = document.createElement('option');
@@ -712,21 +1229,21 @@
         opt.textContent = p.alias + ' (' + p.short_id + ')';
         select.appendChild(opt);
       });
-      select.value = curVal;
+      select.value = cur;
     }
 
-    function directChat(id) {
-      document.getElementById('chat-target').value = id;
-      document.getElementById('chat-input').focus();
+    function selectPeerTarget(id) {
+      document.getElementById('chat-target-select').value = id;
+      document.getElementById('chat-msg-input').focus();
     }
 
-    async function sendChatMessage() {
-      const input = document.getElementById('chat-input');
+    async function sendFrameMessage() {
+      const input = document.getElementById('chat-msg-input');
       const text = input.value.trim();
       if (!text) return;
-      const target = document.getElementById('chat-target').value;
+      const target = document.getElementById('chat-target-select').value;
 
-      appendBubble(text, 'out', 'YOU -> ' + (target === 'broadcast' ? 'BROADCAST' : target.substring(0, 10) + '..'));
+      appendChat(text, 'out', 'YOU -> ' + (target === 'broadcast' ? 'BROADCAST' : target.substring(0, 10) + '..'));
       input.value = '';
 
       if (target === 'broadcast') {
@@ -745,30 +1262,31 @@
       fetchStatus();
     }
 
-    async function connectPeerManual() {
-      const ep = document.getElementById('manual-peer-ip').value.trim();
+    async function linkManualPeer() {
+      const ep = document.getElementById('manual-ip-input').value.trim();
       if (!ep) return;
       await fetch('/api/connect', {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({endpoint: ep})
       });
-      document.getElementById('manual-peer-ip').value = '';
+      document.getElementById('manual-ip-input').value = '';
       setTimeout(fetchStatus, 400);
     }
 
-    function appendBubble(content, type, meta) {
+    function appendChat(content, type, meta) {
+      const stream = document.getElementById('chat-stream');
       const b = document.createElement('div');
-      b.className = 'bubble ' + (type === 'out' ? 'bubble-out' : (type === 'onion' ? 'bubble-onion' : 'bubble-in'));
-      b.innerHTML = '<div>' + escapeHtml(content) + '</div><div class="bubble-meta"><span>' + escapeHtml(meta) + '</span><span>' + new Date().toLocaleTimeString() + '</span></div>';
-      chatStream.appendChild(b);
-      chatStream.scrollTop = chatStream.scrollHeight;
+      b.className = 'chat-bubble ' + (type === 'out' ? 'bubble-out' : 'bubble-in');
+      b.innerHTML = `<div>${escapeHtml(content)}</div><div class="bubble-meta"><span>${escapeHtml(meta)}</span><span>${new Date().toLocaleTimeString()}</span></div>`;
+      stream.appendChild(b);
+      stream.scrollTop = stream.scrollHeight;
     }
 
     function copyId() {
       if (!myNodeID) return;
       navigator.clipboard.writeText(myNodeID).then(() => {
-        alert('Copied Sovereign Node ID to clipboard: ' + myNodeID);
+        alert('Copied Sovereign Node ID:\n' + myNodeID);
       });
     }
 
@@ -776,147 +1294,108 @@
       return (str || '').replace(/[&<>'"]/g, tag => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[tag] || tag));
     }
 
-    // Server-Sent Events (SSE) Stream
-    function initSSE() {
-      const evtSource = new EventSource('/api/events');
-      evtSource.addEventListener('message', e => {
-        try {
-          const msg = JSON.parse(e.data);
-          const type = msg.is_onion ? 'onion' : 'in';
-          const meta = (msg.is_onion ? '🛡️ SHIELDED ONION' : msg.from_alias) + ' (' + msg.from_id.substring(0, 10) + '..)';
-          appendBubble(msg.content, type, meta);
-          // Also pass frame down into running app iframe if present!
-          const appIframe = document.getElementById('app-iframe');
-          if (appIframe && appIframe.contentWindow) {
-            appIframe.contentWindow.postMessage({
-              type: 'ZOTH_INCOMING_FRAME',
-              frame: msg
-            }, '*');
-          }
-          fetchStatus();
-        } catch (err) {
-          console.error(err);
-        }
-      });
-      evtSource.onerror = () => setTimeout(initSSE, 5000);
-    }
-
-    // ==========================================
-    // APPS RUNTIME & SANDBOX BRIDGE
-    // ==========================================
-    async function fetchApps() {
+    // =========================================================================
+    // APP DIRECTORY & CATALOG
+    // =========================================================================
+    async function fetchCatalog() {
       try {
         const res = await fetch('/api/apps');
         const apps = await res.json();
-        const grid = document.getElementById('apps-list-grid');
-        grid.innerHTML = '';
+        const container = document.getElementById('apps-catalog-container');
+        container.innerHTML = '';
 
         apps.forEach(app => {
           const card = document.createElement('div');
-          card.className = 'app-card';
+          card.className = 'card';
           card.innerHTML = `
-            <div class="app-header">
-              <div style="display:flex; align-items:center; gap:0.5rem;">
-                <div class="app-icon">${app.icon_braille || '◈'}</div>
+            <div class="card-header">
+              <div style="display:flex; align-items:center; gap:0.4rem;">
+                <span style="color:var(--neon-emerald);">${app.icon_braille || '◈'}</span>
                 <strong>${escapeHtml(app.name)}</strong>
               </div>
-              <span style="font-size:10px; color:#666;">v${app.version}</span>
+              <span style="font-size:10px; color:var(--text-dim);">v${app.version}</span>
             </div>
-            <p style="font-size:11.5px; color:#444; flex:1;">${escapeHtml(app.description)}</p>
-            <div style="font-size:10px; color:#666;">Author: ${escapeHtml(app.author)}</div>
-            <div style="display:flex; gap:0.35rem; margin-top:0.35rem;">
-              <button onclick="launchApp('${app.slug}', '${escapeHtml(app.name)}')" style="flex:1; font-size:11px;">◈ Launch</button>
-              ${app.slug !== 'welcome' ? `<button class="secondary" onclick="deleteApp('${app.slug}')" style="font-size:10px; padding:0.2rem 0.5rem;">✕</button>` : ''}
+            <p style="font-size:11.5px; color:var(--text-muted); flex:1;">${escapeHtml(app.description)}</p>
+            <div style="font-size:10.5px; font-family:var(--font-mono); color:var(--neon-cyan);">zoth://${app.slug}</div>
+            <div style="display:flex; gap:0.4rem; margin-top:0.4rem;">
+              <button class="primary" onclick="navigateTo('zoth://${app.slug}')" style="flex:1; font-size:11px;">◈ Open in Browser</button>
+              ${app.slug !== 'welcome' && app.slug !== 'storefront' ? `<button class="secondary" onclick="deleteAppCatalog('${app.slug}')" style="font-size:10px; padding:0.25rem 0.55rem;">✕</button>` : ''}
             </div>
           `;
-          grid.appendChild(card);
+          container.appendChild(card);
         });
       } catch (err) {
         console.error(err);
       }
     }
 
-    function launchApp(slug, name) {
-      document.getElementById('apps-catalog-view').style.display = 'none';
-      const runner = document.getElementById('app-runner-view');
-      runner.style.display = 'flex';
-      document.getElementById('running-app-title').textContent = name + ' (' + slug + ')';
-      const iframe = document.getElementById('app-iframe');
-      iframe.src = '/apps/' + slug + '/';
-
-      iframe.onload = () => {
-        iframe.contentWindow.postMessage({
-          type: 'ZOTH_AUTH_SUCCESS',
-          auth: {
-            device_pub: myNodeID,
-            node_id: myNodeID,
-            alias: document.getElementById('top-alias').textContent.split(' ')[0],
-            status: 'VERIFIED_SOVEREIGN_NODE'
-          }
-        }, '*');
-      };
-    }
-
-    function closeAppRunner() {
-      document.getElementById('app-runner-view').style.display = 'none';
-      document.getElementById('apps-catalog-view').style.display = 'block';
-      document.getElementById('app-iframe').src = 'about:blank';
-      fetchApps();
-    }
-
-    async function deleteApp(slug) {
+    async function deleteAppCatalog(slug) {
       if (!confirm('Delete app "' + slug + '"?')) return;
       await fetch('/api/apps/delete', {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({slug: slug})
       });
-      fetchApps();
+      fetchCatalog();
     }
 
-    // App Studio Functionality
-    function insertSnippet(type) {
-      const editor = document.getElementById('studio-code');
+    // =========================================================================
+    // UNCOMMON WEB DESIGN COMMODITIES & APP STUDIO INSERTIONS
+    // =========================================================================
+    function insertAsset(type) {
+      const editor = document.getElementById('studio-source');
       let snippet = '';
-      if (type === 'HEADER') {
-        snippet = '\nHEADER "◈ SOVEREIGN APPLICATION TITLE"\n';
-      } else if (type === 'DITHER') {
-        snippet = '\nDITHER_BANNER "░▒▓█ SOVEREIGN ASSET VAULT █▓▒░"\n';
-      } else if (type === 'PAY_LINK') {
-        snippet = '\nPAY_LINK "ZothNet Hardened Relay Node" "50 VLR" "Headless 1,280-byte Sphinx onion mixing binary"\n';
-      } else if (type === 'AMBIENT_AUTH') {
+      if (type === 'BRAILLE_TITLE') {
+        snippet = '\nHEADER "◈ SOVEREIGN APPLICATION TITLE // SECURE ZOTHNET APP"\n';
+      } else if (type === 'BAYER_DITHER') {
+        snippet = '\nDITHER_BANNER "░▒▓█ VERIFIED SOVEREIGN ASSET VAULT █▓▒░"\n';
+      } else if (type === 'LOCKED_PAY_LINK') {
+        snippet = '\nPAY_LINK "ZothNet Hardened Relay Node" "50 VLR" "Headless Sphinx onion mixing daemon"\n';
+      } else if (type === 'AMBIENT_AUTH_CARD') {
         snippet = '\nAMBIENT_DEVICE_AUTH\n';
-      } else if (type === 'GRID') {
-        snippet = '\nGRID(2)\n  ITEM "Sovereign Item 1" "25 VLR" "Air-gapped seedless recovery card"\n  ITEM "Sovereign Item 2" "50 VLR" "ESP32 autonomous UDP mesh beacon"\n';
-      } else if (type === 'RADAR') {
+      } else if (type === 'PRODUCT_GRID') {
+        snippet = '\nGRID(3)\n  ITEM "Encrypted Cold Seed Card" "25 VLR" "Air-gapped Ed25519 seedless recovery payload"\n  ITEM "Darknet Mesh Beacon Dongle" "75 VLR" "Autonomous ESP32 UDP beacon hardware"\n  ITEM "ZothOS-Lite Amnesic OS" "0 VLR" "958MB 1-Bit Monotone RAM-only OS"\n';
+      } else if (type === 'BRAILLE_OSCILLOSCOPE') {
         snippet = '\nBRAILLE_RADAR\n';
-      } else if (type === 'DIVIDER') {
+      } else if (type === 'ASCII_DIVIDER') {
         snippet = '\nDIVIDER\n';
+      } else if (type === 'COFFEE_FALLBACK') {
+        snippet = '\nCOFFEE_BUTTON\n';
       }
 
       const start = editor.selectionStart || editor.value.length;
       editor.value = editor.value.substring(0, start) + snippet + editor.value.substring(editor.selectionEnd || editor.value.length);
-      onEditorInput();
+      onStudioSourceChange();
     }
 
-    function onEditorInput() {
-      const code = document.getElementById('studio-code').value.trim();
-      const indicator = document.getElementById('lang-indicator');
+    function onStudioSourceChange() {
+      const code = document.getElementById('studio-source').value.trim();
+      const tag = document.getElementById('studio-mode-tag');
       if (code.startsWith('@app') || code.startsWith('@zml') || code.includes('HEADER') || code.includes('GRID')) {
-        indicator.textContent = 'MODE: ZML (ZOTH MARKUP) ACTIVE';
-        indicator.style.color = '#059669';
+        tag.textContent = 'MODE: ZML ACTIVE';
+        tag.style.color = '#00FFA3';
       } else {
-        indicator.textContent = 'MODE: RAW HTML/JS ACTIVE';
-        indicator.style.color = '#555';
+        tag.textContent = 'MODE: RAW HTML/JS ACTIVE';
+        tag.style.color = '#00E5FF';
       }
       updateStudioPreview();
     }
 
-    function loadZMLStorefrontTemplate() {
+    function updateStudioPreview() {
+      const raw = document.getElementById('studio-source').value;
+      const preview = document.getElementById('studio-preview-frame');
+      if (raw.trim().startsWith('@app') || raw.trim().startsWith('@zml') || raw.trim().includes('HEADER') || raw.trim().includes('GRID')) {
+        preview.srcdoc = compileZML(raw);
+      } else {
+        preview.srcdoc = raw;
+      }
+    }
+
+    function loadZMLTemplate() {
       document.getElementById('studio-slug').value = 'dispensary';
       document.getElementById('studio-name').value = 'Zero-Gas Sovereign Dispensary';
-      document.getElementById('studio-desc').value = 'Strict ZML Storefront: device authentication and immutable Vaelor L1 settlement';
-      document.getElementById('studio-code').value = `@app "Zero-Gas Sovereign Dispensary"
+      document.getElementById('studio-desc').value = 'ZML Sovereign Storefront with immutable Vaelor settlement';
+      document.getElementById('studio-source').value = `@app "Zero-Gas Sovereign Dispensary"
 @slug "dispensary"
 @desc "Autonomous merchant node running over ZothNet & Vaelor L1"
 
@@ -940,9 +1419,129 @@
   CART_BAR
   RECEIPT_BOX
 `;
-      onEditorInput();
+      onStudioSourceChange();
     }
 
+    function loadCalcTemplate() {
+      document.getElementById('studio-slug').value = 'mesh-calculator';
+      document.getElementById('studio-name').value = 'Cybernetic Mesh Calc';
+      document.getElementById('studio-desc').value = 'Tactile darknet calculator with live ZothSDK frame bridge';
+      document.getElementById('studio-source').value = `<!DOCTYPE html>
+<html>
+<head>
+  <style>
+    body { background: #0A0D15; color: #F1F5F9; font-family: ui-monospace, monospace; padding: 1.5rem; margin: 0; }
+    .calc { border: 1px solid #00FFA3; background: #0E1422; padding: 1rem; max-width: 300px; border-radius: 8px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
+    input { width: 100%; box-sizing: border-box; border: 1px solid #24324D; border-radius: 4px; padding: 0.6rem; font-size: 1.3rem; font-family: inherit; margin-bottom: 0.75rem; text-align: right; background: #06090F; color: #00FFA3; }
+    .keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.4rem; }
+    button { background: #162033; color: #FFF; border: 1px solid #25334D; border-radius: 4px; padding: 0.6rem; font-weight: 700; cursor: pointer; }
+    button:hover { background: #00FFA3; color: #000; border-color: #00FFA3; }
+  </style>
+</head>
+<body>
+  <div class="calc">
+    <div style="font-weight:700; font-size:12px; margin-bottom:0.6rem; color:#00E5FF;">◈ CYBERNETIC CALCULATOR</div>
+    <input type="text" id="disp" readonly value="0">
+    <div class="keys">
+      <button onclick="press('7')">7</button><button onclick="press('8')">8</button><button onclick="press('9')">9</button><button onclick="press('/')">/</button>
+      <button onclick="press('4')">4</button><button onclick="press('5')">5</button><button onclick="press('6')">6</button><button onclick="press('*')">*</button>
+      <button onclick="press('1')">1</button><button onclick="press('2')">2</button><button onclick="press('3')">3</button><button onclick="press('-')">-</button>
+      <button onclick="clr()">C</button><button onclick="press('0')">0</button><button onclick="calc()">=</button><button onclick="press('+')">+</button>
+    </div>
+  </div>
+  <script>
+    let exp = '';
+    function press(v) { exp += v; document.getElementById('disp').value = exp; }
+    function clr() { exp = ''; document.getElementById('disp').value = '0'; }
+    function calc() {
+      try {
+        exp = String(eval(exp));
+        document.getElementById('disp').value = exp;
+        window.parent.postMessage({type: 'ZOTH_BROADCAST', message: '[CALC RESULT] ' + exp}, '*');
+      } catch(e) { document.getElementById('disp').value = 'ERR'; exp = ''; }
+    }
+  ${'</' + 'script>'}
+</body>
+</html>`;
+      onStudioSourceChange();
+    }
+
+    // =========================================================================
+    // STRICT MERCHANT BUILDER ENGINE
+    // =========================================================================
+    let builderProducts = [
+      { name: 'Air-Gapped Cold Seed Card', price: 25, desc: 'Hardware seedless transaction authorization payload' },
+      { name: 'Darknet Mesh Beacon Dongle', price: 75, desc: 'ESP32 UDP beacon transmitter with battery backup' },
+      { name: 'ZothOS-Lite Amnesic OS', price: 0, desc: 'Free 958MB 1-Bit monotone RAM-only OS image' }
+    ];
+
+    function openStrictMerchantModal() {
+      renderBuilderProducts();
+      document.getElementById('strict-merchant-modal').style.display = 'flex';
+    }
+
+    function closeStrictMerchantModal() {
+      document.getElementById('strict-merchant-modal').style.display = 'none';
+    }
+
+    function renderBuilderProducts() {
+      const list = document.getElementById('builder-products-list');
+      list.innerHTML = '';
+      builderProducts.forEach((p, idx) => {
+        const row = document.createElement('div');
+        row.style.cssText = 'display:flex; gap:0.4rem; align-items:center;';
+        row.innerHTML = `
+          <input type="text" value="${escapeHtml(p.name)}" placeholder="Item Title" style="flex:2; font-size:11px;" onchange="builderProducts[${idx}].name=this.value">
+          <input type="number" value="${p.price}" placeholder="VLR" style="width:70px; font-size:11px;" onchange="builderProducts[${idx}].price=parseInt(this.value)||0">
+          <input type="text" value="${escapeHtml(p.desc)}" placeholder="Item Description" style="flex:3; font-size:11px;" onchange="builderProducts[${idx}].desc=this.value">
+          <button type="button" class="secondary" style="padding:0.25rem 0.5rem; font-size:10px;" onclick="removeBuilderProductRow(${idx})">✕</button>
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    function addBuilderProductRow() {
+      builderProducts.push({ name: 'New Sovereign Asset', price: 10, desc: 'Decentralized digital product' });
+      renderBuilderProducts();
+    }
+
+    function removeBuilderProductRow(idx) {
+      builderProducts.splice(idx, 1);
+      renderBuilderProducts();
+    }
+
+    function compileStrictStoreToStudio() {
+      const storeName = document.getElementById('builder-store-name').value.trim() || 'Sovereign Tech Emporium';
+      const storeSlug = document.getElementById('builder-store-slug').value.trim() || 'tech-emporium';
+      const storeTagline = document.getElementById('builder-store-tagline').value.trim() || 'Feeless Vaelor Settlement';
+
+      let zml = `@app "${storeName}"\n@slug "${storeSlug}"\n@desc "${storeTagline}"\n\n[VIEW]\n`;
+      zml += `  HEADER "◈ ${storeName.toUpperCase()} // STRICT VAELOR RAIL"\n`;
+      zml += `  AMBIENT_DEVICE_AUTH\n`;
+      zml += `  DITHER_BANNER "░▒▓█ 100% UNLOCKED • IMMUTABLE $0.00 GAS SETTLEMENT █▓▒░"\n`;
+      zml += `  BRAILLE_RADAR\n\n`;
+      zml += `  NOTICE "All checkout links are cryptographically locked to the host's Vaelor address. Zero payment processors."\n\n`;
+      zml += `  GRID(3)\n`;
+
+      builderProducts.forEach(p => {
+        zml += `    ITEM "${p.name}" "${p.price} VLR" "${p.desc}"\n`;
+      });
+
+      zml += `\n  DIVIDER\n  CART_BAR\n  RECEIPT_BOX\n`;
+
+      document.getElementById('studio-slug').value = storeSlug;
+      document.getElementById('studio-name').value = storeName;
+      document.getElementById('studio-desc').value = storeTagline;
+      document.getElementById('studio-source').value = zml;
+
+      closeStrictMerchantModal();
+      navigateTo('zoth://studio');
+      onStudioSourceChange();
+    }
+
+    // =========================================================================
+    // ZML COMPILER (Compiles Declarative ZML to Avant-Garde Dark HTML/JS)
+    // =========================================================================
     function compileZML(zml) {
       const lines = zml.split('\n');
       let html = '';
@@ -958,42 +1557,44 @@
           if (m) title = m[1];
         } else if (line.startsWith('HEADER')) {
           const m = line.match(/HEADER\s+"([^"]+)"/);
-          if (m) html += '<header style="border-bottom:2px solid #000; padding-bottom:0.75rem; margin-bottom:1rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;"><div><h1 style="margin:0; font-size:1.15rem; font-weight:800;">' + m[1] + '</h1></div><div id="auth-box"><span style="background:#EFEFEB; border:1px solid #000; padding:0.3rem 0.6rem; font-size:11px; font-weight:700;">● VERIFYING DEVICE...</span></div></header>';
+          if (m) html += '<header style="border-bottom:1px solid #24324D; padding-bottom:0.75rem; margin-bottom:1rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;"><div><h1 style="margin:0; font-size:1.15rem; font-weight:800; color:#00FFA3;">' + m[1] + '</h1></div><div id="auth-box"><span style="background:#0D1424; border:1px solid #24324D; border-radius:4px; padding:0.35rem 0.65rem; font-size:11px; font-weight:700; color:#8E9FB8;">● VERIFYING DEVICE KEY...</span></div></header>';
         } else if (line === 'AMBIENT_DEVICE_AUTH' || line === 'AUTH_BADGE') {
-          html += '<div style="background:#EFEFEB; border:1px solid #000; padding:0.45rem 0.75rem; margin-bottom:1rem; font-size:11.5px; display:flex; justify-content:space-between; align-items:center;"><div><strong>☵ DEVICE SOVEREIGN PASS:</strong> <span id="ambient-id-txt">Detecting ZothNet connection...</span></div><span style="font-size:10px; font-weight:800; background:#000; color:#FFF; padding:0.15rem 0.4rem;">ZERO SIGNUP REQUIRED</span></div>';
+          html += '<div style="background:#0D1424; border:1px solid #24324D; border-radius:6px; padding:0.6rem 0.85rem; margin-bottom:1rem; font-size:11.5px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;"><div><strong style="color:#00E5FF;">☵ SOVEREIGN PASSPORT:</strong> <span id="ambient-id-txt" style="color:#F1F5F9;">Detecting ZothNet node...</span></div><span style="font-size:10px; font-weight:800; background:rgba(0, 255, 163, 0.15); border:1px solid #00FFA3; color:#00FFA3; border-radius:4px; padding:0.2rem 0.5rem;">AMBIENT AUTH ACTIVE</span></div>';
         } else if (line.startsWith('DITHER_BANNER')) {
           const m = line.match(/DITHER_BANNER\s+"([^"]+)"/);
-          if (m) html += '<div style="background:#EFEFEB; border:2px solid #000; padding:0.6rem 1rem; margin-bottom:1rem; font-weight:800; letter-spacing:0.05em; text-align:center;">' + m[1] + '</div>';
+          if (m) html += '<div style="background:#080C14; border:1px solid #24324D; border-radius:6px; padding:0.65rem 1rem; margin-bottom:1rem; font-weight:800; letter-spacing:0.06em; text-align:center; color:#00FFA3;">' + m[1] + '</div>';
         } else if (line === 'BRAILLE_RADAR') {
-          html += '<div style="background:#000; color:#FFF; padding:0.65rem 0.85rem; border:2px solid #000; margin-bottom:1rem; font-family:ui-monospace, monospace;"><div style="font-size:9.5px; color:#888; margin-bottom:0.25rem;">[ ⌬ SOVEREIGN MESH BRAILLE TELEMETRY // 60FPS WAVEFORM ]</div><div id="radar-wave" style="font-size:15px; letter-spacing:0.25em; color:#FFF;">⣿⣷⣯⣟⡿⢿⣻⣽⣾⣷⣯⣟⡿</div></div>';
+          html += '<div style="background:#06090F; color:#FFF; padding:0.75rem 1rem; border:1px solid #24324D; border-radius:6px; margin-bottom:1rem; font-family:ui-monospace, monospace;"><div style="font-size:9.5px; color:#54657E; margin-bottom:0.35rem;">[ ⌬ SOVEREIGN MESH BRAILLE TELEMETRY // 60FPS WAVEFORM ]</div><div id="radar-wave" style="font-size:16px; letter-spacing:0.25em; color:#00FFA3; text-shadow:0 0 8px rgba(0,255,163,0.4);">⣿⣷⣯⣟⡿⢿⣻⣽⣾⣷⣯⣟⡿</div></div>';
         } else if (line.startsWith('NOTICE')) {
           const m = line.match(/NOTICE\s+"([^"]+)"/);
-          if (m) html += '<div style="background:#EFEFEB; border:1px solid #000; padding:0.6rem; margin-bottom:1rem; font-size:12px;"><strong>IMMUTABLE RULE:</strong> ' + m[1] + '</div>';
+          if (m) html += '<div style="background:#0D1424; border:1px solid #24324D; border-radius:6px; padding:0.65rem; margin-bottom:1rem; font-size:12px; color:#8E9FB8;"><strong style="color:#FFB800;">IMMUTABLE PROTOCOL:</strong> ' + m[1] + '</div>';
         } else if (line === 'DIVIDER') {
           if (inGrid) { html += '</div>'; inGrid = false; }
-          html += '<div style="color:#000; margin:1rem 0; font-size:11px; overflow:hidden;">══════════════════════════════════════════════════════════════════════════════</div>';
+          html += '<div style="color:#24324D; margin:1rem 0; font-size:11px; overflow:hidden;">══════════════════════════════════════════════════════════════════════════════════════════════</div>';
         } else if (line.startsWith('GRID')) {
           if (inGrid) html += '</div>';
-          html += '<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:0.75rem; margin-bottom:1.5rem;">';
+          html += '<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:0.85rem; margin-bottom:1.5rem;">';
           inGrid = true;
         } else if (line.startsWith('PAY_LINK')) {
           if (inGrid) { html += '</div>'; inGrid = false; }
           const parts = line.match(/PAY_LINK\s+"([^"]+)"\s+"([^"]+)"\s+"([^"]+)"/);
           if (parts) {
             const numPrice = parseInt(parts[2]) || 0;
-            html += '<div style="border:2px solid #000; background:#FFF; padding:0.85rem; box-shadow:3px 3px 0 #000; margin-bottom:1rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;"><div><div style="font-size:10px; color:#555;">◈ IMMUTABLE DIRECT PAY LINK</div><strong style="font-size:13px;">' + parts[1] + '</strong><br><span style="font-size:11.5px; color:#333;">' + parts[3] + '</span></div><div style="display:flex; align-items:center; gap:0.75rem;"><span style="font-size:1.15rem; font-weight:900;">' + parts[2] + '</span><button onclick="instantBuy(\'' + parts[1] + '\', ' + numPrice + ')">◈ Buy with Vaelor</button></div></div>';
+            html += '<div style="border:1px solid #24324D; border-radius:8px; background:#0E1422; padding:1rem; box-shadow:0 4px 12px rgba(0,0,0,0.4); margin-bottom:1rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.6rem;"><div><div style="font-size:10px; color:#00E5FF;">◈ IMMUTABLE DIRECT PAY LINK</div><strong style="font-size:13.5px; color:#F1F5F9;">' + parts[1] + '</strong><br><span style="font-size:11.5px; color:#8E9FB8;">' + parts[3] + '</span></div><div style="display:flex; align-items:center; gap:0.85rem;"><span style="font-size:1.2rem; font-weight:900; color:#00FFA3;">' + parts[2] + '</span><button onclick="instantBuy(\'' + parts[1] + '\', ' + numPrice + ')" style="background:linear-gradient(135deg, rgba(0,255,163,0.2), rgba(0,229,255,0.2)); border:1px solid #00FFA3; color:#00FFA3; border-radius:6px; padding:0.5rem 0.85rem; font-weight:700; cursor:pointer;">◈ Settle with Vaelor</button></div></div>';
           }
         } else if (line.startsWith('ITEM') || line.startsWith('PRODUCT')) {
           const parts = line.match(/(?:ITEM|PRODUCT)\s+"([^"]+)"\s+"([^"]+)"\s+"([^"]+)"/);
           if (parts) {
             const numPrice = parseInt(parts[2]) || 0;
-            html += '<div style="border:2px solid #000; background:#FFF; padding:0.85rem; box-shadow:2px 2px 0 #000; display:flex; flex-direction:column; gap:0.5rem;"><div style="font-size:10px; color:#666;">SOVEREIGN ASSET</div><h3 style="margin:0; font-size:13px; font-weight:700;">' + parts[1] + '</h3><p style="font-size:11.5px; color:#333; flex:1;">' + parts[3] + '</p><div style="font-size:1.1rem; font-weight:900;">' + parts[2] + '</div><button onclick="addToCart(\'' + parts[1] + '\', ' + numPrice + ')">+ Add to Cart</button></div>';
+            html += '<div style="border:1px solid #24324D; border-radius:8px; background:#0E1422; padding:1rem; display:flex; flex-direction:column; gap:0.6rem;"><div style="font-size:10px; color:#54657E; font-weight:700;">SOVEREIGN ASSET</div><h3 style="margin:0; font-size:13.5px; font-weight:700; color:#F1F5F9;">' + parts[1] + '</h3><p style="font-size:11.5px; color:#8E9FB8; flex:1;">' + parts[3] + '</p><div style="font-size:1.2rem; font-weight:900; color:#00FFA3;">' + parts[2] + '</div><button onclick="addToCart(\'' + parts[1] + '\', ' + numPrice + ')" style="background:#162033; border:1px solid #25334D; color:#FFF; border-radius:6px; padding:0.45rem 0.75rem; font-weight:700; cursor:pointer;">+ Add to Cart</button></div>';
           }
         } else if (line === 'CART_BAR') {
           if (inGrid) { html += '</div>'; inGrid = false; }
-          html += '<div style="border-top:2px solid #000; padding-top:1rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;"><div><span>CART: </span><strong id="cart-count">0 items</strong> • TOTAL: <strong id="cart-total">0 ◈ VLR</strong></div><div style="display:flex; gap:0.4rem;"><button class="secondary" onclick="clearCart()">Clear</button><button onclick="checkoutVaelor()">◈ Settle with Vaelor L1</button><button onclick="checkoutStripe()">☕ Stripe Rail</button></div></div>';
+          html += '<div style="border-top:1px solid #24324D; padding-top:1rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.6rem;"><div><span style="color:#8E9FB8;">CART: </span><strong id="cart-count" style="color:#FFF;">0 items</strong> • TOTAL: <strong id="cart-total" style="color:#00FFA3;">0 ◈ VLR</strong></div><div style="display:flex; gap:0.5rem;"><button onclick="clearCart()" style="background:#162033; border:1px solid #25334D; color:#8E9FB8; border-radius:6px; padding:0.45rem 0.75rem; cursor:pointer;">Clear</button><button onclick="checkoutVaelor()" style="background:linear-gradient(135deg, rgba(0,255,163,0.2), rgba(0,229,255,0.2)); border:1px solid #00FFA3; color:#00FFA3; border-radius:6px; padding:0.45rem 0.85rem; font-weight:700; cursor:pointer;">◈ Settle with Vaelor L1</button><button onclick="checkoutStripe()" style="background:#162033; border:1px solid #25334D; color:#FFB800; border-radius:6px; padding:0.45rem 0.75rem; cursor:pointer;">☕ Stripe Rail</button></div></div>';
         } else if (line === 'RECEIPT_BOX') {
-          html += '<div id="receipt-box" style="margin-top:1rem; background:#EFEFEB; border:2px solid #000; padding:0.75rem; font-size:11px; display:none;"><strong>◈ CRYPTOGRAPHIC SETTLEMENT RECEIPT</strong><br><span id="receipt-details"></span></div>';
+          html += '<div id="receipt-box" style="margin-top:1rem; background:#080C14; border:1px solid #00FFA3; border-radius:8px; padding:0.85rem; font-size:11.5px; display:none; color:#E2E8F0;"><strong style="color:#00FFA3;">◈ CRYPTOGRAPHIC SETTLEMENT RECEIPT (VAELOR L1)</strong><br><span id="receipt-details"></span></div>';
+        } else if (line === 'COFFEE_BUTTON') {
+          html += '<div style="margin-top:1rem; text-align:center;"><button onclick="checkoutStripe()" style="background:#162033; border:1px solid #FFB800; color:#FFB800; border-radius:6px; padding:0.5rem 1rem; cursor:pointer; font-weight:700;">☕ Buy Us a Coffee (Stripe Direct)</button></div>';
         }
       }
       if (inGrid) html += '</div>';
@@ -1004,12 +1605,10 @@
   <meta charset="UTF-8">
   <title>${title}</title>
   <style>
-    body { background: #F7F7F4; color: #000; font-family: ui-monospace, monospace; padding: 1.25rem; margin: 0; font-size: 13px; line-height: 1.45; }
-    .wrapper { max-width: 780px; margin: 0 auto; border: 2px solid #000; background: #FFF; padding: 1.25rem; box-shadow: 4px 4px 0 #000; }
-    button { background: #000; color: #FFF; border: 2px solid #000; padding: 0.45rem 0.85rem; font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer; box-shadow: 2px 2px 0 #000; }
-    button:hover { background: #333; }
-    button.secondary { background: #FFF; color: #000; }
-    button.secondary:hover { background: #EFEFEB; }
+    body { background: #0A0E17; color: #F1F5F9; font-family: ui-monospace, 'JetBrains Mono', monospace; padding: 1.25rem; margin: 0; font-size: 13px; line-height: 1.5; }
+    .wrapper { max-width: 820px; margin: 0 auto; border: 1px solid #24324D; border-radius: 10px; background: #0E131E; padding: 1.25rem; box-shadow: 0 15px 35px rgba(0,0,0,0.6); }
+    button:hover { filter: brightness(1.15); }
+    code { font-family: inherit; color: #00FFA3; }
   </style>
 </head>
 <body>
@@ -1018,7 +1617,6 @@
     let currentAuth = null;
     let cart = [];
 
-    // Ambient Device Sign-In (Auto-login without user clicks)
     window.addEventListener('message', (e) => {
       if (e.data && e.data.type === 'ZOTH_AUTH_SUCCESS') {
         currentAuth = e.data.auth;
@@ -1029,7 +1627,7 @@
     function renderAuth() {
       if (!currentAuth) return;
       const b = document.getElementById('auth-box');
-      if (b) b.innerHTML = '<span style="background:#EFEFEB; border:1px solid #000; padding:0.3rem 0.6rem; font-size:11px; font-weight:700;">● VERIFIED: ' + currentAuth.node_id.substring(0, 12) + '.. (' + (currentAuth.alias || 'node') + ')</span>';
+      if (b) b.innerHTML = '<span style="background:rgba(0,255,163,0.12); border:1px solid #00FFA3; color:#00FFA3; border-radius:4px; padding:0.35rem 0.65rem; font-size:11px; font-weight:700;">● VERIFIED: ' + currentAuth.node_id.substring(0, 14) + '.. (' + (currentAuth.alias || 'node') + ')</span>';
       const a = document.getElementById('ambient-id-txt');
       if (a) a.innerHTML = '<code>' + currentAuth.node_id + '</code>';
     }
@@ -1055,14 +1653,13 @@
       } catch(e) { }
     }
 
-    // Braille Radar Animation
     const bPhases = ['⣿⣷⣯⣟⡿⢿⣻⣽', '⣾⣽⣻⢿⡿⣟⣯⣿', '⣟⣯⣿⣷⣽⣻⢿⡿', '⢿⡿⣟⣯⣿⣷⣽⣻'];
     let bCount = 0;
     setInterval(() => {
       const rw = document.getElementById('radar-wave');
       if (rw) rw.textContent = bPhases[bCount % bPhases.length] + bPhases[(bCount + 1) % bPhases.length];
       bCount++;
-    }, 120);
+    }, 100);
 
     function addToCart(t, p) { cart.push({title: t, price: p}); updateCart(); }
     function clearCart() { cart = []; updateCart(); document.getElementById('receipt-box').style.display = 'none'; }
@@ -1087,11 +1684,11 @@
       const hash = 'vlr_' + Math.random().toString(16).substring(2, 14) + Math.random().toString(16).substring(2, 14);
       const buyer = currentAuth ? currentAuth.node_id : 'zoth:self-node';
 
-      d.innerHTML = 'Settlement Status: <strong style="color:#059669;">CONFIRMED (Sub-20ms DAG Finality)</strong><br>' +
-        'Buyer Device ID: <code>' + buyer + '</code><br>' +
+      d.innerHTML = 'Settlement Status: <strong style="color:#00FFA3;">CONFIRMED (Sub-20ms DAG Finality)</strong><br>' +
+        'Buyer Sovereign Device: <code>' + buyer + '</code><br>' +
         'Merchant VLR Address: <code>vlr_host_immutable_settlement</code><br>' +
         'Total Debited: <strong>' + total + ' ◈ VLR ($0.00 Gas Fee)</strong><br>' +
-        'DAG Transaction Hash: <code>' + hash + '</code><br>' +
+        'DAG Tx Hash: <code>' + hash + '</code><br>' +
         'Timestamp: ' + new Date().toISOString();
       r.style.display = 'block';
 
@@ -1109,74 +1706,20 @@
 </html>`;
     }
 
-    function loadStarterTemplate() {
-      document.getElementById('studio-slug').value = 'mesh-calculator';
-      document.getElementById('studio-name').value = 'Monotone Mesh Calc';
-      document.getElementById('studio-desc').value = 'Tactile 1-Bit darknet calculator with ZothSDK bridge';
-      document.getElementById('studio-code').value = `<!DOCTYPE html>
-<html>
-<head>
-  <style>
-    body { background: #F7F7F4; color: #000; font-family: ui-monospace, monospace; padding: 1.5rem; }
-    .calc { border: 2px solid #000; background: #FFF; padding: 1rem; max-width: 300px; box-shadow: 4px 4px 0 #000; }
-    input { width: 100%; box-sizing: border-box; border: 2px solid #000; padding: 0.5rem; font-size: 1.2rem; font-family: inherit; margin-bottom: 0.5rem; text-align: right; }
-    .keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.35rem; }
-    button { background: #EFEFEB; color: #000; border: 2px solid #000; padding: 0.5rem; font-weight: 700; cursor: pointer; }
-    button:hover { background: #000; color: #FFF; }
-  </style>
-</head>
-<body>
-  <div class="calc">
-    <div style="font-weight:700; font-size:12px; margin-bottom:0.5rem;">◈ MONOTONE CALCULATOR</div>
-    <input type="text" id="disp" readonly value="0">
-    <div class="keys">
-      <button onclick="press('7')">7</button><button onclick="press('8')">8</button><button onclick="press('9')">9</button><button onclick="press('/')">/</button>
-      <button onclick="press('4')">4</button><button onclick="press('5')">5</button><button onclick="press('6')">6</button><button onclick="press('*')">*</button>
-      <button onclick="press('1')">1</button><button onclick="press('2')">2</button><button onclick="press('3')">3</button><button onclick="press('-')">-</button>
-      <button onclick="clr()">C</button><button onclick="press('0')">0</button><button onclick="calc()">=</button><button onclick="press('+')">+</button>
-    </div>
-  </div>
-  <script>
-    let exp = '';
-    function press(v) { exp += v; document.getElementById('disp').value = exp; }
-    function clr() { exp = ''; document.getElementById('disp').value = '0'; }
-    function calc() {
-      try {
-        exp = String(eval(exp));
-        document.getElementById('disp').value = exp;
-        window.parent.postMessage({type: 'ZOTH_BROADCAST', message: '[CALC RESULT] ' + exp}, '*');
-      } catch(e) { document.getElementById('disp').value = 'ERR'; exp = ''; }
-    }
-  ${'</' + 'script>'}
-</body>
-</html>`;
-      onEditorInput();
-    }
-
-    function updateStudioPreview() {
-      const raw = document.getElementById('studio-code').value;
-      const preview = document.getElementById('studio-preview-iframe');
-      if (raw.trim().startsWith('@app') || raw.trim().startsWith('@zml') || raw.trim().startsWith('[VIEW]')) {
-        preview.srcdoc = compileZML(raw);
-      } else {
-        preview.srcdoc = raw;
-      }
-    }
-
-    async function publishApp() {
+    async function publishStudioApp() {
       const slug = document.getElementById('studio-slug').value.trim();
       const name = document.getElementById('studio-name').value.trim();
       const desc = document.getElementById('studio-desc').value.trim();
-      const rawCode = document.getElementById('studio-code').value;
+      const raw = document.getElementById('studio-source').value;
 
-      if (!slug || !name || !rawCode) {
-        alert('Please fill in app slug, name, and code.');
+      if (!slug || !name || !raw) {
+        alert('Please fill in app-slug, Name, and code.');
         return;
       }
 
-      let contentToSave = rawCode;
-      if (rawCode.trim().startsWith('@app') || rawCode.trim().startsWith('@zml') || rawCode.trim().startsWith('[VIEW]')) {
-        contentToSave = compileZML(rawCode);
+      let contentToSave = raw;
+      if (raw.trim().startsWith('@app') || raw.trim().startsWith('@zml') || raw.trim().includes('HEADER') || raw.trim().includes('GRID')) {
+        contentToSave = compileZML(raw);
       }
 
       const res = await fetch('/api/apps/save', {
@@ -1191,21 +1734,24 @@
       });
 
       if (res.ok) {
-        alert('◈ App "' + name + '" successfully compiled and served on ZothNet!');
-        switchTab('apps');
+        alert('◈ Published to ZothNet: zoth://' + slug);
+        navigateTo('zoth://' + slug);
       } else {
         alert('Failed to publish app');
       }
     }
 
-    // Bidirectional ZothSDK Sandbox Bridge Listener
+    // =========================================================================
+    // BIDIRECTIONAL ZOTHSDK RUNTIME & EVENT BUS
+    // =========================================================================
     window.addEventListener('message', async (e) => {
       if (!e.data || !e.data.type) return;
+
       if (e.data.type === 'ZOTH_PING') {
-        appendBubble('◈ ZothApp triggered mesh ping broadcast', 'out', 'APP RUNTIME');
+        appendChat('◈ ZothApp pinged mesh', 'out', 'APP RUNTIME');
       } else if (e.data.type === 'ZOTH_BROADCAST') {
         const text = e.data.message;
-        appendBubble(text, 'out', 'APP -> BROADCAST');
+        appendChat(text, 'out', 'APP -> BROADCAST');
         await fetch('/api/broadcast', {
           method: 'POST',
           headers: {'Content-Type': 'application/json'},
@@ -1214,7 +1760,7 @@
         fetchStatus();
       } else if (e.data.type === 'ZOTH_SEND_MESSAGE') {
         const {destId, payload} = e.data;
-        appendBubble(payload, 'out', 'APP -> ' + destId.substring(0, 10) + '..');
+        appendChat(payload, 'out', 'APP -> ' + destId.substring(0, 10) + '..');
         await fetch('/api/send', {
           method: 'POST',
           headers: {'Content-Type': 'application/json'},
@@ -1241,17 +1787,49 @@
               auth: signed
             }, '*');
           }
-        } catch(err) {
-          console.error('Parent auth bridge error:', err);
+        } catch (err) {
+          console.error(err);
         }
       }
     });
 
-    // Boot
+    // Server-Sent Events (SSE) Mesh Listener
+    function initSSE() {
+      const evtSource = new EventSource('/api/events');
+      evtSource.addEventListener('message', e => {
+        try {
+          const msg = JSON.parse(e.data);
+          const type = msg.is_onion ? 'onion' : 'in';
+          const meta = (msg.is_onion ? '🛡️ SPHINX ONION' : msg.from_alias) + ' (' + msg.from_id.substring(0, 10) + '..)';
+          appendChat(msg.content, type, meta);
+
+          // Pass down to any active sandboxed app frame
+          const activeFrames = [
+            document.getElementById('storefront-iframe'),
+            document.getElementById('custom-app-frame'),
+            document.getElementById('studio-preview-frame')
+          ];
+          activeFrames.forEach(f => {
+            if (f && f.contentWindow) {
+              f.contentWindow.postMessage({
+                type: 'ZOTH_INCOMING_FRAME',
+                frame: msg
+              }, '*');
+            }
+          });
+          fetchStatus();
+        } catch (err) {
+          console.error(err);
+        }
+      });
+      evtSource.onerror = () => setTimeout(initSSE, 5000);
+    }
+
+    // Initialize
     fetchStatus();
     setInterval(fetchStatus, 3000);
     initSSE();
-    loadStarterTemplate();
+    loadZMLTemplate();
   </script>
 </body>
 </html>

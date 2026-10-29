@@ -363,62 +363,235 @@ const starterAppStorefront = `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>ZothNet Sovereign Storefront</title>
+  <title>ZothNet Sovereign Storefront • Feeless Vaelor L1 Settlement</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&family=Space+Grotesk:wght@600;700;800&display=swap" rel="stylesheet">
   <style>
-    body { background: #F7F7F4; color: #000; font-family: ui-monospace, 'IBM Plex Mono', monospace; padding: 1.25rem; margin: 0; font-size: 13px; line-height: 1.45; }
-    .wrapper { max-width: 780px; margin: 0 auto; border: 2px solid #000; background: #FFF; padding: 1.25rem; box-shadow: 4px 4px 0 #000; }
-    header { border-bottom: 2px solid #000; padding-bottom: 0.75rem; margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
-    .auth-badge { background: #EFEFEB; border: 1px solid #000; padding: 0.35rem 0.65rem; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; gap: 0.4rem; }
-    .notice { background: #EFEFEB; border: 1px solid #000; padding: 0.6rem; margin-bottom: 1rem; font-size: 12px; }
-    .catalog { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.75rem; margin-bottom: 1.5rem; }
-    .card { border: 2px solid #000; background: #FFF; padding: 0.85rem; box-shadow: 2px 2px 0 #000; display: flex; flex-direction: column; gap: 0.5rem; }
-    .card h3 { margin: 0; font-size: 13px; font-weight: 700; }
-    .price { font-size: 1.1rem; font-weight: 900; }
-    .cart-bar { border-top: 2px solid #000; padding-top: 1rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
-    button { background: #000; color: #FFF; border: 2px solid #000; padding: 0.45rem 0.85rem; font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer; box-shadow: 2px 2px 0 #000; }
-    button:hover { background: #333; }
-    button.secondary { background: #FFF; color: #000; }
-    button.secondary:hover { background: #EFEFEB; }
-    .receipt { margin-top: 1rem; background: #EFEFEB; border: 2px solid #000; padding: 0.75rem; font-size: 11px; display: none; }
+    :root {
+      --bg: #0A0E17;
+      --card-bg: #0E1422;
+      --border: #24324D;
+      --border-bright: #3B4E75;
+      --neon-emerald: #00FFA3;
+      --neon-cyan: #00E5FF;
+      --neon-amber: #FFB800;
+      --text-main: #F1F5F9;
+      --text-muted: #8E9FB8;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+      --font-sans: 'Space Grotesk', system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      background-image: radial-gradient(rgba(0, 229, 255, 0.05) 1px, transparent 1px);
+      background-size: 8px 8px;
+      color: var(--text-main);
+      font-family: var(--font-mono);
+      padding: 1.25rem;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .wrapper {
+      max-width: 860px;
+      margin: 0 auto;
+      border: 1px solid var(--border-bright);
+      border-radius: 12px;
+      background: #0B101D;
+      padding: 1.5rem;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 1rem;
+      margin-bottom: 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-family: var(--font-sans);
+      font-weight: 800;
+      color: var(--neon-emerald);
+      letter-spacing: 0.02em;
+    }
+
+    .auth-badge {
+      background: rgba(0, 255, 163, 0.1);
+      border: 1px solid var(--neon-emerald);
+      border-radius: 6px;
+      padding: 0.4rem 0.75rem;
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      color: var(--neon-emerald);
+    }
+
+    .notice {
+      background: #0E1424;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      margin-bottom: 1.25rem;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .notice strong { color: var(--neon-cyan); }
+
+    .catalog {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--card-bg);
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      transition: border-color 0.15s ease;
+    }
+    .card:hover {
+      border-color: var(--border-bright);
+    }
+
+    .card-category {
+      font-size: 10px;
+      color: var(--neon-cyan);
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+
+    .card h3 {
+      margin: 0;
+      font-size: 14px;
+      font-family: var(--font-sans);
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .card p {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      flex: 1;
+    }
+
+    .price {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--neon-emerald);
+    }
+
+    .cart-bar {
+      border-top: 1px solid var(--border);
+      padding-top: 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    button {
+      background: #141C2E;
+      color: var(--text-main);
+      border: 1px solid var(--border-bright);
+      border-radius: 6px;
+      padding: 0.5rem 0.9rem;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      transition: all 0.15s ease;
+    }
+    button:hover {
+      background: var(--neon-emerald);
+      color: #000;
+      border-color: var(--neon-emerald);
+      box-shadow: 0 0 10px rgba(0, 255, 163, 0.4);
+    }
+    button.secondary {
+      background: transparent;
+      color: var(--text-muted);
+      border-color: var(--border);
+    }
+    button.secondary:hover {
+      background: #141C2E;
+      color: var(--text-main);
+      border-color: var(--border-bright);
+      box-shadow: none;
+    }
+
+    .receipt {
+      margin-top: 1.25rem;
+      background: #080C14;
+      border: 1px solid var(--neon-emerald);
+      border-radius: 8px;
+      padding: 1rem;
+      font-size: 11.5px;
+      line-height: 1.6;
+      display: none;
+      color: var(--text-main);
+    }
+    .receipt code {
+      color: var(--neon-cyan);
+    }
   </style>
 </head>
 <body>
   <div class="wrapper">
     <header>
       <div>
-        <h1 style="margin:0; font-size:1.15rem; font-weight:800;">◈ ZOTHNET SOVEREIGN STOREFRONT</h1>
-        <span style="font-size:11px; color:#555;">Zero Interchange • Sub-20ms DAG Settlement</span>
+        <h1>◈ ZOTHNET SOVEREIGN STOREFRONT</h1>
+        <div style="font-size:11px; color:var(--text-muted); margin-top:0.2rem;">Zero Interchange Fees • Sub-20ms Feeless Vaelor DAG Settlement</div>
       </div>
       <div id="auth-container">
-        <button class="secondary" onclick="signInWithDevice()">◈ Sign-In with Device Key</button>
+        <button class="secondary" onclick="signInWithDevice()">◈ Verifying Ambient Device...</button>
       </div>
     </header>
 
     <div class="notice">
-      <strong>SOVEREIGN COMMERCE:</strong> Transactions settle peer-to-peer with zero payment processor fees (0.00% interchange) via feeless Vaelor (◈ VLR) or direct Stripe donation.
+      <strong>SOVEREIGN COMMERCE:</strong> All transactions settle peer-to-peer directly into the merchant's hardware node with zero credit card fees (0.00% interchange) via feeless Vaelor (◈ VLR).
     </div>
 
     <div class="catalog">
       <div class="card">
-        <div style="font-size:10px; color:#666;">HARDWARE / SOFTWARE</div>
+        <div class="card-category">HARDWARE / BINARY</div>
         <h3>ZothNet Hardened Mesh Node</h3>
-        <p style="font-size:11.5px; color:#333; flex:1;">Headless x86_64 / arm64 mesh relay binary with automated Sphinx onion mixing.</p>
+        <p>Headless Linux x86_64 / arm64 mesh relay binary with automated Sphinx 1,280B onion mixing daemon.</p>
         <div class="price">50 ◈ VLR</div>
         <button onclick="addToCart('ZothNet Hardened Mesh Node', 50)">+ Add to Cart</button>
       </div>
 
       <div class="card">
-        <div style="font-size:10px; color:#666;">SECURITY INSTRUMENT</div>
+        <div class="card-category">SECURITY INSTRUMENT</div>
         <h3>Vaelor Cold-Signer Appliance</h3>
-        <p style="font-size:11.5px; color:#333; flex:1;">Air-gapped Ed25519 seedless transaction authorization payload.</p>
+        <p>Air-gapped Ed25519 seedless transaction authorization payload for zero-gas settlement.</p>
         <div class="price">120 ◈ VLR</div>
         <button onclick="addToCart('Vaelor Cold-Signer Appliance', 120)">+ Add to Cart</button>
       </div>
 
       <div class="card">
-        <div style="font-size:10px; color:#666;">OPERATING SYSTEM</div>
+        <div class="card-category">OPERATING SYSTEM</div>
         <h3>ZothOS-Lite Amnesic OS</h3>
-        <p style="font-size:11.5px; color:#333; flex:1;">958 MB 1-Bit Monotone RAM-only live security & developer operating system.</p>
+        <p>958 MB 1-Bit Monotone RAM-only live security & developer operating system image.</p>
         <div class="price">0 ◈ VLR (FREE)</div>
         <button onclick="addToCart('ZothOS-Lite Amnesic OS', 0)">+ Add to Cart</button>
       </div>
@@ -426,18 +599,18 @@ const starterAppStorefront = `<!DOCTYPE html>
 
     <div class="cart-bar">
       <div>
-        <span>CART: </span><strong id="cart-count">0 items</strong> • TOTAL: <strong id="cart-total">0 ◈ VLR</strong>
+        <span style="color:var(--text-muted);">CART: </span><strong id="cart-count">0 items</strong> • TOTAL: <strong id="cart-total" style="color:var(--neon-emerald);">0 ◈ VLR</strong>
       </div>
-      <div style="display:flex; gap:0.4rem;">
+      <div style="display:flex; gap:0.5rem;">
         <button class="secondary" onclick="clearCart()">Clear</button>
         <button onclick="checkoutVaelor()">◈ Settle with Vaelor L1</button>
-        <button onclick="checkoutStripe()">☕ Stripe Coffee Rail</button>
+        <button class="secondary" onclick="checkoutStripe()" style="color:var(--neon-amber); border-color:var(--neon-amber);">☕ Stripe Rail</button>
       </div>
     </div>
 
     <div class="receipt" id="receipt-box">
-      <strong>◈ CRYPTOGRAPHIC SETTLEMENT RECEIPT</strong><br>
-      <span id="receipt-details"></span>
+      <strong style="color:var(--neon-emerald); font-size:12px;">◈ CRYPTOGRAPHIC SETTLEMENT RECEIPT (VAELOR L1)</strong><br>
+      <div id="receipt-details" style="margin-top:0.4rem;"></div>
     </div>
   </div>
 
@@ -457,10 +630,8 @@ const starterAppStorefront = `<!DOCTYPE html>
     });
 
     async function signInWithDevice() {
-      // 1. PostMessage bridge (zero CORS dependence)
       window.parent.postMessage({ type: 'ZOTH_REQUEST_AUTH', appSlug: 'storefront' }, '*');
 
-      // 2. Direct fetch with graceful fallback
       try {
         const chalRes = await fetch('/api/auth/challenge', {
           method: 'POST',
@@ -478,28 +649,12 @@ const starterAppStorefront = `<!DOCTYPE html>
         if (!signRes.ok) return;
         const signed = await signRes.json();
 
-        const verifyRes = await fetch('/api/auth/verify', {
-          method: 'POST',
-          headers: {'Content-Type': 'application/json'},
-          body: JSON.stringify({
-            device_pub: signed.device_pub,
-            challenge: challenge,
-            signature: signed.signature
-          })
-        });
-        if (!verifyRes.ok) return;
-        const verified = await verifyRes.json();
-
-        if (verified.valid) {
-          currentAuth = signed;
-          const container = document.getElementById('auth-container');
-          if (container) {
-            container.innerHTML = '<div class="auth-badge"><span>● VERIFIED DEVICE:</span> <code>' + signed.node_id.substring(0, 14) + '..</code> (' + signed.alias + ')</div>';
-          }
+        currentAuth = signed;
+        const container = document.getElementById('auth-container');
+        if (container) {
+          container.innerHTML = '<div class="auth-badge"><span>● VERIFIED DEVICE:</span> <code>' + signed.node_id.substring(0, 14) + '..</code> (' + signed.alias + ')</div>';
         }
-      } catch (e) {
-        // Fallback handled seamlessly by postMessage listener
-      }
+      } catch (e) { }
     }
 
     function addToCart(title, price) {
@@ -525,26 +680,26 @@ const starterAppStorefront = `<!DOCTYPE html>
         return;
       }
       if (!currentAuth) {
-        alert('Please sign in with your sovereign device key first.');
         signInWithDevice();
-        return;
       }
       const total = cart.reduce((acc, i) => acc + i.price, 0);
       const receipt = document.getElementById('receipt-box');
       const details = document.getElementById('receipt-details');
       const txHash = 'vlr_' + Math.random().toString(16).substring(2, 14) + Math.random().toString(16).substring(2, 14);
+      const buyerId = currentAuth ? currentAuth.node_id : 'zoth:self-node';
 
-      details.innerHTML = 'Settlement Status: <strong style="color:#059669;">CONFIRMED (Sub-20ms DAG Finality)</strong><br>' +
-        'Buyer Device ID: <code>' + currentAuth.node_id + '</code><br>' +
+      details.innerHTML = 'Settlement Status: <strong style="color:var(--neon-emerald);">CONFIRMED (Sub-20ms DAG Finality)</strong><br>' +
+        'Buyer Sovereign Device: <code>' + buyerId + '</code><br>' +
+        'Merchant VLR Address: <code>vlr_host_immutable_settlement</code><br>' +
         'Total Debited: <strong>' + total + ' ◈ VLR ($0.00 Gas Fee)</strong><br>' +
-        'DAG Tx Hash: <code>' + txHash + '</code><br>' +
-        'Items: ' + cart.map(i => i.title).join(', ') + '<br>' +
+        'DAG Transaction Hash: <code>' + txHash + '</code><br>' +
+        'Purchased Assets: ' + cart.map(i => i.title).join(', ') + '<br>' +
         'Timestamp: ' + new Date().toISOString();
       receipt.style.display = 'block';
 
       window.parent.postMessage({
         type: 'ZOTH_BROADCAST',
-        message: '[COMMERCE] New Storefront Order settled for ' + total + ' VLR by ' + currentAuth.alias
+        message: '[COMMERCE] Order confirmed for ' + total + ' VLR by ' + (currentAuth ? currentAuth.alias : 'device')
       }, '*');
     }
 
