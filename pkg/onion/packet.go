@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net"
 
 	"github.com/1nc0gn30/zothnet/pkg/crypto"
 )
@@ -24,6 +25,14 @@ const (
 	TypeDirectData    byte = 0x04 // 1-hop encrypted payload
 	TypeOnionRoute    byte = 0x05 // Multi-hop onion routed frame
 	TypeHeartbeat     byte = 0x06 // Mesh keep-alive ping/pong
+	TypeDHTQuery      byte = 0x07 // Distributed DHT peer discovery query (FindNode)
+	TypeDHTResponse   byte = 0x08 // Distributed DHT peer discovery response (Neighbors)
+)
+
+// Heartbeat subtypes
+const (
+	HeartbeatPing byte = 0x01 // NAT keepalive ping
+	HeartbeatPong byte = 0x02 // NAT keepalive pong
 )
 
 // Sub-types for DirectData and Onion payloads
@@ -347,4 +356,202 @@ func PeelOnionLayer(p RawPacket, ourBoxPriv [32]byte) (*OnionProcessResult, erro
 		NextHopHex:   hex.EncodeToString(nextHopPub[:]),
 		NextHopFrame: nextFrame,
 	}, nil
+}
+
+// HeartbeatPayload represents a keepalive/heartbeat ping or pong
+type HeartbeatPayload struct {
+	Subtype   byte     // HeartbeatPing (0x01) or HeartbeatPong (0x02)
+	SenderPub [32]byte // Sender X25519 BoxPub
+	Timestamp int64    // Unix timestamp in nanoseconds for RTT measurement
+	Port      uint16   // Sender UDP listen port
+	Alias     string   // Human-readable node nickname
+}
+
+// EncodeHeartbeat constructs a 1280-byte heartbeat packet
+func EncodeHeartbeat(subtype byte, senderPub [32]byte, timestamp int64, port uint16, alias string) (RawPacket, error) {
+	buf := new(bytes.Buffer)
+	buf.Write(MagicBytes[:])
+	buf.WriteByte(TypeHeartbeat)
+	buf.WriteByte(subtype)
+	buf.Write(senderPub[:])
+
+	timeBytes := make([]byte, 8)
+	binary.BigEndian.PutUint64(timeBytes, uint64(timestamp))
+	buf.Write(timeBytes)
+
+	portBytes := make([]byte, 2)
+	binary.BigEndian.PutUint16(portBytes, port)
+	buf.Write(portBytes)
+
+	var aliasBytes [32]byte
+	copy(aliasBytes[:], []byte(alias))
+	buf.Write(aliasBytes[:])
+
+	return PadPacket(buf.Bytes())
+}
+
+// ParseHeartbeat decodes a TypeHeartbeat packet
+func ParseHeartbeat(p RawPacket) (HeartbeatPayload, error) {
+	if !bytes.Equal(p[0:4], MagicBytes[:]) {
+		return HeartbeatPayload{}, errors.New("invalid magic bytes")
+	}
+	if p[4] != TypeHeartbeat {
+		return HeartbeatPayload{}, errors.New("not a heartbeat packet")
+	}
+
+	hb := HeartbeatPayload{
+		Subtype:   p[5],
+		Timestamp: int64(binary.BigEndian.Uint64(p[38:46])),
+		Port:      binary.BigEndian.Uint16(p[46:48]),
+	}
+	copy(hb.SenderPub[:], p[6:38])
+
+	aliasRaw := bytes.TrimRight(p[48:80], "\x00")
+	hb.Alias = string(aliasRaw)
+
+	return hb, nil
+}
+
+// DHTQueryPayload represents a FindNode lookup query
+type DHTQueryPayload struct {
+	SenderPub [32]byte // Querier BoxPub
+	Port      uint16   // Querier UDP listen port
+	TargetPub [32]byte // Target public key for nearest neighbor search
+	Alias     string   // Querier alias
+}
+
+// DHTNeighbor represents a peer contact record returned in a DHT response
+type DHTNeighbor struct {
+	BoxPub [32]byte
+	IP     net.IP // IPv4 (4-byte) or IPv6 (16-byte)
+	Port   uint16
+	Alias  string
+}
+
+// DHTResponsePayload represents a response containing closest neighbors
+type DHTResponsePayload struct {
+	ResponderPub [32]byte
+	Neighbors    []DHTNeighbor
+}
+
+// EncodeDHTQuery creates a 1280-byte DHT FindNode query packet
+func EncodeDHTQuery(senderPub [32]byte, port uint16, targetPub [32]byte, alias string) (RawPacket, error) {
+	buf := new(bytes.Buffer)
+	buf.Write(MagicBytes[:])
+	buf.WriteByte(TypeDHTQuery)
+	buf.Write(senderPub[:])
+
+	portBytes := make([]byte, 2)
+	binary.BigEndian.PutUint16(portBytes, port)
+	buf.Write(portBytes)
+
+	buf.Write(targetPub[:])
+
+	var aliasBytes [32]byte
+	copy(aliasBytes[:], []byte(alias))
+	buf.Write(aliasBytes[:])
+
+	return PadPacket(buf.Bytes())
+}
+
+// ParseDHTQuery parses a TypeDHTQuery packet
+func ParseDHTQuery(p RawPacket) (DHTQueryPayload, error) {
+	if !bytes.Equal(p[0:4], MagicBytes[:]) {
+		return DHTQueryPayload{}, errors.New("invalid magic bytes")
+	}
+	if p[4] != TypeDHTQuery {
+		return DHTQueryPayload{}, errors.New("not a dht query packet")
+	}
+
+	q := DHTQueryPayload{
+		Port: binary.BigEndian.Uint16(p[37:39]),
+	}
+	copy(q.SenderPub[:], p[5:37])
+	copy(q.TargetPub[:], p[39:71])
+
+	aliasRaw := bytes.TrimRight(p[71:103], "\x00")
+	q.Alias = string(aliasRaw)
+	return q, nil
+}
+
+// EncodeDHTResponse encodes closest neighbors into a 1280-byte packet
+func EncodeDHTResponse(responderPub [32]byte, neighbors []DHTNeighbor) (RawPacket, error) {
+	buf := new(bytes.Buffer)
+	buf.Write(MagicBytes[:])
+	buf.WriteByte(TypeDHTResponse)
+	buf.Write(responderPub[:])
+
+	// Limit to max neighbors that fit (up to 16)
+	count := len(neighbors)
+	if count > 16 {
+		count = 16
+	}
+
+	countBytes := make([]byte, 2)
+	binary.BigEndian.PutUint16(countBytes, uint16(count))
+	buf.Write(countBytes)
+
+	for i := 0; i < count; i++ {
+		n := neighbors[i]
+		buf.Write(n.BoxPub[:])
+
+		// IP representation: always 16 bytes (net.IP.To16())
+		ip16 := n.IP.To16()
+		if ip16 == nil {
+			ip16 = net.IPv4zero.To16()
+		}
+		buf.Write(ip16)
+
+		portBytes := make([]byte, 2)
+		binary.BigEndian.PutUint16(portBytes, n.Port)
+		buf.Write(portBytes)
+
+		var aliasBytes [16]byte
+		copy(aliasBytes[:], []byte(n.Alias))
+		buf.Write(aliasBytes[:])
+	}
+
+	return PadPacket(buf.Bytes())
+}
+
+// ParseDHTResponse parses a TypeDHTResponse packet
+func ParseDHTResponse(p RawPacket) (DHTResponsePayload, error) {
+	if !bytes.Equal(p[0:4], MagicBytes[:]) {
+		return DHTResponsePayload{}, errors.New("invalid magic bytes")
+	}
+	if p[4] != TypeDHTResponse {
+		return DHTResponsePayload{}, errors.New("not a dht response packet")
+	}
+
+	resp := DHTResponsePayload{}
+	copy(resp.ResponderPub[:], p[5:37])
+
+	count := int(binary.BigEndian.Uint16(p[37:39]))
+	offset := 39
+	// Each neighbor record is 32 + 16 + 2 + 16 = 66 bytes
+	const recordSize = 66
+	for i := 0; i < count && offset+recordSize <= PacketSize; i++ {
+		var n DHTNeighbor
+		copy(n.BoxPub[:], p[offset:offset+32])
+		offset += 32
+
+		ipBytes := make([]byte, 16)
+		copy(ipBytes, p[offset:offset+16])
+		n.IP = net.IP(ipBytes)
+		if ip4 := n.IP.To4(); ip4 != nil {
+			n.IP = ip4
+		}
+		offset += 16
+
+		n.Port = binary.BigEndian.Uint16(p[offset : offset+2])
+		offset += 2
+
+		aliasRaw := bytes.TrimRight(p[offset:offset+16], "\x00")
+		n.Alias = string(aliasRaw)
+		offset += 16
+
+		resp.Neighbors = append(resp.Neighbors, n)
+	}
+
+	return resp, nil
 }

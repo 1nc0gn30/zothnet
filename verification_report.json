@@ -1,0 +1,153 @@
+{
+  "target": "http://127.0.0.1:9900/",
+  "timestamp": "2026-10-29T06:20:59.952Z",
+  "viewports": {
+    "mobile": {
+      "viewport": "375x667",
+      "clientWidth": 375,
+      "scrollWidth": 375,
+      "clientHeight": 667,
+      "scrollHeight": 1894,
+      "buttonCount": 37,
+      "tabCount": 7,
+      "hasBodyText": true,
+      "omnibarVisible": true,
+      "hasHorizontalOverflow": false,
+      "screenshot": "viewport_mobile_375x667.png",
+      "passed": true
+    },
+    "tablet": {
+      "viewport": "768x1024",
+      "clientWidth": 768,
+      "scrollWidth": 768,
+      "clientHeight": 1024,
+      "scrollHeight": 1730,
+      "buttonCount": 37,
+      "tabCount": 7,
+      "hasBodyText": true,
+      "omnibarVisible": true,
+      "hasHorizontalOverflow": false,
+      "screenshot": "viewport_tablet_768x1024.png",
+      "passed": true
+    },
+    "desktop": {
+      "viewport": "1440x900",
+      "clientWidth": 1433,
+      "scrollWidth": 1433,
+      "clientHeight": 900,
+      "scrollHeight": 1158,
+      "buttonCount": 37,
+      "tabCount": 7,
+      "hasBodyText": true,
+      "omnibarVisible": true,
+      "hasHorizontalOverflow": false,
+      "screenshot": "viewport_desktop_1440x900.png",
+      "passed": true
+    }
+  },
+  "routes": {
+    "zoth://radar": {
+      "pageFound": true,
+      "pageActive": true,
+      "omnibarValue": "zoth://radar",
+      "activeTabUrl": "zoth://radar",
+      "omnibarMatch": true,
+      "newErrors": 0,
+      "passed": true
+    },
+    "zoth://storefront": {
+      "pageFound": true,
+      "pageActive": true,
+      "omnibarValue": "zoth://storefront",
+      "activeTabUrl": "zoth://storefront",
+      "omnibarMatch": true,
+      "newErrors": 0,
+      "passed": true
+    },
+    "zoth://studio": {
+      "pageFound": true,
+      "pageActive": true,
+      "omnibarValue": "zoth://studio",
+      "activeTabUrl": "zoth://studio",
+      "omnibarMatch": true,
+      "newErrors": 0,
+      "passed": true
+    },
+    "zoth://apps": {
+      "pageFound": true,
+      "pageActive": true,
+      "omnibarValue": "zoth://apps",
+      "activeTabUrl": "zoth://apps",
+      "omnibarMatch": true,
+      "newErrors": 0,
+      "passed": true
+    },
+    "zoth://keys": {
+      "pageFound": true,
+      "pageActive": true,
+      "omnibarValue": "zoth://keys",
+      "activeTabUrl": "zoth://keys",
+      "omnibarMatch": true,
+      "newErrors": 0,
+      "passed": true
+    },
+    "zoth://search": {
+      "pageFound": true,
+      "pageActive": true,
+      "omnibarValue": "zoth://search",
+      "activeTabUrl": "zoth://search",
+      "omnibarMatch": true,
+      "newErrors": 0,
+      "passed": true
+    }
+  },
+  "crtToggles": {
+    "green": {
+      "currentMode": "green",
+      "bodyHasGreen": true,
+      "bodyHasAmber": false,
+      "btnText": "📺 CRT: P31 GREEN",
+      "passed": true
+    },
+    "amber": {
+      "currentMode": "amber",
+      "bodyHasGreen": false,
+      "bodyHasAmber": true,
+      "btnText": "📺 CRT: P3 AMBER",
+      "passed": true
+    },
+    "off": {
+      "currentMode": "off",
+      "bodyHasGreen": false,
+      "bodyHasAmber": false,
+      "btnText": "📺 CRT: OFF",
+      "passed": true
+    }
+  },
+  "sfxToggles": {
+    "toggle_off": {
+      "sfxEnabled": false,
+      "audioInstanceEnabled": false,
+      "btnText": "🔇 SFX: OFF",
+      "passed": true
+    },
+    "toggle_on": {
+      "sfxEnabled": true,
+      "audioInstanceEnabled": true,
+      "btnText": "🔊 SFX: ON",
+      "passed": true
+    }
+  },
+  "screenshots": [
+    "/home/zoth/NullAITech/zothnet/verification_shots/viewport_mobile_375x667.png",
+    "/home/zoth/NullAITech/zothnet/verification_shots/viewport_tablet_768x1024.png",
+    "/home/zoth/NullAITech/zothnet/verification_shots/viewport_desktop_1440x900.png",
+    "/home/zoth/NullAITech/zothnet/verification_shots/crt_mode_green.png",
+    "/home/zoth/NullAITech/zothnet/verification_shots/crt_mode_amber.png",
+    "/home/zoth/NullAITech/zothnet/verification_shots/crt_mode_off.png"
+  ],
+  "consoleErrors": [],
+  "consoleWarnings": [],
+  "uncaughtExceptions": [],
+  "allPassed": true
+}

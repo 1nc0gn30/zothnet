@@ -1196,6 +1196,8 @@
       <div class="bookmark-item" style="color:var(--neon-emerald); font-weight:800;" onclick="navigateTo('zoth://search')">🔍 ZothSearch</div>
       <div class="bookmark-item" style="background:rgba(255, 230, 0, 0.15); border:1px solid #FFE600; color:#FFE600; font-weight:800;" onclick="openAcademyCourse()">📖 Mesh Academy (How to Use)</div>
       <div class="bookmark-item" onclick="navigateTo('zoth://storefront')">◈ Sovereign Store</div>
+      <div class="bookmark-item" onclick="navigateTo('zoth://zoth-drive')">💾 ZothDrive</div>
+      <div class="bookmark-item" onclick="navigateTo('zoth://zoth-radio')">📻 ZothRadio</div>
       <div class="bookmark-item" onclick="navigateTo('zoth://apps/ghost-notes')">⚡ Ghost Notes</div>
       <div class="bookmark-item" onclick="navigateTo('zoth://apps/mesh-board')">📡 Mesh Board</div>
       <div class="bookmark-item" onclick="navigateTo('zoth://studio')">🛠️ ZML Studio</div>
@@ -2069,7 +2071,7 @@
       const val = document.getElementById('omnibar-input').value.trim();
       if (!val) return;
 
-      const directPages = ['radar', 'storefront', 'studio', 'apps', 'keys', 'search', 'mesh', 'academy'];
+      const directPages = ['radar', 'storefront', 'studio', 'apps', 'keys', 'search', 'mesh', 'academy', 'zoth-drive', 'zoth-radio'];
       const stripped = val.replace('zoth://', '').replace('/', '');
 
       if (val.startsWith('http://') || val.startsWith('https://')) {
@@ -2671,7 +2673,7 @@
             <div style="font-size:10.5px; font-family:var(--font-mono); color:var(--neon-cyan);">zoth://${app.slug}</div>
             <div style="display:flex; gap:0.4rem; margin-top:0.4rem;">
               <button class="primary" onclick="navigateTo('zoth://${app.slug}')" style="flex:1; font-size:11px;">◈ Open in Browser</button>
-              ${app.slug !== 'welcome' && app.slug !== 'storefront' ? `<button class="secondary" onclick="deleteAppCatalog('${app.slug}')" style="font-size:10px; padding:0.25rem 0.55rem;">✕</button>` : ''}
+              ${app.slug !== 'welcome' && app.slug !== 'storefront' && app.slug !== 'zoth-drive' && app.slug !== 'zoth-radio' ? `<button class="secondary" onclick="deleteAppCatalog('${app.slug}')" style="font-size:10px; padding:0.25rem 0.55rem;">✕</button>` : ''}
             </div>
           `;
           container.appendChild(card);

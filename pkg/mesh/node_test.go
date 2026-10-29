@@ -1,0 +1,317 @@
+package mesh
+
+import (
+	"fmt"
+	"net"
+	"testing"
+	"time"
+
+	"github.com/1nc0gn30/zothnet/pkg/identity"
+	"github.com/1nc0gn30/zothnet/pkg/onion"
+)
+
+func getFreePort(t *testing.T) int {
+	addr, err := net.ResolveUDPAddr("udp4", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	conn, err := net.ListenUDP("udp4", addr)
+	if err != nil {
+		t.Fatal(err)
+	}
+	port := conn.LocalAddr().(*net.UDPAddr).Port
+	_ = conn.Close()
+	return port
+}
+
+func TestMeshHeartbeatAndLatencyTracking(t *testing.T) {
+	portA := getFreePort(t)
+	portB := getFreePort(t)
+
+	idA, _ := identity.Generate("LaptopBehindNAT")
+	idB, _ := identity.Generate("RemoteAnchorNode")
+
+	nodeA, err := NewNode(idA, portA)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Use high rate limit for testing
+	nodeA.SetGuard(onion.NewGuardWithRate(1000))
+	if err := nodeA.Start(); err != nil {
+		t.Fatal(err)
+	}
+	defer nodeA.Stop()
+
+	nodeB, err := NewNode(idB, portB)
+	if err != nil {
+		t.Fatal(err)
+	}
+	nodeB.SetGuard(onion.NewGuardWithRate(1000))
+	if err := nodeB.Start(); err != nil {
+		t.Fatal(err)
+	}
+	defer nodeB.Stop()
+
+	// Connect NodeA (laptop behind NAT) to NodeB (remote anchor node)
+	anchorEndpoint := fmt.Sprintf("127.0.0.1:%d", portB)
+	if err := nodeA.ConnectManual(anchorEndpoint); err != nil {
+		t.Fatalf("ConnectManual failed: %v", err)
+	}
+
+	// Wait for Heartbeat Ping & Pong exchange
+	var peerBInfo *PeerInfo
+	deadline := time.Now().Add(2 * time.Second)
+	for time.Now().Before(deadline) {
+		peers := nodeA.GetPeers()
+		for _, p := range peers {
+			if p.Alias == idB.Alias {
+				peerBInfo = &p
+				break
+			}
+		}
+		if peerBInfo != nil && peerBInfo.Score > 50.0 {
+			break
+		}
+		time.Sleep(50 * time.Millisecond)
+	}
+
+	if peerBInfo == nil {
+		t.Fatalf("Node A failed to peer with remote anchor Node B")
+	}
+
+	// Verify latency tracking
+	if peerBInfo.LatencyMs < 0 {
+		t.Fatalf("Latency must be >= 0ms, got %d", peerBInfo.LatencyMs)
+	}
+
+	// Verify peer scoring
+	if peerBInfo.Score <= 0 {
+		t.Fatalf("Peer score must be positive, got %.2f", peerBInfo.Score)
+	}
+
+	// Verify NodeB has recorded NodeA's NAT address
+	peersOnB := nodeB.GetPeers()
+	var peerAOnB *PeerInfo
+	for _, p := range peersOnB {
+		if p.Alias == idA.Alias {
+			peerAOnB = &p
+			break
+		}
+	}
+	if peerAOnB == nil {
+		t.Fatalf("Node B should have registered inbound laptop NAT peer Node A")
+	}
+	if peerAOnB.Endpoint == "unknown" {
+		t.Fatalf("Node B should have recorded remote UDP endpoint for Node A")
+	}
+}
+
+func TestDistributedDHTPeerDiscovery(t *testing.T) {
+	portA := getFreePort(t)
+	portB := getFreePort(t)
+	portC := getFreePort(t)
+
+	idA, _ := identity.Generate("NodeA-Client")
+	idB, _ := identity.Generate("NodeB-Anchor")
+	idC, _ := identity.Generate("NodeC-RemotePeer")
+
+	nodeA, _ := NewNode(idA, portA)
+	nodeA.SetGuard(onion.NewGuardWithRate(1000))
+	_ = nodeA.Start()
+	defer nodeA.Stop()
+
+	nodeB, _ := NewNode(idB, portB)
+	nodeB.SetGuard(onion.NewGuardWithRate(1000))
+	_ = nodeB.Start()
+	defer nodeB.Stop()
+
+	nodeC, _ := NewNode(idC, portC)
+	nodeC.SetGuard(onion.NewGuardWithRate(1000))
+	_ = nodeC.Start()
+	defer nodeC.Stop()
+
+	// 1. Link Node B and Node C
+	_ = nodeB.ConnectManual(fmt.Sprintf("127.0.0.1:%d", portC))
+	time.Sleep(100 * time.Millisecond)
+
+	// Verify Node B knows Node C in DHT table
+	_, found := nodeB.DHT().Table.Get(idC.BoxPub)
+	if !found {
+		t.Fatalf("Node B should have Node C in DHT routing table")
+	}
+
+	// 2. Node A connects ONLY to anchor Node B
+	_ = nodeA.ConnectManual(fmt.Sprintf("127.0.0.1:%d", portB))
+
+	// Node A should discover Node C via DHT query to Node B and automatically peer with Node C
+	deadline := time.Now().Add(3 * time.Second)
+	discovered := false
+	for time.Now().Before(deadline) {
+		peers := nodeA.GetPeers()
+		for _, p := range peers {
+			if p.Alias == idC.Alias {
+				discovered = true
+				break
+			}
+		}
+		if discovered {
+			break
+		}
+		time.Sleep(50 * time.Millisecond)
+	}
+
+	if !discovered {
+		t.Fatalf("Node A failed to discover Node C via distributed DHT routing through Node B")
+	}
+}
+
+func TestSphinx3HopOnionMixnetDelivery(t *testing.T) {
+	portOrigin := getFreePort(t)
+	portR1 := getFreePort(t)
+	portR2 := getFreePort(t)
+	portR3 := getFreePort(t)
+	portDest := getFreePort(t)
+
+	idOrigin, _ := identity.Generate("Origin")
+	idR1, _ := identity.Generate("MixnetRelay1")
+	idR2, _ := identity.Generate("MixnetRelay2")
+	idR3, _ := identity.Generate("MixnetRelay3")
+	idDest, _ := identity.Generate("Destination")
+
+	origin, _ := NewNode(idOrigin, portOrigin)
+	origin.SetGuard(onion.NewGuardWithRate(1000))
+	_ = origin.Start()
+	defer origin.Stop()
+
+	r1, _ := NewNode(idR1, portR1)
+	r1.SetGuard(onion.NewGuardWithRate(1000))
+	_ = r1.Start()
+	defer r1.Stop()
+
+	r2, _ := NewNode(idR2, portR2)
+	r2.SetGuard(onion.NewGuardWithRate(1000))
+	_ = r2.Start()
+	defer r2.Stop()
+
+	r3, _ := NewNode(idR3, portR3)
+	r3.SetGuard(onion.NewGuardWithRate(1000))
+	_ = r3.Start()
+	defer r3.Stop()
+
+	dest, _ := NewNode(idDest, portDest)
+	dest.SetGuard(onion.NewGuardWithRate(1000))
+	_ = dest.Start()
+	defer dest.Stop()
+
+	// Interconnect the mixnet relay mesh:
+	// Origin connects to all 3 mixnet relays
+	_ = origin.ConnectManual(fmt.Sprintf("127.0.0.1:%d", portR1))
+	_ = origin.ConnectManual(fmt.Sprintf("127.0.0.1:%d", portR2))
+	_ = origin.ConnectManual(fmt.Sprintf("127.0.0.1:%d", portR3))
+
+	// All relays connect to each other and to destination
+	_ = r1.ConnectManual(fmt.Sprintf("127.0.0.1:%d", portR2))
+	_ = r1.ConnectManual(fmt.Sprintf("127.0.0.1:%d", portR3))
+	_ = r1.ConnectManual(fmt.Sprintf("127.0.0.1:%d", portDest))
+
+	_ = r2.ConnectManual(fmt.Sprintf("127.0.0.1:%d", portR1))
+	_ = r2.ConnectManual(fmt.Sprintf("127.0.0.1:%d", portR3))
+	_ = r2.ConnectManual(fmt.Sprintf("127.0.0.1:%d", portDest))
+
+	_ = r3.ConnectManual(fmt.Sprintf("127.0.0.1:%d", portR1))
+	_ = r3.ConnectManual(fmt.Sprintf("127.0.0.1:%d", portR2))
+	_ = r3.ConnectManual(fmt.Sprintf("127.0.0.1:%d", portDest))
+
+	time.Sleep(300 * time.Millisecond)
+
+	// Verify route selection on Origin: it should select 3 relays
+	hops, firstRelay, err := origin.SelectOnionRoute(idDest.BoxPub, 3)
+	if err != nil {
+		t.Fatalf("SelectOnionRoute failed: %v", err)
+	}
+	// 3 relays + destination = 4 hops
+	if len(hops) != 4 {
+		t.Fatalf("Expected 4 hops in 3-relay onion path, got %d", len(hops))
+	}
+	if firstRelay == nil {
+		t.Fatalf("First relay must not be nil")
+	}
+
+	// Subscribe on Destination to receive shielded incoming onion message
+	destSub := dest.Subscribe()
+
+	secretText := "Sphinx mixnet sovereign multi-hop encrypted packet delivery test!"
+	err = origin.SendMessage(idDest.NodeID(), secretText)
+	if err != nil {
+		t.Fatalf("SendMessage failed: %v", err)
+	}
+
+	select {
+	case evt := <-destSub:
+		if evt.Content != secretText {
+			t.Fatalf("Message content mismatch: expected '%s', got '%s'", secretText, evt.Content)
+		}
+		if !evt.IsOnion {
+			t.Fatalf("Expected message to be flagged IsOnion=true")
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatalf("Timed out waiting for 3-hop onion packet to arrive at destination")
+	}
+}
+
+func TestPeerScoringSelectionOptimization(t *testing.T) {
+	portOrigin := getFreePort(t)
+	portFast := getFreePort(t)
+	portSlow := getFreePort(t)
+
+	idOrigin, _ := identity.Generate("OriginNode")
+	idFast, _ := identity.Generate("FastRelay")
+	idSlow, _ := identity.Generate("SlowRelay")
+	idDest, _ := identity.Generate("TargetDest")
+
+	origin, _ := NewNode(idOrigin, portOrigin)
+	origin.SetGuard(onion.NewGuardWithRate(1000))
+	_ = origin.Start()
+	defer origin.Stop()
+
+	fastRelay, _ := NewNode(idFast, portFast)
+	fastRelay.SetGuard(onion.NewGuardWithRate(1000))
+	_ = fastRelay.Start()
+	defer fastRelay.Stop()
+
+	slowRelay, _ := NewNode(idSlow, portSlow)
+	slowRelay.SetGuard(onion.NewGuardWithRate(1000))
+	_ = slowRelay.Start()
+	defer slowRelay.Stop()
+
+	_ = origin.ConnectManual(fmt.Sprintf("127.0.0.1:%d", portFast))
+	_ = origin.ConnectManual(fmt.Sprintf("127.0.0.1:%d", portSlow))
+
+	time.Sleep(100 * time.Millisecond)
+
+	// Manually set fast relay to have high score & low latency, and slow relay to have low score & high latency
+	origin.peersMu.Lock()
+	if fastSession, ok := origin.peers[idFast.BoxPubHex]; ok {
+		fastSession.LatencyMs = 12
+		fastSession.Score = 95.0
+	}
+	if slowSession, ok := origin.peers[idSlow.BoxPubHex]; ok {
+		slowSession.LatencyMs = 280
+		slowSession.Score = 40.0
+	}
+	origin.peersMu.Unlock()
+
+	// Select single best relay
+	hops, bestRelay, err := origin.SelectOnionRoute(idDest.BoxPub, 1)
+	if err != nil {
+		t.Fatalf("SelectOnionRoute failed: %v", err)
+	}
+
+	if len(hops) != 2 { // 1 relay + dest
+		t.Fatalf("Expected 2 hops, got %d", len(hops))
+	}
+
+	if bestRelay.Alias != "FastRelay" {
+		t.Fatalf("Expected highest scoring peer FastRelay to be selected first, got %s (Score: %.1f)", bestRelay.Alias, bestRelay.Score)
+	}
+}

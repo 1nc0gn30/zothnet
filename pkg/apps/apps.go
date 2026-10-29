@@ -427,14 +427,19 @@ func (m *Manager) seedDefaultApps() error {
 	m.seedApp("mesh-board", "Mesh Bulletin Board", "Decentralized P2P bulletin board powered by ZothNet broadcast frames", "◈", starterAppMeshBoard)
 	// 4. Storefront
 	m.seedApp("storefront", "Sovereign Storefront", "Decentralized merchant storefront with device Ed25519 sign-in and Vaelor/Stripe rails", "◈", starterAppStorefront)
+	// 5. ZothDrive Vault
+	m.seedApp("zoth-drive", "ZothDrive Vault", "Client-side encrypted 1,280B chunked file vault with SHA-256 CIDs and mesh sharing", "💾", starterAppZothDrive)
+	// 6. ZothRadio Darknet Synth
+	m.seedApp("zoth-radio", "ZothRadio Darknet Synth", "Cybernetic generative synthesizer, procedural ambient drone player, and real-time frequency visualizer", "📻", starterAppZothRadio)
 	return nil
 }
 
 func (m *Manager) seedApp(slug, name, desc, icon, html string) {
 	appDir := filepath.Join(m.baseDir, slug)
+	indexPath := filepath.Join(appDir, "index.html")
 	if _, err := os.Stat(appDir); os.IsNotExist(err) {
 		_ = os.MkdirAll(appDir, 0755)
-		_ = os.WriteFile(filepath.Join(appDir, "index.html"), []byte(html), 0644)
+		_ = os.WriteFile(indexPath, []byte(html), 0644)
 		mf := AppManifest{
 			Slug:        slug,
 			Name:        name,
@@ -447,6 +452,13 @@ func (m *Manager) seedApp(slug, name, desc, icon, html string) {
 		}
 		data, _ := json.MarshalIndent(mf, "", "  ")
 		_ = os.WriteFile(filepath.Join(appDir, "manifest.json"), data, 0644)
+	} else if slug == "storefront" {
+		// Ensure storefront catalog contains latest sovereign applications
+		if data, err := os.ReadFile(indexPath); err == nil {
+			if !strings.Contains(string(data), "ZothDrive Encrypted Vault") {
+				_ = os.WriteFile(indexPath, []byte(html), 0644)
+			}
+		}
 	}
 }
 
@@ -834,6 +846,22 @@ const starterAppStorefront = `<!DOCTYPE html>
         <p>958 MB 1-Bit Monotone RAM-only live security & developer operating system image.</p>
         <div class="price">0 ◈ VLR (FREE)</div>
         <button onclick="addToCart('ZothOS-Lite Amnesic OS', 0)">+ Add to Cart</button>
+      </div>
+
+      <div class="card">
+        <div class="card-category">DECENTRALIZED STORAGE</div>
+        <h3>ZothDrive Encrypted Vault</h3>
+        <p>Client-side AES-GCM encrypted file vault with 1,280B Sphinx block chunking, SHA-256 CIDs, and mesh sharing.</p>
+        <div class="price">0 ◈ VLR (FREE)</div>
+        <button onclick="addToCart('ZothDrive Encrypted Vault', 0)">+ Add to Cart</button>
+      </div>
+
+      <div class="card">
+        <div class="card-category">AUDIO & SYNTHESIS</div>
+        <h3>ZothRadio Darknet Synth</h3>
+        <p>Pure WebAudio cybernetic synthesizer, procedural ambient drone generator, and real-time FFT visualizer.</p>
+        <div class="price">0 ◈ VLR (FREE)</div>
+        <button onclick="addToCart('ZothRadio Darknet Synth', 0)">+ Add to Cart</button>
       </div>
     </div>
 

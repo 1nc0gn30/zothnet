@@ -22,13 +22,21 @@ type rateBucket struct {
 	lastCheck time.Time
 }
 
-// NewGuard creates a new protocol security guard
+// NewGuard creates a new protocol security guard with default rate limits
 func NewGuard() *Guard {
+	return NewGuardWithRate(60)
+}
+
+// NewGuardWithRate creates a new protocol security guard with a specified packet rate limit
+func NewGuardWithRate(maxPacketsSec int) *Guard {
+	if maxPacketsSec <= 0 {
+		maxPacketsSec = 60
+	}
 	g := &Guard{
 		replayCache:   make(map[string]time.Time),
 		bannedIPs:     make(map[string]time.Time),
 		rateLimits:    make(map[string]*rateBucket),
-		maxPacketsSec: 60, // 60 packets/sec per remote endpoint
+		maxPacketsSec: maxPacketsSec,
 	}
 	// Background cleanup of expired replay cache and bans
 	go g.cleanupLoop()

@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"log"
 	"net"
+	"sort"
 	"strings"
 	"sync"
 	"time"
@@ -35,6 +36,7 @@ type PeerInfo struct {
 	Alias     string    `json:"alias"`
 	Endpoint  string    `json:"endpoint"`
 	LatencyMs int64     `json:"latency_ms"`
+	Score     float64   `json:"score"`
 	LastSeen  time.Time `json:"last_seen"`
 }
 
@@ -45,6 +47,7 @@ type Node struct {
 	conn      *net.UDPConn
 	beacon    *discovery.Broadcaster
 	guard     *onion.Guard
+	dht       *discovery.DHT
 
 	// Peer sessions (keyed by clean hex BoxPub)
 	peersMu sync.RWMutex
@@ -61,6 +64,10 @@ type Node struct {
 		PacketsRelayed  uint64 `json:"packets_relayed"`
 		BytesSent       uint64 `json:"bytes_sent"`
 		BytesReceived   uint64 `json:"bytes_received"`
+		HeartbeatsSent  uint64 `json:"heartbeats_sent"`
+		HeartbeatsRecv  uint64 `json:"heartbeats_recv"`
+		DHTQueriesSent  uint64 `json:"dht_queries_sent"`
+		DHTQueriesRecv  uint64 `json:"dht_queries_recv"`
 	}
 
 	ctx    context.Context
@@ -69,13 +76,18 @@ type Node struct {
 
 // PeerSession holds ephemeral keys and network address for a connected node
 type PeerSession struct {
-	NodeID     string
-	BoxPub     [32]byte
-	Alias      string
-	RemoteAddr *net.UDPAddr
-	SharedKey  [32]byte
-	LastSeen   time.Time
-	LatencyMs  int64
+	NodeID           string
+	BoxPub           [32]byte
+	Alias            string
+	RemoteAddr       *net.UDPAddr
+	SharedKey        [32]byte
+	LastSeen         time.Time
+	LatencyMs        int64
+	Score            float64
+	PingsSent        uint64
+	PingsReceived    uint64
+	ConsecutiveFails int
+	IsAnchor         bool
 }
 
 // NewNode initializes a sovereign ZothNet mesh node
@@ -86,18 +98,30 @@ func NewNode(id *identity.Identity, port int) (*Node, error) {
 
 	ctx, cancel := context.WithCancel(context.Background())
 	beacon := discovery.NewBroadcaster(id, port)
+	dht := discovery.NewDHT(id.BoxPub, uint16(port), id.Alias)
 
 	node := &Node{
 		ID:        id,
 		ListenUDP: port,
 		beacon:    beacon,
 		guard:     onion.NewGuard(),
+		dht:       dht,
 		peers:     make(map[string]*PeerSession),
 		ctx:       ctx,
 		cancel:    cancel,
 	}
 
 	return node, nil
+}
+
+// SetGuard allows configuring a custom guard (e.g. for high-throughput testing)
+func (n *Node) SetGuard(g *onion.Guard) {
+	n.guard = g
+}
+
+// DHT returns the node's distributed hash table instance
+func (n *Node) DHT() *discovery.DHT {
+	return n.dht
 }
 
 // Start boots the mesh node, binds UDP listeners, and connects to peers
@@ -118,6 +142,12 @@ func (n *Node) Start() error {
 
 	// Inbound packet routing loop
 	go n.readPacketLoop()
+
+	// Periodic NAT keepalive / UDP heartbeat ping loop to keep residential NAT router bindings open
+	go n.keepaliveLoop()
+
+	// Distributed DHT peer discovery & bucket maintenance loop
+	go n.dhtMaintenanceLoop()
 
 	log.Printf("[ZothNet] Sovereign node online | Address: %s (%s) | Listening on UDP :%d", n.ID.NodeID(), n.ID.Alias, n.ListenUDP)
 	return nil
@@ -154,19 +184,64 @@ func (n *Node) broadcastMessageEvent(evt MessageEvent) {
 	}
 }
 
-// ConnectManual allows connecting to a remote peer by IP:Port
+// ConnectManual allows connecting to a remote anchor peer by IP:Port
 func (n *Node) ConnectManual(endpoint string) error {
 	udpAddr, err := net.ResolveUDPAddr("udp4", endpoint)
 	if err != nil {
 		return fmt.Errorf("invalid endpoint: %w", err)
 	}
 
-	// Send an immediate beacon probe
+	// 1. Send beacon probe
 	beaconPacket, err := onion.EncodeBeacon(n.ID.BoxPub, uint16(n.ListenUDP), n.ID.Alias)
+	if err == nil && n.conn != nil {
+		_, _ = n.conn.WriteToUDP(beaconPacket[:], udpAddr)
+	}
+
+	// 2. Send immediate NAT keepalive / heartbeat probe
+	now := time.Now().UnixNano()
+	hbPacket, err := onion.EncodeHeartbeat(onion.HeartbeatPing, n.ID.BoxPub, now, uint16(n.ListenUDP), n.ID.Alias)
+	if err == nil && n.conn != nil {
+		_, _ = n.conn.WriteToUDP(hbPacket[:], udpAddr)
+		n.Stats.HeartbeatsSent++
+		n.Stats.PacketsSent++
+	}
+
+	// 3. Send DHT FindNode query for our own ID to discover all peers known by anchor
+	dhtQuery, err := n.dht.CreateQuery(n.ID.BoxPub)
+	if err == nil && n.conn != nil {
+		_, _ = n.conn.WriteToUDP(dhtQuery[:], udpAddr)
+		n.Stats.DHTQueriesSent++
+		n.Stats.PacketsSent++
+	}
+
+	return nil
+}
+
+// PingPeer sends an immediate keepalive ping to a peer and tracks RTT latency
+func (n *Node) PingPeer(destID string) error {
+	cleanDest := identity.CleanNodeID(destID)
+
+	n.peersMu.RLock()
+	session, found := n.peers[cleanDest]
+	n.peersMu.RUnlock()
+
+	if !found || session.RemoteAddr == nil {
+		return fmt.Errorf("peer %s not found or has no remote endpoint", cleanDest[:8]+"..")
+	}
+
+	now := time.Now().UnixNano()
+	hbPacket, err := onion.EncodeHeartbeat(onion.HeartbeatPing, n.ID.BoxPub, now, uint16(n.ListenUDP), n.ID.Alias)
 	if err != nil {
 		return err
 	}
-	_, err = n.conn.WriteToUDP(beaconPacket[:], udpAddr)
+
+	_, err = n.conn.WriteToUDP(hbPacket[:], session.RemoteAddr)
+	if err == nil {
+		session.PingsSent++
+		n.Stats.HeartbeatsSent++
+		n.Stats.PacketsSent++
+		n.Stats.BytesSent += onion.PacketSize
+	}
 	return err
 }
 
@@ -200,7 +275,7 @@ func (n *Node) readPacketLoop() {
 		copy(frame[:], buf[:onion.PacketSize])
 
 		// Protocol Guard: Anti-Replay, Token-Bucket Rate Limiter & IP Ban check
-		if !n.guard.ValidateInbound(remoteAddr, frame) {
+		if n.guard != nil && !n.guard.ValidateInbound(remoteAddr, frame) {
 			continue // Drop replayed, flooded, or banned packets
 		}
 
@@ -208,42 +283,244 @@ func (n *Node) readPacketLoop() {
 		packetType := frame[4]
 		switch packetType {
 		case onion.TypeBeacon:
-			pub, port, alias, err := onion.ParseBeacon(frame)
-			if err == nil && !bytes.Equal(pub[:], n.ID.BoxPub[:]) {
-				addrCopy := *remoteAddr
-				if port > 0 {
-					addrCopy.Port = int(port)
-				}
-				hexKey := hex.EncodeToString(pub[:])
-				n.peersMu.Lock()
-				existing, found := n.peers[hexKey]
-				now := time.Now()
-				if !found {
-					shared, _ := crypto.ComputeSharedSecret(n.ID.BoxPriv, pub)
-					n.peers[hexKey] = &PeerSession{
-						NodeID:     "zoth:" + hexKey,
-						BoxPub:     pub,
-						Alias:      alias,
-						RemoteAddr: &addrCopy,
-						SharedKey:  shared,
-						LastSeen:   now,
-					}
-					log.Printf("[ZothNet Discovery] Peered with %s (%s) @ %s", hexKey[:10]+"..", alias, addrCopy.String())
-				} else {
-					existing.RemoteAddr = &addrCopy
-					existing.LastSeen = now
-					if alias != "" {
-						existing.Alias = alias
-					}
-				}
-				n.peersMu.Unlock()
-			}
+			n.handleBeacon(frame, remoteAddr)
+
+		case onion.TypeHeartbeat:
+			n.handleHeartbeat(frame, remoteAddr)
+
+		case onion.TypeDHTQuery:
+			n.handleDHTQuery(frame, remoteAddr)
+
+		case onion.TypeDHTResponse:
+			n.handleDHTResponse(frame, remoteAddr)
 
 		case onion.TypeDirectData:
 			n.handleDirectData(frame, remoteAddr)
 
 		case onion.TypeOnionRoute:
 			n.handleOnionRoute(frame)
+		}
+	}
+}
+
+func (n *Node) handleBeacon(frame onion.RawPacket, remoteAddr *net.UDPAddr) {
+	pub, port, alias, err := onion.ParseBeacon(frame)
+	if err == nil && !bytes.Equal(pub[:], n.ID.BoxPub[:]) {
+		addrCopy := *remoteAddr
+		if port > 0 {
+			addrCopy.Port = int(port)
+		}
+		hexKey := hex.EncodeToString(pub[:])
+		now := time.Now()
+
+		n.peersMu.Lock()
+		existing, found := n.peers[hexKey]
+		if !found {
+			shared, _ := crypto.ComputeSharedSecret(n.ID.BoxPriv, pub)
+			session := &PeerSession{
+				NodeID:     "zoth:" + hexKey,
+				BoxPub:     pub,
+				Alias:      alias,
+				RemoteAddr: &addrCopy,
+				SharedKey:  shared,
+				LastSeen:   now,
+				Score:      50.0,
+			}
+			n.peers[hexKey] = session
+			log.Printf("[ZothNet Discovery] Peered with %s (%s) @ %s", hexKey[:10]+"..", alias, addrCopy.String())
+		} else {
+			existing.RemoteAddr = &addrCopy
+			existing.LastSeen = now
+			if alias != "" {
+				existing.Alias = alias
+			}
+		}
+
+		// Update DHT routing table
+		contact := discovery.Contact{
+			BoxPub:     pub,
+			NodeID:     "zoth:" + hexKey,
+			Alias:      alias,
+			RemoteAddr: &addrCopy,
+			LastSeen:   now,
+			Score:      50.0,
+		}
+		if found {
+			contact.LatencyMs = existing.LatencyMs
+			contact.Score = existing.Score
+			contact.PingsSent = existing.PingsSent
+			contact.PingsRecv = existing.PingsReceived
+			contact.ConsecutiveFails = existing.ConsecutiveFails
+		}
+		n.dht.Table.AddOrUpdate(contact)
+		n.peersMu.Unlock()
+	}
+}
+
+func (n *Node) handleHeartbeat(frame onion.RawPacket, remoteAddr *net.UDPAddr) {
+	hb, err := onion.ParseHeartbeat(frame)
+	if err != nil || bytes.Equal(hb.SenderPub[:], n.ID.BoxPub[:]) {
+		return
+	}
+
+	n.Stats.HeartbeatsRecv++
+	hexKey := hex.EncodeToString(hb.SenderPub[:])
+	addrCopy := *remoteAddr
+	if hb.Port > 0 {
+		addrCopy.Port = int(hb.Port)
+	}
+
+	now := time.Now()
+
+	n.peersMu.Lock()
+	session, found := n.peers[hexKey]
+	if !found {
+		shared, _ := crypto.ComputeSharedSecret(n.ID.BoxPriv, hb.SenderPub)
+		session = &PeerSession{
+			NodeID:     "zoth:" + hexKey,
+			BoxPub:     hb.SenderPub,
+			Alias:      hb.Alias,
+			RemoteAddr: &addrCopy,
+			SharedKey:  shared,
+			LastSeen:   now,
+			Score:      50.0,
+		}
+		n.peers[hexKey] = session
+		log.Printf("[ZothNet Discovery] Peered via Heartbeat with %s (%s) @ %s", hexKey[:10]+"..", hb.Alias, addrCopy.String())
+	} else {
+		// Update remote address (critical for NAT hole punch, residential router port shifts & roaming)
+		session.RemoteAddr = &addrCopy
+		session.LastSeen = now
+		if hb.Alias != "" {
+			session.Alias = hb.Alias
+		}
+	}
+
+	switch hb.Subtype {
+	case onion.HeartbeatPing:
+		// Sender wants a keepalive pong. Echo their timestamp back!
+		pongPacket, err := onion.EncodeHeartbeat(onion.HeartbeatPong, n.ID.BoxPub, hb.Timestamp, uint16(n.ListenUDP), n.ID.Alias)
+		if err == nil && n.conn != nil {
+			_, _ = n.conn.WriteToUDP(pongPacket[:], remoteAddr)
+			n.Stats.HeartbeatsSent++
+			n.Stats.PacketsSent++
+			n.Stats.BytesSent += onion.PacketSize
+		}
+
+	case onion.HeartbeatPong:
+		// We received a reply to our ping! Compute RTT and update latency & peer score
+		rtt := time.Since(time.Unix(0, hb.Timestamp))
+		latencyMs := rtt.Milliseconds()
+		if latencyMs < 0 {
+			latencyMs = 0
+		}
+		session.LatencyMs = latencyMs
+		session.PingsReceived++
+		if session.PingsSent < session.PingsReceived {
+			session.PingsSent = session.PingsReceived
+		}
+		session.ConsecutiveFails = 0
+		session.Score = discovery.CalculateScore(session.LatencyMs, session.LastSeen, session.PingsSent, session.PingsReceived, session.ConsecutiveFails)
+	}
+
+	// Sync to DHT routing table
+	contact := discovery.Contact{
+		BoxPub:           session.BoxPub,
+		NodeID:           session.NodeID,
+		Alias:            session.Alias,
+		RemoteAddr:       session.RemoteAddr,
+		LastSeen:         session.LastSeen,
+		LatencyMs:        session.LatencyMs,
+		Score:            session.Score,
+		PingsSent:        session.PingsSent,
+		PingsRecv:        session.PingsReceived,
+		ConsecutiveFails: session.ConsecutiveFails,
+		IsAnchor:         session.IsAnchor,
+	}
+	n.dht.Table.AddOrUpdate(contact)
+	n.peersMu.Unlock()
+}
+
+func (n *Node) handleDHTQuery(frame onion.RawPacket, remoteAddr *net.UDPAddr) {
+	q, err := onion.ParseDHTQuery(frame)
+	if err != nil || bytes.Equal(q.SenderPub[:], n.ID.BoxPub[:]) {
+		return
+	}
+
+	n.Stats.DHTQueriesRecv++
+
+	hexKey := hex.EncodeToString(q.SenderPub[:])
+	addrCopy := *remoteAddr
+	if q.Port > 0 {
+		addrCopy.Port = int(q.Port)
+	}
+
+	n.peersMu.Lock()
+	if _, found := n.peers[hexKey]; !found {
+		shared, _ := crypto.ComputeSharedSecret(n.ID.BoxPriv, q.SenderPub)
+		n.peers[hexKey] = &PeerSession{
+			NodeID:     "zoth:" + hexKey,
+			BoxPub:     q.SenderPub,
+			Alias:      q.Alias,
+			RemoteAddr: &addrCopy,
+			SharedKey:  shared,
+			LastSeen:   time.Now(),
+			Score:      50.0,
+		}
+	} else {
+		n.peers[hexKey].RemoteAddr = &addrCopy
+		n.peers[hexKey].LastSeen = time.Now()
+	}
+	n.peersMu.Unlock()
+
+	respFrame, err := n.dht.HandleQuery(q, remoteAddr)
+	if err == nil && n.conn != nil {
+		_, _ = n.conn.WriteToUDP(respFrame[:], remoteAddr)
+		n.Stats.PacketsSent++
+		n.Stats.BytesSent += onion.PacketSize
+	}
+}
+
+func (n *Node) handleDHTResponse(frame onion.RawPacket, remoteAddr *net.UDPAddr) {
+	resp, err := onion.ParseDHTResponse(frame)
+	if err != nil || bytes.Equal(resp.ResponderPub[:], n.ID.BoxPub[:]) {
+		return
+	}
+
+	discovered := n.dht.HandleResponse(resp)
+
+	// For any newly discovered nodes, initiate peering & NAT keepalive probe
+	for _, contact := range discovered {
+		if bytes.Equal(contact.BoxPub[:], n.ID.BoxPub[:]) || contact.RemoteAddr == nil {
+			continue
+		}
+
+		hexKey := hex.EncodeToString(contact.BoxPub[:])
+		n.peersMu.Lock()
+		_, exists := n.peers[hexKey]
+		if !exists {
+			shared, _ := crypto.ComputeSharedSecret(n.ID.BoxPriv, contact.BoxPub)
+			n.peers[hexKey] = &PeerSession{
+				NodeID:     "zoth:" + hexKey,
+				BoxPub:     contact.BoxPub,
+				Alias:      contact.Alias,
+				RemoteAddr: contact.RemoteAddr,
+				SharedKey:  shared,
+				LastSeen:   contact.LastSeen,
+				Score:      50.0,
+			}
+			log.Printf("[ZothNet DHT] Discovered new peer %s (%s) @ %s", hexKey[:10]+"..", contact.Alias, contact.RemoteAddr.String())
+		}
+		n.peersMu.Unlock()
+
+		// Send immediate heartbeat probe to punch NAT and measure latency
+		now := time.Now().UnixNano()
+		hbPkt, err := onion.EncodeHeartbeat(onion.HeartbeatPing, n.ID.BoxPub, now, uint16(n.ListenUDP), n.ID.Alias)
+		if err == nil && n.conn != nil {
+			_, _ = n.conn.WriteToUDP(hbPkt[:], contact.RemoteAddr)
+			n.Stats.HeartbeatsSent++
+			n.Stats.PacketsSent++
+			n.Stats.BytesSent += onion.PacketSize
 		}
 	}
 }
@@ -320,15 +597,76 @@ func (n *Node) handleOnionRoute(frame onion.RawPacket) {
 	nextPeer, found := n.peers[nextHex]
 	n.peersMu.RUnlock()
 
+	var destAddr *net.UDPAddr
 	if found && nextPeer.RemoteAddr != nil {
-		_, _ = n.conn.WriteToUDP(result.NextHopFrame[:], nextPeer.RemoteAddr)
+		destAddr = nextPeer.RemoteAddr
+	} else if c, ok := n.dht.Table.GetByHex(nextHex); ok && c.RemoteAddr != nil {
+		destAddr = c.RemoteAddr
+	}
+
+	if destAddr != nil && n.conn != nil {
+		_, _ = n.conn.WriteToUDP(result.NextHopFrame[:], destAddr)
 		n.Stats.PacketsSent++
 		n.Stats.BytesSent += onion.PacketSize
-		log.Printf("[ZothNet Relay] Relayed Sphinx frame to hop: %s", nextHex[:10]+"..")
+		log.Printf("[ZothNet Relay] Relayed Sphinx frame to hop: %s @ %s", nextHex[:10]+"..", destAddr.String())
+	} else {
+		log.Printf("[ZothNet Relay] Dropped frame: next hop %s unknown or unreachable", nextHex[:10]+"..")
 	}
 }
 
-// SendMessage sends an encrypted message to a destination peer.
+// SelectOnionRoute selects optimal relay hops based on peer score, latency, and path diversity
+// Returns hops slice and the first relay session to transmit to
+func (n *Node) SelectOnionRoute(destPub [32]byte, maxRelays int) ([]onion.OnionRouteHop, *PeerSession, error) {
+	if maxRelays <= 0 {
+		maxRelays = 3
+	}
+
+	cleanDest := hex.EncodeToString(destPub[:])
+
+	n.peersMu.RLock()
+	defer n.peersMu.RUnlock()
+
+	var candidates []*PeerSession
+	for hexKey, session := range n.peers {
+		if !strings.EqualFold(hexKey, cleanDest) &&
+			!bytes.Equal(session.BoxPub[:], n.ID.BoxPub[:]) &&
+			session.RemoteAddr != nil &&
+			session.ConsecutiveFails < 3 {
+			candidates = append(candidates, session)
+		}
+	}
+
+	if len(candidates) == 0 {
+		return nil, nil, errors.New("no reachable relay peers available")
+	}
+
+	// Sort candidates by Score DESC, LatencyMs ASC
+	sort.Slice(candidates, func(i, j int) bool {
+		if candidates[i].Score != candidates[j].Score {
+			return candidates[i].Score > candidates[j].Score
+		}
+		return candidates[i].LatencyMs < candidates[j].LatencyMs
+	})
+
+	// Select up to maxRelays intermediate hops
+	numRelays := len(candidates)
+	if numRelays > maxRelays {
+		numRelays = maxRelays
+	}
+
+	selectedRelays := candidates[:numRelays]
+
+	var hops []onion.OnionRouteHop
+	for _, r := range selectedRelays {
+		hops = append(hops, onion.OnionRouteHop{HopPub: r.BoxPub})
+	}
+	// Final hop is the destination
+	hops = append(hops, onion.OnionRouteHop{HopPub: destPub})
+
+	return hops, selectedRelays[0], nil
+}
+
+// SendMessage sends an encrypted message to a destination peer via 3-hop Sphinx onion mixnet
 func (n *Node) SendMessage(destID string, message string) error {
 	cleanDest := identity.CleanNodeID(destID)
 	destBytes, err := hex.DecodeString(cleanDest)
@@ -339,41 +677,33 @@ func (n *Node) SendMessage(destID string, message string) error {
 	var destPub [32]byte
 	copy(destPub[:], destBytes)
 
-	n.peersMu.RLock()
-	var relays []*PeerSession
-	for hexKey, session := range n.peers {
-		if !strings.EqualFold(hexKey, cleanDest) && session.RemoteAddr != nil {
-			relays = append(relays, session)
-		}
-	}
-	directSession, directFound := n.peers[cleanDest]
-	n.peersMu.RUnlock()
-
-	// If intermediate relays exist, wrap in multi-hop Sphinx onion packet
-	if len(relays) > 0 {
-		relay := relays[0]
-		hops := []onion.OnionRouteHop{
-			{HopPub: relay.BoxPub},
-			{HopPub: destPub},
-		}
-
+	// Attempt 3-hop Sphinx onion routing using highest-scoring low-latency relays
+	hops, firstRelay, err := n.SelectOnionRoute(destPub, 3)
+	if err == nil && len(hops) > 1 && firstRelay != nil && firstRelay.RemoteAddr != nil {
 		onionPacket, err := onion.BuildOnionPacket(hops, onion.SubtypeChat, []byte(message))
 		if err != nil {
 			return fmt.Errorf("failed to build onion packet: %w", err)
 		}
 
-		_, err = n.conn.WriteToUDP(onionPacket[:], relay.RemoteAddr)
+		_, err = n.conn.WriteToUDP(onionPacket[:], firstRelay.RemoteAddr)
 		if err != nil {
 			return fmt.Errorf("failed to send onion packet to relay: %w", err)
 		}
 
 		n.Stats.PacketsSent++
 		n.Stats.BytesSent += onion.PacketSize
-		log.Printf("[ZothNet] Dispatched 2-hop Sphinx onion message via relay %s -> dest %s", relay.Alias, cleanDest[:8]+"..")
+
+		relayCount := len(hops) - 1
+		log.Printf("[ZothNet] Dispatched %d-hop Sphinx onion message via [%s (score: %.1f, %dms)] -> dest %s",
+			relayCount, firstRelay.Alias, firstRelay.Score, firstRelay.LatencyMs, cleanDest[:8]+"..")
 		return nil
 	}
 
 	// Fallback to direct 1-hop encrypted transmission
+	n.peersMu.RLock()
+	directSession, directFound := n.peers[cleanDest]
+	n.peersMu.RUnlock()
+
 	if directFound && directSession.RemoteAddr != nil {
 		packet, err := onion.EncodeDirectData(n.ID.BoxPub, directSession.SharedKey, onion.SubtypeChat, []byte(message))
 		if err != nil {
@@ -389,7 +719,7 @@ func (n *Node) SendMessage(destID string, message string) error {
 		return nil
 	}
 
-	return fmt.Errorf("peer %s is not reachable (no direct link or mesh relay found)", cleanDest[:8]+"..")
+	return fmt.Errorf("peer %s is not reachable (no relays or direct link found)", cleanDest[:8]+"..")
 }
 
 // Broadcast sends a message to all currently connected peers
@@ -414,7 +744,7 @@ func (n *Node) Broadcast(message string) int {
 	return sentCount
 }
 
-// GetPeers returns a list of active peers
+// GetPeers returns a list of active peers with latency and quality scores
 func (n *Node) GetPeers() []PeerInfo {
 	n.peersMu.RLock()
 	defer n.peersMu.RUnlock()
@@ -431,8 +761,91 @@ func (n *Node) GetPeers() []PeerInfo {
 			Alias:     p.Alias,
 			Endpoint:  endpoint,
 			LatencyMs: p.LatencyMs,
+			Score:     p.Score,
 			LastSeen:  p.LastSeen,
 		})
 	}
 	return list
+}
+
+// keepaliveLoop periodically pings known peers to keep residential NAT bindings open
+func (n *Node) keepaliveLoop() {
+	ticker := time.NewTicker(15 * time.Second)
+	defer ticker.Stop()
+
+	for {
+		select {
+		case <-n.ctx.Done():
+			return
+		case <-ticker.C:
+			n.sendKeepaliveProbes()
+		}
+	}
+}
+
+// sendKeepaliveProbes transmits heartbeat pings to all active peers
+func (n *Node) sendKeepaliveProbes() {
+	n.peersMu.Lock()
+	now := time.Now()
+	nowNano := now.UnixNano()
+
+	for _, session := range n.peers {
+		if session.RemoteAddr == nil {
+			continue
+		}
+
+		// Check if peer is stale (>45 seconds without packet)
+		if now.Sub(session.LastSeen) > 45*time.Second {
+			session.ConsecutiveFails++
+			session.Score = discovery.CalculateScore(session.LatencyMs, session.LastSeen, session.PingsSent, session.PingsReceived, session.ConsecutiveFails)
+		}
+
+		// Send UDP keepalive / heartbeat ping
+		hbPacket, err := onion.EncodeHeartbeat(onion.HeartbeatPing, n.ID.BoxPub, nowNano, uint16(n.ListenUDP), n.ID.Alias)
+		if err == nil && n.conn != nil {
+			_, err = n.conn.WriteToUDP(hbPacket[:], session.RemoteAddr)
+			if err == nil {
+				session.PingsSent++
+				n.Stats.HeartbeatsSent++
+				n.Stats.PacketsSent++
+				n.Stats.BytesSent += onion.PacketSize
+			}
+		}
+	}
+	n.peersMu.Unlock()
+}
+
+// dhtMaintenanceLoop periodically refreshes the DHT routing table
+func (n *Node) dhtMaintenanceLoop() {
+	ticker := time.NewTicker(30 * time.Second)
+	defer ticker.Stop()
+
+	for {
+		select {
+		case <-n.ctx.Done():
+			return
+		case <-ticker.C:
+			n.refreshDHT()
+		}
+	}
+}
+
+// refreshDHT queries closest peers for a random target to keep buckets warm
+func (n *Node) refreshDHT() {
+	randomTarget := discovery.RandomKey()
+	closest := n.dht.Table.Closest(randomTarget, 4)
+
+	queryPacket, err := n.dht.CreateQuery(randomTarget)
+	if err != nil || n.conn == nil {
+		return
+	}
+
+	for _, contact := range closest {
+		if contact.RemoteAddr != nil {
+			_, _ = n.conn.WriteToUDP(queryPacket[:], contact.RemoteAddr)
+			n.Stats.DHTQueriesSent++
+			n.Stats.PacketsSent++
+			n.Stats.BytesSent += onion.PacketSize
+		}
+	}
 }
