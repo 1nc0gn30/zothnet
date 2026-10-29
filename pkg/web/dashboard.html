@@ -1104,32 +1104,7 @@
     function checkoutStripe() { window.open('https://buy.stripe.com/3cIfZg27PdKo2D64Ocfw40X', '_blank'); }
 
     initAmbientAuth();
-  </` + `script>
-</body>
-</html>`;
-    }
-    function addToCart(t, p) { cart.push({title: t, price: p}); updateCart(); }
-    function clearCart() { cart = []; updateCart(); document.getElementById('receipt-box').style.display = 'none'; }
-    function updateCart() {
-      const c = document.getElementById('cart-count');
-      const tot = document.getElementById('cart-total');
-      if (c) c.textContent = cart.length + ' items';
-      if (tot) tot.textContent = cart.reduce((a, b) => a + b.price, 0) + ' ◈ VLR';
-    }
-    function checkoutVaelor() {
-      if (!cart.length) { alert('Cart is empty.'); return; }
-      if (!currentAuth) { alert('Signing in with device...'); signInWithDevice(); return; }
-      const total = cart.reduce((a, b) => a + b.price, 0);
-      const r = document.getElementById('receipt-box');
-      const d = document.getElementById('receipt-details');
-      const hash = 'vlr_' + Math.random().toString(16).substring(2, 14);
-      d.innerHTML = 'Status: <strong style="color:#059669;">CONFIRMED (Sub-20ms DAG Finality)</strong><br>Buyer: <code>' + currentAuth.node_id + '</code><br>Total: <strong>' + total + ' ◈ VLR ($0.00 Gas Fee)</strong><br>DAG Tx: <code>' + hash + '</code>';
-      r.style.display = 'block';
-      window.parent.postMessage({type: 'ZOTH_BROADCAST', message: '[COMMERCE] Order settled for ' + total + ' VLR by ' + currentAuth.alias}, '*');
-    }
-    function checkoutStripe() { window.open('https://buy.stripe.com/3cIfZg27PdKo2D64Ocfw40X', '_blank'); }
-    signInWithDevice();
-  </` + `script>
+  ${'</' + 'script>'}
 </body>
 </html>`;
     }
@@ -1172,7 +1147,7 @@
         window.parent.postMessage({type: 'ZOTH_BROADCAST', message: '[CALC RESULT] ' + exp}, '*');
       } catch(e) { document.getElementById('disp').value = 'ERR'; exp = ''; }
     }
-  </` + `script>
+  ${'</' + 'script>'}
 </body>
 </html>`;
       onEditorInput();
