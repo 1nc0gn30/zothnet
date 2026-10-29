@@ -57,6 +57,7 @@ func (s *Server) Start() error {
 	mux.HandleFunc("/api/apps/save", s.handleSaveApp)
 	mux.HandleFunc("/api/apps/delete", s.handleDeleteApp)
 	mux.HandleFunc("/api/search", s.handleSearch)
+	mux.HandleFunc("/api/topics", s.handleTopics)
 	if s.appManager != nil {
 		mux.Handle("/apps/", s.appManager)
 	}
@@ -297,6 +298,7 @@ func (s *Server) handleStatus(w http.ResponseWriter, r *http.Request) {
 		"listen_udp": s.node.ListenUDP,
 		"peer_count": len(peers),
 		"peers":      peers,
+		"topics":     s.node.GetSubscribedTopics(),
 		"stats":      s.node.Stats,
 	}
 	_ = json.NewEncoder(w).Encode(status)
@@ -321,7 +323,14 @@ func (s *Server) handleSend(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	err := s.node.SendMessage(req.DestID, req.Message)
+	var err error
+	if strings.HasPrefix(req.DestID, "#") {
+		topic := strings.TrimPrefix(req.DestID, "#")
+		err = s.node.PublishTopic(topic, []byte(req.Message))
+	} else {
+		err = s.node.SendMessage(req.DestID, req.Message)
+	}
+
 	if err != nil {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusInternalServerError)
@@ -331,6 +340,56 @@ func (s *Server) handleSend(w http.ResponseWriter, r *http.Request) {
 
 	w.Header().Set("Content-Type", "application/json")
 	_ = json.NewEncoder(w).Encode(map[string]string{"status": "ok", "message": "Dispatched over ZothNet mesh"})
+}
+
+func (s *Server) handleTopics(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+	if r.Method == http.MethodGet {
+		topics := s.node.GetSubscribedTopics()
+		if len(topics) == 0 {
+			topics = []string{"general", "dev", "trade"}
+		}
+		_ = json.NewEncoder(w).Encode(map[string]interface{}{
+			"topics": topics,
+		})
+		return
+	}
+
+	if r.Method == http.MethodPost {
+		var req struct {
+			Topic   string `json:"topic"`
+			Message string `json:"message"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+			http.Error(w, err.Error(), http.StatusBadRequest)
+			return
+		}
+		topic := strings.TrimPrefix(strings.TrimSpace(req.Topic), "#")
+		if topic == "" {
+			http.Error(w, "Topic cannot be empty", http.StatusBadRequest)
+			return
+		}
+		if strings.TrimSpace(req.Message) == "" {
+			http.Error(w, "Message cannot be empty", http.StatusBadRequest)
+			return
+		}
+
+		if err := s.node.PublishTopic(topic, []byte(req.Message)); err != nil {
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusInternalServerError)
+			_ = json.NewEncoder(w).Encode(map[string]string{"error": err.Error()})
+			return
+		}
+
+		_ = json.NewEncoder(w).Encode(map[string]string{
+			"status":  "published",
+			"topic":   "#" + topic,
+			"message": req.Message,
+		})
+		return
+	}
+
+	http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
 }
 
 func (s *Server) handleBroadcast(w http.ResponseWriter, r *http.Request) {

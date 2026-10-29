@@ -107,6 +107,11 @@ func runDaemon() {
 	}
 	defer node.Stop()
 
+	// Subscribe to default sovereign GossipSub channels
+	_, _ = node.SubscribeTopic("general")
+	_, _ = node.SubscribeTopic("dev")
+	_, _ = node.SubscribeTopic("trade")
+
 	// 3. Connect to initial peer if provided
 	if *connectPeer != "" {
 		go func() {
