@@ -1,6 +1,6 @@
 {
   "target": "http://127.0.0.1:9900/",
-  "timestamp": "2026-10-29T09:12:06.221Z",
+  "timestamp": "2026-10-29T09:42:12.550Z",
   "viewports": {
     "mobile": {
       "viewport": "375x667",
@@ -122,6 +122,15 @@
       "pageFound": true,
       "pageActive": true,
       "omnibarValue": "zoth://zoth-wallet",
+      "activeTabUrl": null,
+      "omnibarMatch": true,
+      "newErrors": 0,
+      "passed": true
+    },
+    "zoth://names": {
+      "pageFound": true,
+      "pageActive": true,
+      "omnibarValue": "zoth://names",
       "activeTabUrl": null,
       "omnibarMatch": true,
       "newErrors": 0,

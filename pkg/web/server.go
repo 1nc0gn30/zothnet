@@ -60,6 +60,8 @@ func (s *Server) Start() error {
 	mux.HandleFunc("/api/search", s.handleSearch)
 	mux.HandleFunc("/api/topics", s.handleTopics)
 	mux.HandleFunc("/api/dht", s.handleDHT)
+	mux.HandleFunc("/api/names", s.handleNames)
+	mux.HandleFunc("/api/resolve", s.handleResolve)
 	if s.appManager != nil {
 		mux.Handle("/apps/", s.appManager)
 	}
@@ -475,6 +477,71 @@ func (s *Server) handleDHT(w http.ResponseWriter, r *http.Request) {
 		"stats":         s.node.Stats,
 	}
 	_ = json.NewEncoder(w).Encode(resp)
+}
+
+func (s *Server) handleNames(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+	namesReg := s.node.Names()
+	if namesReg == nil {
+		http.Error(w, `{"error":"names registry not initialized"}`, http.StatusInternalServerError)
+		return
+	}
+
+	if r.Method == http.MethodGet {
+		list := namesReg.List()
+		_ = json.NewEncoder(w).Encode(list)
+		return
+	}
+
+	if r.Method == http.MethodPost {
+		var req struct {
+			Domain      string `json:"domain"`
+			TargetRoute string `json:"target_route"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+			http.Error(w, `{"error":"invalid json body"}`, http.StatusBadRequest)
+			return
+		}
+
+		rec, err := s.node.RegisterDomain(req.Domain, req.TargetRoute)
+		if err != nil {
+			w.WriteHeader(http.StatusBadRequest)
+			_ = json.NewEncoder(w).Encode(map[string]string{"error": err.Error()})
+			return
+		}
+
+		_ = json.NewEncoder(w).Encode(rec)
+		return
+	}
+
+	http.Error(w, `{"error":"method not allowed"}`, http.StatusMethodNotAllowed)
+}
+
+func (s *Server) handleResolve(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+	namesReg := s.node.Names()
+	if namesReg == nil {
+		http.Error(w, `{"error":"names registry not initialized"}`, http.StatusInternalServerError)
+		return
+	}
+
+	query := r.URL.Query().Get("name")
+	if query == "" {
+		query = r.URL.Query().Get("q")
+	}
+	if query == "" {
+		http.Error(w, `{"error":"name query parameter required"}`, http.StatusBadRequest)
+		return
+	}
+
+	rec, err := namesReg.Resolve(query)
+	if err != nil {
+		w.WriteHeader(http.StatusNotFound)
+		_ = json.NewEncoder(w).Encode(map[string]string{"error": err.Error()})
+		return
+	}
+
+	_ = json.NewEncoder(w).Encode(rec)
 }
 
 func (s *Server) handleEvents(w http.ResponseWriter, r *http.Request) {

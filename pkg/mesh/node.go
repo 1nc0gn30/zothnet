@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"log"
@@ -16,6 +17,7 @@ import (
 	"github.com/1nc0gn30/zothnet/pkg/crypto"
 	"github.com/1nc0gn30/zothnet/pkg/discovery"
 	"github.com/1nc0gn30/zothnet/pkg/identity"
+	"github.com/1nc0gn30/zothnet/pkg/names"
 	"github.com/1nc0gn30/zothnet/pkg/onion"
 )
 
@@ -50,6 +52,7 @@ type Node struct {
 	dht       *discovery.DHT
 	topics    *TopicEngine
 	mailbox   *Mailbox
+	names     *names.Registry
 
 	// Peer sessions (keyed by clean hex BoxPub)
 	peersMu sync.RWMutex
@@ -115,6 +118,12 @@ func NewNode(id *identity.Identity, port int) (*Node, error) {
 	node.topics = NewTopicEngine(node)
 	node.mailbox = NewMailbox(DefaultMailboxConfig())
 
+	namesReg, err := names.NewRegistry(id, "")
+	if err != nil {
+		log.Printf("[ZothNet Names] Warning: could not init names registry: %v", err)
+	}
+	node.names = namesReg
+
 	return node, nil
 }
 
@@ -152,6 +161,9 @@ func (n *Node) Start() error {
 
 	// Distributed DHT peer discovery & bucket maintenance loop
 	go n.dhtMaintenanceLoop()
+
+	// Decentralized .zoth Name Service (ZNS) GossipSub sync loop
+	go n.namesSyncLoop()
 
 	log.Printf("[ZothNet] Sovereign node online | Address: %s (%s) | Listening on UDP :%d", n.ID.NodeID(), n.ID.Alias, n.ListenUDP)
 	return nil
@@ -955,4 +967,56 @@ func (n *Node) StoreInMailbox(destID string, packet onion.RawPacket) error {
 		return errors.New("mailbox not initialized")
 	}
 	return n.mailbox.Store(destID, packet)
+}
+
+// Names returns the sovereign .zoth Name Service (ZNS) registry.
+func (n *Node) Names() *names.Registry {
+	return n.names
+}
+
+// RegisterDomain registers or updates a .zoth sovereign domain and broadcasts it to #names topic.
+func (n *Node) RegisterDomain(domain, targetRoute string) (*names.NameRecord, error) {
+	if n.names == nil {
+		return nil, errors.New("names registry not initialized")
+	}
+	rec, err := n.names.Register(domain, targetRoute)
+	if err != nil {
+		return nil, err
+	}
+	// Broadcast announcement to #names GossipSub channel
+	if n.topics != nil {
+		payload, err := json.Marshal(rec)
+		if err == nil {
+			_ = n.PublishTopic("names", payload)
+		}
+	}
+	return rec, nil
+}
+
+// namesSyncLoop listens for domain announcements on #names GossipSub channel
+func (n *Node) namesSyncLoop() {
+	time.Sleep(1 * time.Second)
+	ch, err := n.SubscribeTopic("names")
+	if err != nil {
+		log.Printf("[ZothNet Names] Could not subscribe to #names: %v", err)
+		return
+	}
+	defer n.UnsubscribeTopic("names", ch)
+
+	for {
+		select {
+		case <-n.ctx.Done():
+			return
+		case msg, ok := <-ch:
+			if !ok {
+				return
+			}
+			if n.names != nil && len(msg.Payload) > 0 {
+				if _, err := n.names.IngestGossip(msg.Payload); err != nil {
+					// Drop invalid or tampered domain announcements
+					continue
+				}
+			}
+		}
+	}
 }

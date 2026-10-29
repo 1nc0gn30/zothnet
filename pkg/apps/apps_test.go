@@ -42,6 +42,7 @@ func TestManager_SeedDefaultApps(t *testing.T) {
 		"zoth-radio",
 		"zoth-chat",
 		"zoth-wallet",
+		"names",
 	}
 
 	for _, slug := range expectedSlugs {
@@ -66,14 +67,15 @@ func TestManager_SeedDefaultApps(t *testing.T) {
 		t.Fatalf("mgr.List failed: %v", err)
 	}
 
-	if len(apps) < 8 {
-		t.Errorf("expected at least 8 apps, got %d", len(apps))
+	if len(apps) < 9 {
+		t.Errorf("expected at least 9 apps, got %d", len(apps))
 	}
 
 	foundDrive := false
 	foundRadio := false
 	foundChat := false
 	foundWallet := false
+	foundNames := false
 	for _, a := range apps {
 		if a.Slug == "zoth-drive" {
 			foundDrive = true
@@ -111,6 +113,15 @@ func TestManager_SeedDefaultApps(t *testing.T) {
 				t.Errorf("unexpected icon for zoth-wallet: %s", a.IconBraille)
 			}
 		}
+		if a.Slug == "names" {
+			foundNames = true
+			if a.Name != "ZNS Sovereign Name Service" {
+				t.Errorf("unexpected name for names: %s", a.Name)
+			}
+			if a.IconBraille != "🏷️" {
+				t.Errorf("unexpected icon for names: %s", a.IconBraille)
+			}
+		}
 	}
 
 	if !foundDrive {
@@ -124,6 +135,9 @@ func TestManager_SeedDefaultApps(t *testing.T) {
 	}
 	if !foundWallet {
 		t.Errorf("zoth-wallet not found in mgr.List()")
+	}
+	if !foundNames {
+		t.Errorf("names not found in mgr.List()")
 	}
 }
 
@@ -342,6 +356,18 @@ func TestManager_ServeHTTP(t *testing.T) {
 	if !strings.Contains(rrWallet.Body.String(), "ZothWallet") {
 		t.Errorf("expected response to contain ZothWallet")
 	}
+
+	// Test serving names
+	reqNames := httptest.NewRequest("GET", "/apps/names/", nil)
+	rrNames := httptest.NewRecorder()
+	mgr.ServeHTTP(rrNames, reqNames)
+
+	if rrNames.Code != http.StatusOK {
+		t.Errorf("expected 200 OK for /apps/names/, got %d", rrNames.Code)
+	}
+	if !strings.Contains(rrNames.Body.String(), "SOVEREIGN NAME SERVICE") {
+		t.Errorf("expected response to contain SOVEREIGN NAME SERVICE")
+	}
 }
 
 func TestManager_Search_ZothWallet(t *testing.T) {
@@ -374,5 +400,38 @@ func TestManager_Search_ZothWallet(t *testing.T) {
 	}
 	if !foundWallet {
 		t.Errorf("zoth-wallet was not found searching for 'vaelor'")
+	}
+}
+
+func TestManager_Search_ZNS(t *testing.T) {
+	tempDir, err := os.MkdirTemp("", "zothnet_apps_search_zns_*")
+	if err != nil {
+		t.Fatalf("failed to create temp dir: %v", err)
+	}
+	defer os.RemoveAll(tempDir)
+
+	id := createTestIdentity(t)
+	mgr, err := NewManager(id, tempDir)
+	if err != nil {
+		t.Fatalf("NewManager failed: %v", err)
+	}
+
+	results, err := mgr.Search("domain")
+	if err != nil {
+		t.Fatalf("Search failed: %v", err)
+	}
+
+	foundZNS := false
+	for _, r := range results {
+		if r.Slug == "names" {
+			foundZNS = true
+			if !strings.Contains(r.Title, "Sovereign Name Service") {
+				t.Errorf("expected title to contain Sovereign Name Service, got: %s", r.Title)
+			}
+			break
+		}
+	}
+	if !foundZNS {
+		t.Errorf("names was not found searching for 'domain'")
 	}
 }

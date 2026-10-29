@@ -242,7 +242,8 @@ async function run() {
       { route: 'zoth://search', expectedPageId: 'page-search' },
       { route: 'zoth://dht', expectedPageId: 'page-dht' },
       { route: 'zoth://zoth-chat', expectedPageId: 'page-custom-app' },
-      { route: 'zoth://zoth-wallet', expectedPageId: 'page-custom-app' }
+      { route: 'zoth://zoth-wallet', expectedPageId: 'page-custom-app' },
+      { route: 'zoth://names', expectedPageId: 'page-custom-app' }
     ];
 
     for (const r of routes) {

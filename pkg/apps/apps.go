@@ -435,6 +435,8 @@ func (m *Manager) seedDefaultApps() error {
 	m.seedApp("zoth-chat", "ZothChat E2EE Messenger", "Sovereign end-to-end encrypted direct messenger with 3-hop Sphinx mixnet onion routing, burn timers, and panic wipe", "💬", starterAppZothChat)
 	// 8. ZothWallet Feeless L1 DAG Explorer
 	m.seedApp("zoth-wallet", "ZothWallet & DAG Explorer", "Feeless Vaelor L1 account lattice wallet with interactive DAG visualizer and instant P2P settlement", "◈", starterAppZothWallet)
+	// 9. ZNS Sovereign Name Service
+	m.seedApp("names", "ZNS Sovereign Name Service", "Decentralized .zoth domain registrar, cryptographic Ed25519 resolution, and peer directory", "🏷️", starterAppNames)
 	return nil
 }
 
@@ -459,7 +461,7 @@ func (m *Manager) seedApp(slug, name, desc, icon, html string) {
 	} else if slug == "storefront" {
 		// Ensure storefront catalog contains latest sovereign applications
 		if data, err := os.ReadFile(indexPath); err == nil {
-			if !strings.Contains(string(data), "ZothWallet & DAG Explorer") {
+			if !strings.Contains(string(data), "ZNS Sovereign Name Service") {
 				_ = os.WriteFile(indexPath, []byte(html), 0644)
 			}
 		}
@@ -837,6 +839,14 @@ const starterAppStorefront = `<!DOCTYPE html>
         <p>Feeless Vaelor L1 account lattice wallet with interactive SVG DAG visualizer, testnet faucet, and instant P2P settlement.</p>
         <div class="price">0 ◈ VLR (FREE)</div>
         <button onclick="addToCart('ZothWallet & DAG Explorer', 0)">+ Add to Cart</button>
+      </div>
+
+      <div class="card">
+        <div class="card-category">DECENTRALIZED IDENTITY</div>
+        <h3>ZNS Sovereign Name Service</h3>
+        <p>Decentralized .zoth domain registrar, cryptographic Ed25519 domain claims, and real-time GossipSub directory resolution.</p>
+        <div class="price">0 ◈ VLR (FREE)</div>
+        <button onclick="addToCart('ZNS Sovereign Name Service', 0)">+ Add to Cart</button>
       </div>
     </div>
 

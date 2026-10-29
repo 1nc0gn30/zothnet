@@ -1208,6 +1208,7 @@
       <div class="bookmark-item" onclick="navigateTo('zoth://apps/mesh-board')">📡 Mesh Board</div>
       <div class="bookmark-item" style="color:var(--neon-cyan); font-weight:700;" onclick="navigateTo('zoth://zoth-chat')">💬 ZothChat E2EE</div>
       <div class="bookmark-item" style="color:var(--neon-emerald); font-weight:700;" onclick="navigateTo('zoth://zoth-wallet')">◈ ZothWallet</div>
+      <div class="bookmark-item" style="color:var(--neon-cyan); font-weight:700;" onclick="navigateTo('zoth://names')">🏷️ ZNS Names</div>
       <div class="bookmark-item" onclick="navigateTo('zoth://studio')">🛠️ ZML Studio</div>
       <div class="bookmark-item" onclick="openStrictMerchantModal()">💰 Strict Pay Builder</div>
       <div class="bookmark-item" onclick="window.open('https://buy.stripe.com/3cIfZg27PdKo2D64Ocfw40X', '_blank')">☕ Buy Us a Coffee</div>
@@ -2174,11 +2175,13 @@
       const val = document.getElementById('omnibar-input').value.trim();
       if (!val) return;
 
-      const directPages = ['radar', 'storefront', 'studio', 'apps', 'keys', 'search', 'mesh', 'academy', 'zoth-drive', 'zoth-radio', 'dht', 'zoth-chat', 'chat', 'zoth-wallet', 'wallet'];
+      const directPages = ['radar', 'storefront', 'studio', 'apps', 'keys', 'search', 'mesh', 'academy', 'zoth-drive', 'zoth-radio', 'dht', 'zoth-chat', 'chat', 'zoth-wallet', 'wallet', 'names'];
       const stripped = val.replace('zoth://', '').replace('/', '');
 
       if (val.startsWith('http://') || val.startsWith('https://')) {
         navigateTo(val);
+      } else if (val.endsWith('.zoth') || (val.startsWith('zoth://') && val.includes('.zoth'))) {
+        resolveAndNavigateDomain(val);
       } else if (directPages.includes(stripped)) {
         navigateTo('zoth://' + stripped);
       } else if (val.startsWith('zoth://apps/')) {
@@ -2189,6 +2192,25 @@
         // Natural language query or keywords -> Route to ZothSearch!
         navigateTo('zoth://search?q=' + encodeURIComponent(val));
       }
+    }
+
+    async function resolveAndNavigateDomain(domainQuery) {
+      const clean = domainQuery.replace('zoth://', '').replace('/', '').trim();
+      try {
+        const res = await fetch('/api/resolve?name=' + encodeURIComponent(clean));
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.target_route) {
+            navigateTo(data.target_route);
+            const omnibar = document.getElementById('omnibar-input');
+            if (omnibar) omnibar.value = 'zoth://' + data.domain;
+            return;
+          }
+        }
+      } catch (e) {
+        console.error('Domain resolution error', e);
+      }
+      navigateTo('zoth://search?q=' + encodeURIComponent(domainQuery));
     }
 
     function historyBack() {
