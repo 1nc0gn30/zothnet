@@ -533,6 +533,37 @@ const starterAppZothDrive = `<!DOCTYPE html>
       </table>
     </div>
 
+    <!-- Live CAS Mesh Swarm Explorer -->
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:1.5rem; margin-bottom:0.6rem;">
+      <h2 style="font-size:13px; font-weight:700; color:var(--neon-cyan); font-family:var(--font-sans); display:flex; align-items:center; gap:0.4rem;">
+        <span>🌐 LIVE CAS MESH SWARM (DISTRIBUTED MERKLE OBJECTS)</span>
+      </h2>
+      <div style="display:flex; gap:0.4rem;">
+        <button class="secondary" onclick="refreshSwarmList()" style="font-size:11px; padding:0.35rem 0.65rem;">↻ Refresh Swarm</button>
+      </div>
+    </div>
+
+    <div class="vault-table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>MANIFEST NAME</th>
+            <th>SIZE</th>
+            <th>BLOCKS</th>
+            <th>ROOT MERKLE CID</th>
+            <th>ACTIONS</th>
+          </tr>
+        </thead>
+        <tbody id="swarm-tbody">
+          <tr>
+            <td colspan="5" style="text-align:center; padding:1.2rem; color:var(--text-muted);">
+              Loading active mesh swarm objects...
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
     <footer>
       <div>
         Engineered by <strong>NullAI Platform (@1nc0gn30)</strong> • NullAI Platform
@@ -603,6 +634,7 @@ const starterAppZothDrive = `<!DOCTYPE html>
         req.onsuccess = (e) => {
           db = e.target.result;
           refreshVaultList();
+          refreshSwarmList();
           resolve(db);
         };
         req.onerror = () => reject(req.error);
@@ -902,6 +934,7 @@ const starterAppZothDrive = `<!DOCTYPE html>
           '  <div style="display:flex; gap:0.35rem; flex-wrap:wrap;">' +
           '    <button class="primary" style="font-size:10.5px; padding:0.25rem 0.5rem;" onclick="decryptAndPreview(\'' + f.rootCid + '\')">◈ Preview</button>' +
           '    <button class="secondary" style="font-size:10.5px; padding:0.25rem 0.5rem;" onclick="decryptAndDownload(\'' + f.rootCid + '\')">⬇ Save</button>' +
+          '    <button class="secondary" style="font-size:10.5px; padding:0.25rem 0.5rem; color:var(--neon-emerald); border-color:var(--neon-emerald);" onclick="seedFileToCASSwarm(\'' + f.rootCid + '\')">◈ Seed Swarm</button>' +
           '    <button class="secondary" style="font-size:10.5px; padding:0.25rem 0.5rem;" onclick="openShareModal(\'' + f.rootCid + '\')">📡 Share</button>' +
           '    <button class="danger" style="font-size:10.5px; padding:0.25rem 0.5rem;" onclick="deleteFileRecord(\'' + f.rootCid + '\')">✕</button>' +
           '  </div>' +
@@ -1027,6 +1060,7 @@ const starterAppZothDrive = `<!DOCTYPE html>
       const actions = document.getElementById('share-modal-actions');
       actions.innerHTML = 
         '<button class="secondary" onclick="copyManifestText()">📋 Copy Manifest</button>' +
+        '<button class="secondary" style="color:var(--neon-emerald); border-color:var(--neon-emerald);" onclick="seedFileToCASSwarm(\'' + f.rootCid + '\')">◈ Seed to Mesh Swarm</button>' +
         '<button class="primary" onclick="broadcastFileToMesh(\'' + f.rootCid + '\')">📡 Broadcast to Mesh</button>';
 
       document.getElementById('share-modal').style.display = 'flex';
@@ -1076,6 +1110,137 @@ const starterAppZothDrive = `<!DOCTYPE html>
         message: '[ZOTH-DRIVE] Available encrypted file root CID: ' + rootCid
       }, '*');
       alert('Broadcast message dispatched to ZothNet mesh.');
+    }
+
+    async function seedFileToCASSwarm(rootCid) {
+      const files = await getAllFilesFromDB();
+      const f = files.find(item => item.rootCid === rootCid);
+      if (!f) return;
+
+      const btn = event ? event.target : null;
+      if (btn) btn.textContent = '⏳ Seeding...';
+
+      let successCount = 0;
+      for (const b of f.encryptedBlocks) {
+        try {
+          const res = await fetch('/api/blocks/put', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ hex: b.hexData })
+          });
+          if (res.ok) successCount++;
+        } catch (e) {
+          console.error('Failed to put block', b.cid, e);
+        }
+      }
+
+      // Register manifest
+      try {
+        await fetch('/api/blocks/manifest', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            root_cid: f.rootCid,
+            file_name: f.filename,
+            file_size: f.totalSize,
+            mime_type: f.mimeType,
+            block_cids: f.encryptedBlocks.map(b => b.cid)
+          })
+        });
+      } catch (e) {
+        console.error('Failed to put manifest', e);
+      }
+
+      if (btn) {
+        btn.textContent = '✓ Seeded (' + successCount + ' blks)';
+        btn.style.color = 'var(--neon-emerald)';
+      }
+      refreshSwarmList();
+    }
+
+    async function refreshSwarmList() {
+      const tbody = document.getElementById('swarm-tbody');
+      if (!tbody) return;
+
+      try {
+        const res = await fetch('/api/blocks/manifest');
+        if (!res.ok) {
+          tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:1.2rem; color:var(--text-muted);">Could not connect to CAS blockstore API.</td></tr>';
+          return;
+        }
+
+        const list = await res.json();
+        if (!list || list.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:1.2rem; color:var(--text-muted);">No Merkle objects currently seeded to CAS swarm. Click "◈ Seed Swarm" on any vault file to seed!</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = '';
+        list.forEach(mf => {
+          const tr = document.createElement('tr');
+          const sizeKb = (mf.file_size / 1024).toFixed(1) + ' KB';
+          const rootCid = mf.root_cid || 'zoth:cid:unknown';
+
+          tr.innerHTML = 
+            '<td><strong>' + (mf.file_name || 'untitled.dat') + '</strong></td>' +
+            '<td>' + sizeKb + '</td>' +
+            '<td><span class="badge" style="color:var(--neon-cyan); border-color:var(--neon-cyan);">' + (mf.total_blocks || (mf.block_cids ? mf.block_cids.length : 0)) + ' blks</span></td>' +
+            '<td><code style="color:var(--neon-cyan);">' + rootCid.substring(0, 18) + '...</code></td>' +
+            '<td><button class="primary" style="font-size:10.5px; padding:0.25rem 0.5rem;" onclick="pullManifestFromSwarm(\'' + rootCid + '\')">📥 Pull Swarm</button></td>';
+          tbody.appendChild(tr);
+        });
+      } catch (err) {
+        console.error('Swarm list failed', err);
+      }
+    }
+
+    async function pullManifestFromSwarm(rootCid) {
+      try {
+        const res = await fetch('/api/blocks/manifest?root=' + encodeURIComponent(rootCid));
+        if (!res.ok) throw new Error('Manifest not found in CAS store');
+        const mf = await res.json();
+
+        // Check if already in DB
+        const existing = await getAllFilesFromDB();
+        if (existing.some(f => f.rootCid === mf.root_cid)) {
+          alert('Object already in local vault: ' + mf.file_name);
+          return;
+        }
+
+        // Fetch each block
+        const blocks = [];
+        for (let i = 0; i < mf.block_cids.length; i++) {
+          const bCid = mf.block_cids[i];
+          const bRes = await fetch('/api/blocks/get?cid=' + encodeURIComponent(bCid));
+          if (!bRes.ok) throw new Error('Failed to fetch block ' + bCid);
+          const buf = await bRes.arrayBuffer();
+          blocks.push({
+            index: i,
+            cid: bCid,
+            size: buf.byteLength,
+            hexData: bufferToHex(buf)
+          });
+        }
+
+        const record = {
+          rootCid: mf.root_cid,
+          filename: mf.file_name,
+          totalSize: mf.file_size,
+          mimeType: mf.mime_type || 'application/octet-stream',
+          blockCount: blocks.length,
+          encryptedBlocks: blocks,
+          salt: [0, 1, 2, 3],
+          iv: [4, 5, 6, 7],
+          timestamp: new Date().toISOString(),
+          author: 'P2P Mesh Swarm'
+        };
+
+        await saveFileToDB(record);
+        refreshVaultList();
+        alert('Successfully pulled "' + mf.file_name + '" (' + blocks.length + ' blocks) from P2P CAS Swarm!');
+      } catch (err) {
+        alert('Pull from swarm error: ' + err.message);
+      }
     }
 
     async function deleteFileRecord(rootCid) {

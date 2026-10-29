@@ -472,6 +472,11 @@ func (s *Server) handleDHT(w http.ResponseWriter, r *http.Request) {
 		mailboxStats = mb.GetStats()
 	}
 
+	var casStats interface{}
+	if s.node.Storage() != nil {
+		casStats = s.node.Storage().Stats()
+	}
+
 	resp := map[string]interface{}{
 		"node_id":       s.node.ID.NodeID(),
 		"short_id":      s.node.ID.ShortID(),
@@ -481,6 +486,7 @@ func (s *Server) handleDHT(w http.ResponseWriter, r *http.Request) {
 		"contacts":      contacts,
 		"bucket_stats":  bucketStats,
 		"mailbox_stats": mailboxStats,
+		"cas_stats":     casStats,
 		"topics":        s.node.GetSubscribedTopics(),
 		"stats":         s.node.Stats,
 	}

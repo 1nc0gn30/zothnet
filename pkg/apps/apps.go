@@ -472,6 +472,13 @@ func (m *Manager) seedApp(slug, name, desc, icon, html string) {
 				_ = os.WriteFile(indexPath, []byte(html), 0644)
 			}
 		}
+	} else if slug == "zoth-drive" {
+		// Ensure zoth-drive is upgraded with CAS Swarm seeding support
+		if data, err := os.ReadFile(indexPath); err == nil {
+			if !strings.Contains(string(data), "LIVE CAS MESH SWARM") {
+				_ = os.WriteFile(indexPath, []byte(html), 0644)
+			}
+		}
 	}
 }
 

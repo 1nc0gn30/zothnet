@@ -1542,6 +1542,10 @@
               <div style="font-size:10px; color:var(--text-muted); font-family:var(--font-mono);">STORE & FORWARD QUEUES</div>
               <div id="dht-mailbox-queues" style="font-size:22px; font-weight:800; color:var(--neon-amber);">0</div>
             </div>
+            <div class="card" style="padding:0.6rem 0.8rem; background:rgba(0,0,0,0.3); border-color:var(--border-dim);">
+              <div style="font-size:10px; color:var(--text-muted); font-family:var(--font-mono);">CAS MERKLE BLOCKS</div>
+              <div id="dht-cas-blocks" style="font-size:22px; font-weight:800; color:var(--neon-cyan);">0</div>
+            </div>
           </div>
 
           <!-- K-Bucket Heatmap Grid (256 Buckets) -->
@@ -2293,6 +2297,12 @@
         if (mbQueuesEl) {
           const mbStats = data.mailbox_stats || {};
           mbQueuesEl.textContent = mbStats.total_peers || 0;
+        }
+
+        const casBlocksEl = document.getElementById('dht-cas-blocks');
+        if (casBlocksEl) {
+          const casStats = data.cas_stats || {};
+          casBlocksEl.textContent = casStats.total_blocks || 0;
         }
 
         // Render 256-bucket heatmap
