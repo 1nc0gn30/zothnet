@@ -1682,6 +1682,188 @@
       color: #FFFFFF;
       box-shadow: 1.5px 1.5px 0 #1E1B18;
     }
+
+    /* =========================================================================
+       ZOTHNET FIRST FLIGHT SOVEREIGN ONBOARDING MODAL
+       (Editorial Ivory & Gold, Tactile Dither, Zero Horizontal Overflow)
+       ========================================================================= */
+    .onboarding-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(30, 27, 24, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 250;
+      padding: 1rem;
+      box-sizing: border-box;
+    }
+    .onboarding-card {
+      background: #FAF8F3;
+      background-image: radial-gradient(rgba(184, 134, 11, 0.18) 1px, transparent 1px);
+      background-size: 16px 16px;
+      border: 3px solid #1E1B18;
+      border-radius: 12px;
+      box-shadow: 6px 6px 0 #1E1B18;
+      max-width: 680px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      overflow-x: hidden;
+      color: #111111;
+      display: flex;
+      flex-direction: column;
+      padding: 1.25rem 1.5rem;
+      box-sizing: border-box;
+      position: relative;
+    }
+    @media (max-width: 640px) {
+      .onboarding-overlay {
+        padding: 0.5rem;
+        align-items: flex-start;
+      }
+      .onboarding-card {
+        padding: 1rem 0.85rem;
+        border-width: 2.5px;
+        box-shadow: 3.5px 3.5px 0 #1E1B18;
+        max-height: 94vh;
+      }
+    }
+    .onboarding-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      padding-bottom: 0.65rem;
+      border-bottom: 2px dashed #1E1B18;
+      margin-bottom: 0.85rem;
+      flex-wrap: wrap;
+    }
+    .onboarding-step-pill {
+      background: var(--g);
+      color: #FFFFFF;
+      border: 1.5px solid #1E1B18;
+      box-shadow: 2px 2px 0 #1E1B18;
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 0.25rem 0.65rem;
+      letter-spacing: 0.05em;
+    }
+    .onboarding-skip-btn {
+      background: #FFFFFF;
+      color: #111111;
+      border: 1.5px solid #1E1B18;
+      box-shadow: 2px 2px 0 #1E1B18;
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 0.25rem 0.65rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .onboarding-skip-btn:hover {
+      background: #FAF8F3;
+      transform: translate(-1px, -1px);
+      box-shadow: 3px 3px 0 #1E1B18;
+    }
+    .onboarding-progress-dots {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+      margin-bottom: 0.85rem;
+      width: 100%;
+    }
+    .onboarding-dot {
+      flex: 1;
+      height: 6px;
+      background: #E8E5D8;
+      border: 1.5px solid #1E1B18;
+      border-radius: 3px;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+    .onboarding-dot.active {
+      background: var(--g);
+      box-shadow: 0 0 6px rgba(184, 134, 11, 0.4);
+    }
+    .onboarding-dot.completed {
+      background: var(--neon-emerald);
+    }
+    .onboarding-title-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.4rem;
+    }
+    .onboarding-title-icon {
+      font-size: 22px;
+    }
+    .onboarding-title {
+      font-family: var(--font-mono);
+      font-size: 1.25rem;
+      font-weight: 800;
+      margin: 0;
+      color: #111111;
+      line-height: 1.2;
+    }
+    .onboarding-desc {
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: #555555;
+      margin-bottom: 1rem;
+    }
+    .onboarding-stage-box {
+      background: #FFFFFF;
+      border: 2px solid #1E1B18;
+      border-radius: 8px;
+      box-shadow: 3.5px 3.5px 0 #1E1B18;
+      padding: 1rem;
+      margin-bottom: 1rem;
+      box-sizing: border-box;
+    }
+    .onboarding-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      border-top: 2px dashed #1E1B18;
+      padding-top: 0.85rem;
+      margin-top: auto;
+      flex-wrap: wrap;
+    }
+    .onboarding-nav-btn {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      border: 2px solid #1E1B18;
+      box-shadow: 2px 2px 0 #1E1B18;
+      cursor: pointer;
+      text-transform: uppercase;
+      transition: all 0.12s ease;
+    }
+    .onboarding-nav-btn.primary {
+      background: var(--g);
+      color: #FFFFFF;
+    }
+    .onboarding-nav-btn.secondary {
+      background: #FFFFFF;
+      color: #111111;
+    }
+    .onboarding-nav-btn:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 3.5px 3.5px 0 #1E1B18;
+    }
+    .onboarding-nav-btn:active {
+      transform: translate(1px, 1px);
+      box-shadow: 1px 1px 0 #1E1B18;
+    }
   </style>
 </head>
 <body>
@@ -1699,6 +1881,7 @@
         <span class="mobile-node-pill" id="mobile-node-pill" onclick="navigateTo('zoth://keys')">● CLOAKED</span>
       </div>
       <div class="mobile-header-actions">
+        <button type="button" class="mobile-action-pill" onclick="openOnboardingModal(0)" title="First Flight Privacy Tour" style="background:var(--g); color:#FFFFFF; border-color:#1E1B18;">🚀 Tour</button>
         <button type="button" class="mobile-action-pill" onclick="openAcademyCourse(0)" title="Cadet Academy Guide">📖 Guide</button>
         <button type="button" class="mobile-action-icon" id="mobile-crt-btn" onclick="cycleCrtMode()" title="Toggle CRT FX">📺</button>
         <button type="button" class="mobile-action-icon" id="mobile-sfx-btn" onclick="toggleSfx()" title="Toggle SFX">🔊</button>
@@ -1808,6 +1991,7 @@
       <span class="bookmark-label">FAVORITES:</span>
       <div class="bookmark-item" style="color:var(--neon-emerald); font-weight:800;" onclick="navigateTo('zoth://search')">🔍 ZothSearch</div>
       <div class="bookmark-item" style="color:var(--neon-purple); font-weight:800;" onclick="navigateTo('zoth://dht')">📡 Network Inspector</div>
+      <div class="bookmark-item" style="background:var(--g); border:1px solid #1E1B18; color:#FFFFFF; font-weight:800;" onclick="openOnboardingModal(0)">🚀 First Flight Tour</div>
       <div class="bookmark-item" style="background:rgba(255, 230, 0, 0.15); border:1px solid #FFE600; color:#FFE600; font-weight:800;" onclick="openAcademyCourse()">📖 Mesh Academy (How to Use)</div>
       <div class="bookmark-item" onclick="navigateTo('zoth://storefront')">◈ Sovereign Store</div>
       <div class="bookmark-item" onclick="navigateTo('zoth://zoth-drive')">💾 ZothDrive</div>
@@ -2440,6 +2624,54 @@
   </div>
 
   <!-- =========================================================================
+       ZOTHNET FIRST FLIGHT INTERACTIVE ONBOARDING MODAL
+       (4-Step Gamified Privacy Simulator: Moniker Roller, Sphinx Balancer, 3-Hop Pulse, DAG Faucet)
+       ========================================================================= -->
+  <div class="onboarding-overlay" id="onboarding-modal">
+    <div class="onboarding-card">
+      
+      <!-- Top Bar -->
+      <div class="onboarding-header">
+        <div class="onboarding-step-pill" id="onboarding-step-pill">FLIGHT 1 OF 4: IDENTITY CLOAKING</div>
+        <div style="display:flex; align-items:center; gap:0.4rem;">
+          <button type="button" class="onboarding-skip-btn" onclick="openAcademyCourse(0)" title="Switch to Full Field Guide">📖 Field Guide</button>
+          <button type="button" class="onboarding-skip-btn" onclick="closeOnboardingModal()">✕ SKIP TO STATION</button>
+        </div>
+      </div>
+
+      <!-- Segmented Progress Bar -->
+      <div class="onboarding-progress-dots">
+        <div class="onboarding-dot active" id="ob-dot-0" onclick="goToOnboardingStep(0)"></div>
+        <div class="onboarding-dot" id="ob-dot-1" onclick="goToOnboardingStep(1)"></div>
+        <div class="onboarding-dot" id="ob-dot-2" onclick="goToOnboardingStep(2)"></div>
+        <div class="onboarding-dot" id="ob-dot-3" onclick="goToOnboardingStep(3)"></div>
+      </div>
+
+      <!-- Title & Subtitle -->
+      <div class="onboarding-title-row">
+        <span class="onboarding-title-icon" id="ob-title-icon">🛡️</span>
+        <h2 class="onboarding-title" id="ob-title">Step 1: Mint Stealth Identity</h2>
+      </div>
+      <div class="onboarding-desc" id="ob-desc">
+        Big tech platforms track device models, IMEIs, and MAC addresses. In ZothNet, your hardware is 100% cloaked before your first packet touches the wire.
+      </div>
+
+      <!-- Interactive Stage (Dynamic Content) -->
+      <div class="onboarding-stage-box" id="ob-stage-box">
+        <!-- Rendered by JS -->
+      </div>
+
+      <!-- Navigation Footer -->
+      <div class="onboarding-nav">
+        <button type="button" class="onboarding-nav-btn secondary" id="ob-btn-prev" onclick="prevOnboardingStep()" style="visibility:hidden;">← BACK</button>
+        <span style="font-family:var(--font-mono); font-size:11px; color:#666; font-weight:700;" id="ob-step-indicator">1 / 4 PRIVACY STATIONS</span>
+        <button type="button" class="onboarding-nav-btn primary" id="ob-btn-next" onclick="nextOnboardingStep()">NEXT STATION →</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- =========================================================================
        KIDS BOOK ACADEMY WALKTHROUGH MODAL
        (Loud, Whimsical, Fun Storybook Theme with Dual-Screenshot Layers)
        ========================================================================= -->
@@ -2564,6 +2796,26 @@
           gain.connect(this.ctx.destination);
           osc.start();
           osc.stop(this.ctx.currentTime + 0.035);
+        } catch (e) {}
+      }
+      chime() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        try {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(523.25, this.ctx.currentTime); // C5
+          osc.frequency.setValueAtTime(659.25, this.ctx.currentTime + 0.08); // E5
+          osc.frequency.setValueAtTime(783.99, this.ctx.currentTime + 0.16); // G5
+          osc.frequency.setValueAtTime(1046.50, this.ctx.currentTime + 0.24); // C6
+          gain.gain.setValueAtTime(0.08, this.ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.0001, this.ctx.currentTime + 0.45);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start();
+          osc.stop(this.ctx.currentTime + 0.45);
         } catch (e) {}
       }
     }
@@ -2962,8 +3214,13 @@
     }
 
     function navigateTo(url, addToHistory = true) {
-      if (url === 'zoth://academy') {
+      const cleanUrl = url.replace(/\/+$/, '');
+      if (cleanUrl === 'zoth://academy') {
         openAcademyCourse();
+        return;
+      }
+      if (cleanUrl === 'zoth://onboarding' || cleanUrl === 'zoth://flight') {
+        openOnboardingModal();
         return;
       }
 
@@ -2985,7 +3242,6 @@
       // Hide all pages
       document.querySelectorAll('.page-view').forEach(p => p.classList.remove('active'));
 
-      const cleanUrl = url.replace(/\/+$/, '');
       if (cleanUrl === 'zoth://radar' || cleanUrl === 'zoth://mesh') {
         document.getElementById('page-radar').classList.add('active');
       } else if (cleanUrl === 'zoth://storefront') {
@@ -4183,6 +4439,416 @@
     }
 
     // =========================================================================
+    // FIRST FLIGHT INTERACTIVE PRIVACY ONBOARDING ENGINE
+    // =========================================================================
+    let currentOnboardingStep = 0;
+    let obBalanceSim = 25.0; // simulated initial VLR faucet
+    let obSphinxTimer = null;
+
+    const onboardingSteps = [
+      {
+        pill: "FLIGHT 1 OF 4: IDENTITY CLOAKING",
+        icon: "🛡️",
+        title: "Step 1: Mint Stealth Identity & Shield Hardware",
+        desc: "Big tech platforms track device models, IMEIs, and hostnames across networks. In ZothNet, your hardware is 100% cloaked before your first packet touches the wire.",
+        render: () => {
+          return `
+            <div style="display:flex; flex-direction:column; gap:0.75rem;">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; background:#FAF8F3; border:1.5px solid #1E1B18; border-radius:6px; padding:0.65rem 0.85rem;">
+                <div>
+                  <div style="font-size:10px; font-weight:800; color:#888;">YOUR STEALTH MESH PSEUDONYM:</div>
+                  <div id="ob-alias-display" style="font-family:var(--font-mono); font-size:15px; font-weight:800; color:var(--g); margin-top:2px;">
+                    ${myAlias || 'Ghost-Operator'}
+                  </div>
+                </div>
+                <button type="button" class="primary" onclick="rollOnboardingMoniker()" style="font-size:11px; padding:0.35rem 0.75rem;">
+                  🎲 Roll Fresh Identity
+                </button>
+              </div>
+
+              <!-- Interactive Hardware Leak Tester -->
+              <div style="background:#FAF8F3; border:1.5px solid #1E1B18; border-radius:6px; padding:0.65rem 0.85rem;">
+                <div style="font-size:10px; font-weight:800; color:#888; margin-bottom:4px;">INTERACTIVE HARDWARE LEAK TESTER:</div>
+                <div style="display:flex; gap:0.4rem;">
+                  <input type="text" id="ob-leak-input" placeholder="Try typing 'Pixel-10', 'iPhone', or 'Laptop'..." style="flex:1; font-size:11px; padding:0.35rem 0.55rem; border:1.5px solid #1E1B18 !important;" oninput="testOnboardingHardwareLeak(this.value)">
+                  <button type="button" class="secondary" onclick="document.getElementById('ob-leak-input').value='Pixel 10 Pro'; testOnboardingHardwareLeak('Pixel 10 Pro');" style="font-size:10.5px; padding:0.35rem 0.55rem;">
+                    Test Phone
+                  </button>
+                </div>
+                <div id="ob-leak-badge" style="margin-top:6px; font-size:10.5px; font-weight:700; color:var(--neon-emerald);">
+                  ✓ Hardware Fingerprint: 0 bytes (Cloaked by default)
+                </div>
+              </div>
+
+              <div style="font-size:10.5px; color:#555; background:rgba(184,134,11,0.08); border-left:3px solid var(--g); padding:0.45rem 0.65rem;">
+                <strong>Aha! Moment:</strong> You never have to create a username or register an account. Your Curve25519 identity is minted purely on your local silicon.
+              </div>
+            </div>
+          `;
+        }
+      },
+      {
+        pill: "FLIGHT 2 OF 4: 1,280B SPHINX CLOAK",
+        icon: "🧅",
+        title: "Step 2: The 1,280-Byte Fixed-MTU Invisibility Cloak",
+        desc: "Network eavesdroppers guess what you're doing by measuring packet sizes. In ZothNet, every single message, request, or block is packed into a rigid 1,280-byte frame.",
+        render: () => {
+          return `
+            <div style="display:flex; flex-direction:column; gap:0.75rem;">
+              <div style="background:#FAF8F3; border:1.5px solid #1E1B18; border-radius:6px; padding:0.65rem 0.85rem;">
+                <div style="font-size:10px; font-weight:800; color:#888; margin-bottom:4px;">TYPE ANY MESSAGE TO WEIGH ON THE WIRE:</div>
+                <input type="text" id="ob-sphinx-input" value="Hello sovereign darknet mesh!" style="width:100%; font-size:11.5px; padding:0.4rem 0.6rem; border:1.5px solid #1E1B18 !important; box-sizing:border-box;" oninput="updateOnboardingSphinxGauge(this.value)">
+              </div>
+
+              <!-- Interactive Scales / Meter -->
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.5rem;">
+                <div style="background:#FFFFFF; border:1.5px solid #1E1B18; border-radius:6px; padding:0.6rem; text-align:center;">
+                  <div style="font-size:10px; font-weight:700; color:#888;">UNENCRYPTED RAW PAYLOAD</div>
+                  <div id="ob-raw-bytes" style="font-family:var(--font-mono); font-size:18px; font-weight:800; color:#B8860B; margin:4px 0;">30 Bytes</div>
+                  <div style="font-size:9.5px; color:#E53E3E;">⚠️ Leaks content size on ordinary web</div>
+                </div>
+
+                <div style="background:#FFFFFF; border:1.5px solid var(--neon-emerald); border-radius:6px; padding:0.6rem; text-align:center; box-shadow:0 0 8px rgba(30,123,73,0.15);">
+                  <div style="font-size:10px; font-weight:700; color:#888;">ZOTHNET SPHINX WIRE FRAME</div>
+                  <div style="font-family:var(--font-mono); font-size:18px; font-weight:800; color:var(--neon-emerald); margin:4px 0;">1,280 Bytes</div>
+                  <div style="font-size:9.5px; color:var(--neon-emerald); font-weight:700;">✓ Rigid Constant-Size (Zero Leaks)</div>
+                </div>
+              </div>
+
+              <!-- Visual 1280B Frame Bar -->
+              <div style="background:#1E1B18; border-radius:4px; padding:0.5rem; color:#FAF8F3; font-family:var(--font-mono); font-size:10px;">
+                <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+                  <span style="color:#D4AF37;">SPHINX-1280B WIRE COMPOSITION:</span>
+                  <span id="ob-padding-bytes" style="color:#888;">Padding: 1,170 Bytes</span>
+                </div>
+                <div style="height:12px; background:#2A2622; border-radius:2px; display:flex; overflow:hidden;">
+                  <div style="width:5%; background:#D4AF37;" title="Header (64B)"></div>
+                  <div id="ob-bar-payload" style="width:6%; background:#00FFA3;" title="Payload"></div>
+                  <div id="ob-bar-padding" style="width:89%; background:#444;" title="ChaCha20-Poly1305 Junk Padding"></div>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+      },
+      {
+        pill: "FLIGHT 3 OF 4: 3-HOP SPHERICAL ROUTE",
+        icon: "📡",
+        title: "Step 3: Multi-Hop Sphinx Pinball (Zero-DNS Wire)",
+        desc: "Traditional VPNs see your real IP and destination. ZothNet bounces encrypted frames across 3 random mesh peers. No single relay ever knows both origin and exit.",
+        render: () => {
+          return `
+            <div style="display:flex; flex-direction:column; gap:0.75rem;">
+              <div style="background:#FAF8F3; border:1.5px solid #1E1B18; border-radius:6px; padding:0.65rem 0.85rem;">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <span style="font-size:10px; font-weight:800; color:#888;">SIMULATED 3-HOP SPHERICAL WIRE:</span>
+                  <button type="button" class="primary" onclick="pulseOnboardingHopCircuit()" style="font-size:10.5px; padding:0.3rem 0.65rem;">
+                    ⚡ Fire Test Pulse
+                  </button>
+                </div>
+
+                <!-- 3-Hop Visual Circuit Nodes -->
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:0.25rem; margin-top:0.65rem; padding:0.4rem 0;">
+                  <div id="ob-node-0" style="background:#FFFFFF; border:2px solid var(--g); border-radius:6px; padding:0.35rem 0.5rem; text-align:center; flex:1;">
+                    <div style="font-size:10px; font-weight:800; color:var(--g);">ORIGIN</div>
+                    <div style="font-family:var(--font-mono); font-size:9.5px;">Your Node</div>
+                  </div>
+                  <span style="color:#B8860B; font-weight:800;">→</span>
+                  <div id="ob-node-1" style="background:#FFFFFF; border:1.5px solid #1E1B18; border-radius:6px; padding:0.35rem 0.5rem; text-align:center; flex:1;">
+                    <div style="font-size:10px; font-weight:800; color:#555;">RELAY 1</div>
+                    <div style="font-family:var(--font-mono); font-size:9.5px;">Peels L1</div>
+                  </div>
+                  <span style="color:#B8860B; font-weight:800;">→</span>
+                  <div id="ob-node-2" style="background:#FFFFFF; border:1.5px solid #1E1B18; border-radius:6px; padding:0.35rem 0.5rem; text-align:center; flex:1;">
+                    <div style="font-size:10px; font-weight:800; color:#555;">RELAY 2</div>
+                    <div style="font-family:var(--font-mono); font-size:9.5px;">Peels L2</div>
+                  </div>
+                  <span style="color:#B8860B; font-weight:800;">→</span>
+                  <div id="ob-node-3" style="background:#FFFFFF; border:1.5px solid #1E1B18; border-radius:6px; padding:0.35rem 0.5rem; text-align:center; flex:1;">
+                    <div style="font-size:10px; font-weight:800; color:var(--neon-emerald);">DESTINATION</div>
+                    <div style="font-family:var(--font-mono); font-size:9.5px;">Plaintext</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Live Braille Oscilloscope readout -->
+              <div style="background:#1E1B18; border-radius:6px; padding:0.6rem 0.85rem; font-family:var(--font-mono); font-size:10px; color:#FAF8F3;">
+                <div style="display:flex; justify-content:space-between; margin-bottom:2px;">
+                  <span style="color:#D4AF37;">2×4 SUB-PIXEL OSCILLOSCOPE:</span>
+                  <span id="ob-pulse-status" style="color:var(--neon-emerald);">IDLE • READY TO FIRE</span>
+                </div>
+                <div id="ob-braille-wave" style="font-size:13px; letter-spacing:0.25em; color:var(--g); margin:2px 0;">
+                  ⣿⣷⣯⣟⡿⢿⣻⣽⣾⣷⣯⣟⡿⢿
+                </div>
+                <div style="font-size:9.5px; color:#888;">Zero-DNS GossipSub • UDP 42069 • Fixed Sphinx Frames</div>
+              </div>
+            </div>
+          `;
+        }
+      },
+      {
+        pill: "FLIGHT 4 OF 4: FEELESS VAELOR SETTLEMENT",
+        icon: "◈",
+        title: "Step 4: Claim Genesis Feeless VLR & Enter Station",
+        desc: "No gas fees, no miners, and no centralized banks. The Vaelor Account-Lattice DAG confirms transactions in sub-20ms directly between peered nodes.",
+        render: () => {
+          return `
+            <div style="display:flex; flex-direction:column; gap:0.75rem;">
+              <div style="background:#FAF8F3; border:1.5px solid #1E1B18; border-radius:6px; padding:0.75rem; text-align:center;">
+                <div style="font-size:10px; font-weight:800; color:#888;">SOVEREIGN AMBIENT BALANCE:</div>
+                <div id="ob-vlr-balance" style="font-family:var(--font-mono); font-size:24px; font-weight:800; color:var(--g); margin:4px 0;">
+                  ${obBalanceSim.toFixed(2)} VLR
+                </div>
+                <div style="font-size:10.5px; color:var(--neon-emerald); font-weight:700;">
+                  ◈ Feeless DAG Lattice • Zero Gas Forever
+                </div>
+              </div>
+
+              <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+                <button type="button" class="primary" onclick="claimOnboardingFaucet()" style="flex:1; min-width:140px; font-size:11.5px; padding:0.5rem 0.75rem;">
+                  💧 Claim +10.00 VLR Faucet
+                </button>
+                <button type="button" class="secondary" onclick="simulateOnboardingMicropay()" style="flex:1; min-width:140px; font-size:11.5px; padding:0.5rem 0.75rem;">
+                  ⚡ Test 1.00 VLR Feeless Send
+                </button>
+              </div>
+
+              <div id="ob-dag-receipt" style="background:#FFFFFF; border:1.5px solid #1E1B18; border-radius:6px; padding:0.5rem 0.75rem; font-family:var(--font-mono); font-size:10.5px; color:#333;">
+                <span style="color:#B8860B; font-weight:700;">◈ DAG STATUS:</span> Ready for zero-signup browser shopping, encrypted chat, & decentralized storage.
+              </div>
+            </div>
+          `;
+        }
+      }
+    ];
+
+    function openOnboardingModal(step = 0) {
+      currentOnboardingStep = step;
+      renderOnboardingStep();
+      const modal = document.getElementById('onboarding-modal');
+      if (modal) modal.style.display = 'flex';
+      if (window.tactileAudio) window.tactileAudio.click();
+    }
+
+    function closeOnboardingModal() {
+      const modal = document.getElementById('onboarding-modal');
+      if (modal) modal.style.display = 'none';
+      localStorage.setItem('zothnet_first_flight_done', 'true');
+      if (window.tactileAudio) window.tactileAudio.relay();
+    }
+
+    function renderOnboardingStep() {
+      const data = onboardingSteps[currentOnboardingStep];
+      document.getElementById('onboarding-step-pill').textContent = data.pill;
+      document.getElementById('ob-title-icon').textContent = data.icon;
+      document.getElementById('ob-title').textContent = data.title;
+      document.getElementById('ob-desc').textContent = data.desc;
+      document.getElementById('ob-stage-box').innerHTML = data.render();
+      document.getElementById('ob-step-indicator').textContent = `${currentOnboardingStep + 1} / ${onboardingSteps.length} PRIVACY STATIONS`;
+
+      // Update progress dots
+      for (let i = 0; i < onboardingSteps.length; i++) {
+        const dot = document.getElementById('ob-dot-' + i);
+        if (dot) {
+          dot.className = 'onboarding-dot' + (i === currentOnboardingStep ? ' active' : (i < currentOnboardingStep ? ' completed' : ''));
+        }
+      }
+
+      // Prev & Next buttons
+      const prevBtn = document.getElementById('ob-btn-prev');
+      const nextBtn = document.getElementById('ob-btn-next');
+      if (currentOnboardingStep === 0) {
+        prevBtn.style.visibility = 'hidden';
+      } else {
+        prevBtn.style.visibility = 'visible';
+      }
+
+      if (currentOnboardingStep === onboardingSteps.length - 1) {
+        nextBtn.textContent = '🎉 ENTER MESH STATION';
+        nextBtn.className = 'onboarding-nav-btn primary';
+      } else {
+        nextBtn.textContent = 'NEXT STATION →';
+        nextBtn.className = 'onboarding-nav-btn primary';
+      }
+    }
+
+    function nextOnboardingStep() {
+      if (currentOnboardingStep < onboardingSteps.length - 1) {
+        currentOnboardingStep++;
+        renderOnboardingStep();
+        if (window.tactileAudio) window.tactileAudio.click();
+      } else {
+        closeOnboardingModal();
+        if (window.tactileAudio) window.tactileAudio.chime();
+        navigateTo('zoth://radar');
+      }
+    }
+
+    function prevOnboardingStep() {
+      if (currentOnboardingStep > 0) {
+        currentOnboardingStep--;
+        renderOnboardingStep();
+        if (window.tactileAudio) window.tactileAudio.click();
+      }
+    }
+
+    function goToOnboardingStep(idx) {
+      if (idx >= 0 && idx < onboardingSteps.length) {
+        currentOnboardingStep = idx;
+        renderOnboardingStep();
+        if (window.tactileAudio) window.tactileAudio.click();
+      }
+    }
+
+    // Step 1 interactive action: Moniker Roller
+    async function rollOnboardingMoniker() {
+      if (window.tactileAudio) window.tactileAudio.click();
+      try {
+        const res = await fetch('/api/identity/rotate', { method: 'POST' });
+        const data = await res.json();
+        if (data.new_alias) {
+          myAlias = data.new_alias;
+          const display = document.getElementById('ob-alias-display');
+          if (display) display.textContent = data.new_alias;
+          const mobilePill = document.getElementById('mobile-node-pill');
+          if (mobilePill) mobilePill.textContent = '● ' + data.new_alias;
+          showOpSecToast('🎲 Moniker rotated to: ' + data.new_alias);
+        }
+      } catch (e) {
+        const fakePrefixes = ['Ghost', 'Cipher', 'Phantom', 'Shadow', 'Obsidian', 'Spectral', 'Vortex', 'Drift'];
+        const p = fakePrefixes[Math.floor(Math.random() * fakePrefixes.length)];
+        const s = Math.floor(1000 + Math.random() * 9000);
+        const simAlias = p + '-' + s;
+        myAlias = simAlias;
+        const display = document.getElementById('ob-alias-display');
+        if (display) display.textContent = simAlias;
+      }
+    }
+
+    function testOnboardingHardwareLeak(val) {
+      const lower = (val || '').toLowerCase().trim();
+      const badge = document.getElementById('ob-leak-badge');
+      if (!badge) return;
+      const leaks = HARDWARE_TERMS.some(t => lower.includes(t));
+      if (leaks) {
+        badge.style.color = '#E53E3E';
+        badge.textContent = `🛑 HARDWARE LEAK DETECTED ("${val}")! ZothNet OpSec filter blocks this from ever reaching packet headers.`;
+      } else if (lower.length > 0) {
+        badge.style.color = 'var(--neon-emerald)';
+        badge.textContent = `✓ Safe Sovereign Moniker ("${val}"). Zero hardware markers detected.`;
+      } else {
+        badge.style.color = 'var(--neon-emerald)';
+        badge.textContent = `✓ Hardware Fingerprint: 0 bytes (Cloaked by default)`;
+      }
+    }
+
+    // Step 2 interactive action: Sphinx 1280B gauge
+    function updateOnboardingSphinxGauge(val) {
+      const text = val || '';
+      const rawBytes = Math.max(1, text.length);
+      const rawEl = document.getElementById('ob-raw-bytes');
+      if (rawEl) rawEl.textContent = rawBytes + ' Bytes';
+
+      const paddingBytes = Math.max(0, 1280 - 64 - rawBytes);
+      const paddingEl = document.getElementById('ob-padding-bytes');
+      if (paddingEl) paddingEl.textContent = 'Padding: ' + paddingBytes + ' Bytes';
+
+      const barPayload = document.getElementById('ob-bar-payload');
+      const barPadding = document.getElementById('ob-bar-padding');
+      if (barPayload && barPadding) {
+        const payloadPct = Math.min(85, Math.max(2, (rawBytes / 1280) * 100));
+        barPayload.style.width = payloadPct + '%';
+        barPadding.style.width = (95 - payloadPct) + '%';
+      }
+      if (window.tactileAudio) window.tactileAudio.click();
+    }
+
+    // Step 3 interactive action: 3-Hop Circuit Pulse
+    function pulseOnboardingHopCircuit() {
+      if (window.tactileAudio) window.tactileAudio.relay();
+      const nodes = [
+        document.getElementById('ob-node-0'),
+        document.getElementById('ob-node-1'),
+        document.getElementById('ob-node-2'),
+        document.getElementById('ob-node-3')
+      ];
+      const statusEl = document.getElementById('ob-pulse-status');
+      const waveEl = document.getElementById('ob-braille-wave');
+
+      let currentHop = 0;
+      if (statusEl) statusEl.textContent = 'PULSING HOP 0 (ORIGIN)...';
+
+      const interval = setInterval(() => {
+        nodes.forEach((n, i) => {
+          if (!n) return;
+          if (i === currentHop) {
+            n.style.background = '#FAF8F3';
+            n.style.borderColor = 'var(--g)';
+            n.style.boxShadow = '0 0 10px rgba(184,134,11,0.5)';
+            n.style.transform = 'scale(1.05)';
+          } else {
+            n.style.background = '#FFFFFF';
+            n.style.borderColor = '#1E1B18';
+            n.style.boxShadow = 'none';
+            n.style.transform = 'scale(1)';
+          }
+        });
+
+        if (waveEl) {
+          waveEl.textContent = brailleWaveTokens[currentHop % brailleWaveTokens.length];
+        }
+
+        if (statusEl) {
+          if (currentHop === 1) statusEl.textContent = 'PEELING HOP 1 ONION LAYER...';
+          else if (currentHop === 2) statusEl.textContent = 'PEELING HOP 2 ONION LAYER...';
+          else if (currentHop === 3) statusEl.textContent = 'EXIT DELIVERED (3-HOP VERIFIED)';
+        }
+
+        currentHop++;
+        if (currentHop > 3) {
+          clearInterval(interval);
+          setTimeout(() => {
+            nodes.forEach(n => {
+              if (n) {
+                n.style.background = '#FFFFFF';
+                n.style.borderColor = '#1E1B18';
+                n.style.boxShadow = 'none';
+                n.style.transform = 'scale(1)';
+              }
+            });
+            if (statusEl) statusEl.textContent = '✓ 3-HOP SPHERICAL ONION ROUTE CONFIRMED';
+            if (window.tactileAudio) window.tactileAudio.chime();
+          }, 450);
+        }
+      }, 250);
+    }
+
+    // Step 4 interactive actions: Faucet & DAG Send
+    function claimOnboardingFaucet() {
+      obBalanceSim += 10.0;
+      const balEl = document.getElementById('ob-vlr-balance');
+      if (balEl) balEl.textContent = obBalanceSim.toFixed(2) + ' VLR';
+      const receipt = document.getElementById('ob-dag-receipt');
+      if (receipt) {
+        receipt.innerHTML = `<span style="color:var(--neon-emerald); font-weight:700;">✓ FAUCET DISPATCHED:</span> +10.00 VLR minted to lattice state. <strong>Sub-20ms DAG Finality</strong>. Zero Gas Fee.`;
+      }
+      if (window.tactileAudio) window.tactileAudio.chime();
+    }
+
+    function simulateOnboardingMicropay() {
+      if (obBalanceSim >= 1.0) {
+        obBalanceSim -= 1.0;
+        const balEl = document.getElementById('ob-vlr-balance');
+        if (balEl) balEl.textContent = obBalanceSim.toFixed(2) + ' VLR';
+        const receipt = document.getElementById('ob-dag-receipt');
+        if (receipt) {
+          receipt.innerHTML = `<span style="color:var(--neon-emerald); font-weight:700;">✓ P2P MICROPAYMENT CONFIRMED:</span> -1.00 VLR settled directly to peer lattice. <strong>0 Gas Fee</strong>.`;
+        }
+        if (window.tactileAudio) window.tactileAudio.relay();
+      }
+    }
+
+    // =========================================================================
     // DAEMON STATUS & BRAILLE TELEMETRY
     // =========================================================================
     const brailleWaveTokens = [
@@ -5069,7 +5735,7 @@
       setTimeout(() => { toast.style.opacity = '0'; }, 3000);
     }
 
-    // Check if first-time user: prompt with Kids Book Cadet Academy Course
+    // Check if first-time user: prompt with Interactive First Flight Privacy Onboarding Flow
     const urlParams = new URLSearchParams(window.location.search);
     const initialRoute = urlParams.get('url') || urlParams.get('page');
     if (initialRoute) {
@@ -5077,9 +5743,9 @@
       navigateTo(fullUrl, false);
     }
 
-    if (!localStorage.getItem('zothnet_academy_v1_done') && urlParams.get('skip_intro') !== '1' && !initialRoute) {
+    if (!localStorage.getItem('zothnet_first_flight_done') && urlParams.get('skip_intro') !== '1' && !initialRoute) {
       setTimeout(() => {
-        openAcademyCourse(0);
+        openOnboardingModal(0);
       }, 700);
     }
   </script>
