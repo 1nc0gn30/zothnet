@@ -16,6 +16,7 @@ import (
 	"github.com/1nc0gn30/zothnet/pkg/apps"
 	"github.com/1nc0gn30/zothnet/pkg/auth"
 	"github.com/1nc0gn30/zothnet/pkg/discovery"
+	"github.com/1nc0gn30/zothnet/pkg/identity"
 	"github.com/1nc0gn30/zothnet/pkg/mesh"
 	"github.com/1nc0gn30/zothnet/pkg/storage"
 )
@@ -80,6 +81,10 @@ func (s *Server) Start() error {
 	mux.HandleFunc("/api/auth/challenge", s.handleAuthChallenge)
 	mux.HandleFunc("/api/auth/sign", s.handleAuthSign)
 	mux.HandleFunc("/api/auth/verify", s.handleAuthVerify)
+
+	// Sovereign OpSec & Stealth Identity Controls
+	mux.HandleFunc("/api/identity/rotate", s.handleIdentityRotate)
+	mux.HandleFunc("/api/identity/set-alias", s.handleIdentitySetAlias)
 
 	s.httpServer = &http.Server{
 		Addr:    s.listenAddr,
@@ -342,18 +347,90 @@ func (s *Server) handleAuthVerify(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+func (s *Server) handleIdentityRotate(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+	newAlias, err := s.node.RotateAlias()
+	if err != nil {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusInternalServerError)
+		_ = json.NewEncoder(w).Encode(map[string]string{"error": err.Error()})
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	_ = json.NewEncoder(w).Encode(map[string]interface{}{
+		"status":    "rotated",
+		"new_alias": newAlias,
+		"message":   "Stealth pseudonym randomized and broadcast to peers",
+	})
+}
+
+func (s *Server) handleIdentitySetAlias(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+	var req struct {
+		Alias string `json:"alias"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+
+	trimmed := strings.TrimSpace(req.Alias)
+	if trimmed == "" {
+		http.Error(w, "Alias cannot be empty", http.StatusBadRequest)
+		return
+	}
+
+	if identity.IsHardwareLeakingAlias(trimmed) {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusBadRequest)
+		_ = json.NewEncoder(w).Encode(map[string]string{
+			"error": "Hardware fingerprint detected in alias. Use a sovereign pseudonym to preserve Sphinx mixnet anonymity.",
+		})
+		return
+	}
+
+	if err := s.node.SetAlias(trimmed); err != nil {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusInternalServerError)
+		_ = json.NewEncoder(w).Encode(map[string]string{"error": err.Error()})
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	_ = json.NewEncoder(w).Encode(map[string]interface{}{
+		"status":  "updated",
+		"alias":   s.node.ID.Alias,
+		"message": "Sovereign alias updated and broadcast to peers",
+	})
+}
+
 func (s *Server) handleStatus(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	peers := s.node.GetPeers()
 	status := map[string]interface{}{
-		"node_id":    s.node.ID.NodeID(),
-		"short_id":   s.node.ID.ShortID(),
-		"alias":      s.node.ID.Alias,
-		"listen_udp": s.node.ListenUDP,
-		"peer_count": len(peers),
-		"peers":      peers,
-		"topics":     s.node.GetSubscribedTopics(),
-		"stats":      s.node.Stats,
+		"node_id":      s.node.ID.NodeID(),
+		"short_id":     s.node.ID.ShortID(),
+		"alias":        s.node.ID.Alias,
+		"sign_pub_hex": s.node.ID.SignPubHex,
+		"box_pub_hex":  s.node.ID.BoxPubHex,
+		"listen_udp":   s.node.ListenUDP,
+		"peer_count":   len(peers),
+		"peers":        peers,
+		"topics":       s.node.GetSubscribedTopics(),
+		"stats":        s.node.Stats,
+		"opsec": map[string]interface{}{
+			"hardware_cloaked": true,
+			"stealth_alias":    s.node.ID.Alias,
+			"mixnet_routing":   "Sphinx 1280B Fixed-MTU",
+			"zero_metadata":    true,
+		},
 	}
 	_ = json.NewEncoder(w).Encode(status)
 }

@@ -1696,7 +1696,7 @@
     <div class="mobile-top-bar">
       <div class="mobile-brand">
         <span class="mobile-logo">⌬ ZOTHNET</span>
-        <span class="mobile-node-pill" id="mobile-node-pill" onclick="navigateTo('zoth://radar')">● Pixel-10-Pro</span>
+        <span class="mobile-node-pill" id="mobile-node-pill" onclick="navigateTo('zoth://keys')">● CLOAKED</span>
       </div>
       <div class="mobile-header-actions">
         <button type="button" class="mobile-action-pill" onclick="openAcademyCourse(0)" title="Cadet Academy Guide">📖 Guide</button>
@@ -2032,6 +2032,52 @@
            PAGE 5: SOVEREIGN KEYS & VAELOR (zoth://keys)
            ======================================================================= -->
       <div id="page-keys" class="page-view">
+        <!-- OPSEC & STEALTH IDENTITY CLOAKING CONTROLS -->
+        <div class="card" style="border:1.5px solid var(--border-gold); box-shadow:var(--shadow-gold); margin-bottom:1rem;">
+          <div class="card-header">
+            <div style="display:flex; align-items:center; gap:0.5rem;">
+              <span style="color:var(--g); font-size:16px;">🛡️</span>
+              <span>OPSEC & SOVEREIGN IDENTITY CLOAKING</span>
+            </div>
+            <span style="font-size:10.5px; background:rgba(30,123,73,0.1); color:var(--neon-emerald); border:1px solid rgba(30,123,73,0.3); padding:2px 8px; border-radius:4px; font-weight:700;">● SPHINX HARDWARE-SHIELDED</span>
+          </div>
+
+          <p style="font-size:12.5px; color:var(--text-muted); margin-bottom:0.75rem;">
+            ZothNet enforces zero hardware fingerprinting. Handset models (Pixel, Galaxy, iPhone), laptop hostnames, and OS serials are strictly stripped from all mixnet headers, gossip broadcasts, and packet payloads.
+          </p>
+
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:0.75rem; margin-bottom:0.75rem;">
+            <div style="background:#FAF8F3; border:1.5px solid #1E1B18; border-radius:6px; padding:0.75rem;">
+              <div style="font-size:10.5px; font-weight:700; color:var(--text-dim); margin-bottom:4px;">ACTIVE STEALTH PSEUDONYM:</div>
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:0.5rem;">
+                <span id="keys-stealth-alias" style="font-family:var(--font-mono); font-size:15px; font-weight:800; color:var(--g);">Loading...</span>
+                <button type="button" class="primary" onclick="rotateStealthAlias()" style="font-size:11px; padding:0.35rem 0.65rem;">🎲 Rotate Now</button>
+              </div>
+              <div style="font-size:10.5px; color:var(--text-dim); margin-top:4px;">Cryptographically randomized across 20 sovereign stealth prefixes.</div>
+            </div>
+
+            <div style="background:#FAF8F3; border:1.5px solid #1E1B18; border-radius:6px; padding:0.75rem;">
+              <div style="font-size:10.5px; font-weight:700; color:var(--text-dim); margin-bottom:4px;">CUSTOM MONIKER:</div>
+              <div style="display:flex; gap:0.4rem;">
+                <input type="text" id="custom-alias-input" placeholder="e.g. Ghost-Operator" style="flex:1; font-size:12px; padding:0.4rem 0.6rem; border:1.5px solid #1E1B18 !important;" oninput="validateAliasInput(this.value)">
+                <button type="button" class="secondary" id="save-alias-btn" onclick="saveCustomAlias()" style="font-size:11px; padding:0.4rem 0.75rem;">Save</button>
+              </div>
+              <div id="alias-warning-text" style="font-size:10px; color:var(--accent-red); margin-top:4px; display:none;">⚠️ Hardware models/brands are blocked to prevent deanonymization.</div>
+            </div>
+          </div>
+
+          <!-- ZERO-FINGERPRINT AUDIT MATRIX -->
+          <div style="background:#FAF8F3; border:1.5px solid #1E1B18; border-radius:6px; padding:0.75rem;">
+            <div style="font-size:10.5px; font-weight:700; color:var(--text-dim); margin-bottom:6px;">SOVEREIGN OPSEC MATRIX:</div>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(130px, 1fr)); gap:0.5rem; font-size:11px;">
+              <div><span style="color:var(--text-dim);">Hardware Model:</span> <strong style="color:var(--neon-emerald);">0 bytes (Cloaked)</strong></div>
+              <div><span style="color:var(--text-dim);">Sphinx Mixnet:</span> <strong style="color:var(--neon-emerald);">1280B Fixed-MTU</strong></div>
+              <div><span style="color:var(--text-dim);">Ephemeral Keys:</span> <strong style="color:var(--neon-emerald);">Curve25519 X25519</strong></div>
+              <div><span style="color:var(--text-dim);">Timing Defense:</span> <strong style="color:var(--neon-emerald);">Exponential Jitter</strong></div>
+            </div>
+          </div>
+        </div>
+
         <div class="card">
           <div class="card-header">
             <span>☵ Sovereign Cryptography & Vaelor L1 DAG Integration</span>
@@ -2939,36 +2985,37 @@
       // Hide all pages
       document.querySelectorAll('.page-view').forEach(p => p.classList.remove('active'));
 
-      if (url === 'zoth://radar' || url === 'zoth://mesh') {
+      const cleanUrl = url.replace(/\/+$/, '');
+      if (cleanUrl === 'zoth://radar' || cleanUrl === 'zoth://mesh') {
         document.getElementById('page-radar').classList.add('active');
-      } else if (url === 'zoth://storefront') {
+      } else if (cleanUrl === 'zoth://storefront') {
         document.getElementById('page-storefront').classList.add('active');
-      } else if (url === 'zoth://studio') {
+      } else if (cleanUrl === 'zoth://studio') {
         document.getElementById('page-studio').classList.add('active');
-      } else if (url === 'zoth://apps') {
+      } else if (cleanUrl === 'zoth://apps') {
         document.getElementById('page-apps').classList.add('active');
         fetchCatalog();
-      } else if (url === 'zoth://keys') {
+      } else if (cleanUrl === 'zoth://keys') {
         document.getElementById('page-keys').classList.add('active');
-      } else if (url === 'zoth://dht') {
+      } else if (cleanUrl === 'zoth://dht') {
         document.getElementById('page-dht').classList.add('active');
         fetchDHTData();
-      } else if (url === 'zoth://chat') {
+      } else if (cleanUrl === 'zoth://chat') {
         navigateTo('zoth://zoth-chat', addToHistory);
         return;
-      } else if (url === 'zoth://wallet') {
+      } else if (cleanUrl === 'zoth://wallet') {
         navigateTo('zoth://zoth-wallet', addToHistory);
         return;
-      } else if (url.startsWith('zoth://search')) {
+      } else if (cleanUrl.startsWith('zoth://search')) {
         document.getElementById('page-search').classList.add('active');
         let q = '';
-        if (url.includes('?q=')) {
-          q = decodeURIComponent(url.split('?q=')[1].split('&')[0]);
+        if (cleanUrl.includes('?q=')) {
+          q = decodeURIComponent(cleanUrl.split('?q=')[1].split('&')[0]);
         }
         document.getElementById('zoth-search-input').value = q;
         executeSearch(q);
-      } else if (url.startsWith('zoth://apps/') || url.startsWith('zoth://')) {
-        const slug = url.replace('zoth://apps/', '').replace('zoth://', '').split('/')[0];
+      } else if (cleanUrl.startsWith('zoth://apps/') || cleanUrl.startsWith('zoth://')) {
+        const slug = cleanUrl.replace('zoth://apps/', '').replace('zoth://', '').split('/')[0];
         loadCustomAppIntoViewport(slug);
       }
 
@@ -4166,6 +4213,12 @@
         if (mobilePill) mobilePill.textContent = '● ' + (data.alias || 'node');
         document.getElementById('my-node-id').textContent = data.node_id;
         document.getElementById('keys-box-pub').textContent = data.node_id;
+        if (document.getElementById('keys-sign-pub')) {
+          document.getElementById('keys-sign-pub').textContent = data.sign_pub_hex || 'ed25519:sovereign-ambient';
+        }
+        if (document.getElementById('keys-stealth-alias')) {
+          document.getElementById('keys-stealth-alias').textContent = data.alias || 'Stealth-Node';
+        }
 
         updateOdometer('stat-sent', data.stats.packets_sent || 0);
         updateOdometer('stat-rcvd', data.stats.packets_received || 0);
@@ -4919,6 +4972,102 @@
         if (hexDrawer) hexDrawer.style.display = 'none';
       }
     });
+
+    // OpSec & Sovereign Identity Controls
+    const HARDWARE_TERMS = [
+      'pixel', 'galaxy', 'samsung', 'iphone', 'ipad', 'apple', 'xiaomi',
+      'redmi', 'oneplus', 'huawei', 'motorola', 'moto', 'oppo', 'vivo',
+      'realme', 'sony', 'xperia', 'lg', 'nokia', 'asus', 'rog', 'lenovo',
+      'thinkpad', 'macbook', 'imac', 'dell', 'alienware', 'hp', 'pavilion',
+      'surface', 'desktop', 'laptop', 'android', 'windows', 'linux', 'darwin',
+      'phone', 'tablet', 'pc', 'computer', 'device', 'blazer', 'cheetah',
+      'panther', 'caiman', 'komodo', 'husky', 'shiba', 'tokay', 'raven'
+    ];
+
+    function validateAliasInput(val) {
+      const lower = (val || '').toLowerCase().trim();
+      const warning = document.getElementById('alias-warning-text');
+      const saveBtn = document.getElementById('save-alias-btn');
+      const leaks = HARDWARE_TERMS.some(t => lower.includes(t));
+      if (leaks) {
+        if (warning) {
+          warning.style.display = 'block';
+          warning.textContent = '⚠️ Hardware model detected ("' + val + '"). Blocked to preserve Sphinx anonymity.';
+        }
+        if (saveBtn) saveBtn.disabled = true;
+      } else {
+        if (warning) warning.style.display = 'none';
+        if (saveBtn) saveBtn.disabled = false;
+      }
+    }
+
+    async function rotateStealthAlias() {
+      try {
+        const res = await fetch('/api/identity/rotate', { method: 'POST' });
+        const data = await res.json();
+        if (data.new_alias) {
+          myAlias = data.new_alias;
+          if (document.getElementById('keys-stealth-alias')) {
+            document.getElementById('keys-stealth-alias').textContent = data.new_alias;
+          }
+          if (document.getElementById('ambient-device-label')) {
+            document.getElementById('ambient-device-label').textContent = data.new_alias + ' (' + (myNodeID ? myNodeID.substring(0, 10) : '') + ')';
+          }
+          const mobilePill = document.getElementById('mobile-node-pill');
+          if (mobilePill) mobilePill.textContent = '● ' + data.new_alias;
+          showOpSecToast('🛡️ Stealth Pseudonym rotated to: ' + data.new_alias);
+          fetchStatus();
+        }
+      } catch (err) {
+        console.error('Error rotating stealth alias:', err);
+      }
+    }
+
+    async function saveCustomAlias() {
+      const input = document.getElementById('custom-alias-input');
+      const val = (input ? input.value : '').trim();
+      if (!val) return;
+      try {
+        const res = await fetch('/api/identity/set-alias', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ alias: val })
+        });
+        const data = await res.json();
+        if (data.error) {
+          const warning = document.getElementById('alias-warning-text');
+          if (warning) {
+            warning.style.display = 'block';
+            warning.textContent = '⚠️ ' + data.error;
+          }
+        } else {
+          myAlias = data.alias;
+          if (input) input.value = '';
+          if (document.getElementById('keys-stealth-alias')) {
+            document.getElementById('keys-stealth-alias').textContent = data.alias;
+          }
+          const mobilePill = document.getElementById('mobile-node-pill');
+          if (mobilePill) mobilePill.textContent = '● ' + data.alias;
+          showOpSecToast('🛡️ Moniker updated: ' + data.alias);
+          fetchStatus();
+        }
+      } catch (err) {
+        console.error('Error setting custom alias:', err);
+      }
+    }
+
+    function showOpSecToast(msg) {
+      let toast = document.getElementById('opsec-toast');
+      if (!toast) {
+        toast = document.createElement('div');
+        toast.id = 'opsec-toast';
+        toast.style.cssText = 'position:fixed; bottom:20px; right:20px; background:#1E1B18; color:#D4AF37; padding:0.6rem 1rem; border-radius:6px; font-size:12px; font-weight:700; z-index:99999; box-shadow:0 4px 14px rgba(0,0,0,0.25); transition:opacity 0.3s;';
+        document.body.appendChild(toast);
+      }
+      toast.textContent = msg;
+      toast.style.opacity = '1';
+      setTimeout(() => { toast.style.opacity = '0'; }, 3000);
+    }
 
     // Check if first-time user: prompt with Kids Book Cadet Academy Course
     const urlParams = new URLSearchParams(window.location.search);

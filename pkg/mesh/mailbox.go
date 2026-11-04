@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"net"
 	"sync"
 	"time"
 
@@ -58,19 +59,20 @@ type MailboxStats struct {
 	PerPeerCount    map[string]int `json:"per_peer_count"`
 }
 
-// Mailbox implements an ephemeral store-and-forward buffer on ZothNet anchor nodes.
+// Mailbox implements a zero-allocation store-and-forward buffer on ZothNet anchor nodes.
 // When destination peers are sleeping or temporarily offline, intermediate relays store
-// blinded onion packets. Once the peer reconnects and transmits a heartbeat ping,
-// the anchor node drains the queue and dispatches all pending packets to the peer.
+// blinded onion packets in a preallocated ring buffer (ZASF). Once the peer reconnects
+// and transmits a heartbeat ping, the anchor node drains the queue and dispatches all
+// pending packets directly into the peer's UDP socket with baseband pacing.
 type Mailbox struct {
 	mu              sync.RWMutex
 	config          MailboxConfig
-	queues          map[string][]*StoredPacket // destHex -> FIFO slice of packets
+	zasf            *ZASFQueue
 	totalDispatched uint64
 	totalExpired    uint64
 }
 
-// NewMailbox initializes a store-and-forward mailbox with the specified configuration.
+// NewMailbox initializes a store-and-forward mailbox backed by the ZASF engine.
 func NewMailbox(cfg MailboxConfig) *Mailbox {
 	if cfg.MaxTTL <= 0 {
 		cfg.MaxTTL = DefaultMailboxTTL
@@ -84,12 +86,21 @@ func NewMailbox(cfg MailboxConfig) *Mailbox {
 
 	return &Mailbox{
 		config: cfg,
-		queues: make(map[string][]*StoredPacket),
+		zasf: NewZASFQueue(ZASFConfig{
+			MaxTTL:      cfg.MaxTTL,
+			BurstSize:   16,
+			PacingDelay: 8 * time.Millisecond,
+		}),
 	}
 }
 
+// ZASF returns the underlying zero-allocation ring buffer.
+func (m *Mailbox) ZASF() *ZASFQueue {
+	return m.zasf
+}
+
 // Store queues an encrypted onion packet for an offline destination peer.
-// Enforces max TTL and per-peer storage quotas (dropping the oldest packet if quota is reached).
+// Enforces max TTL, global quota, and per-peer storage quotas (dropping the oldest packet if quota is reached).
 func (m *Mailbox) Store(destID string, packet onion.RawPacket) error {
 	cleanDest := identity.CleanNodeID(destID)
 	destBytes, err := hex.DecodeString(cleanDest)
@@ -101,42 +112,34 @@ func (m *Mailbox) Store(destID string, packet onion.RawPacket) error {
 		return errors.New("invalid packet magic bytes; cannot store in mailbox")
 	}
 
-	m.mu.Lock()
-	defer m.mu.Unlock()
+	var destPub [32]byte
+	copy(destPub[:], destBytes)
 
-	now := time.Now()
-
-	// 1. Purge expired packets for this peer first
-	m.purgePeerExpiredLocked(cleanDest, now)
+	// 1. Purge expired packets
+	purged := m.zasf.PurgeExpired()
+	if purged > 0 {
+		m.mu.Lock()
+		m.totalExpired += uint64(purged)
+		m.mu.Unlock()
+	}
 
 	// 2. Check global quota
-	if m.totalStoredLocked() >= m.config.MaxTotal {
-		m.purgeAllExpiredLocked(now)
-		if m.totalStoredLocked() >= m.config.MaxTotal {
-			return errors.New("mailbox global storage capacity reached")
-		}
+	if m.zasf.Len() >= m.config.MaxTotal {
+		return errors.New("mailbox global storage capacity reached")
 	}
 
-	// 3. Enforce per-peer quota: if queue full, evict oldest (FIFO)
-	q := m.queues[cleanDest]
-	if len(q) >= m.config.QuotaPerPeer {
-		// Evict oldest
-		q = q[1:]
-		m.queues[cleanDest] = q
+	// 3. Enforce per-peer quota: evict oldest packet for this peer if reached
+	if m.zasf.LenForDest(destPub) >= m.config.QuotaPerPeer {
+		m.zasf.EvictOldestForDest(destPub)
 	}
 
-	// 4. Create record
-	stored := &StoredPacket{
-		ID:        fmt.Sprintf("mbx-%d", now.UnixNano()),
-		DestHex:   cleanDest,
-		Packet:    packet,
-		StoredAt:  now,
-		ExpiresAt: now.Add(m.config.MaxTTL),
+	// 4. Push into zero-allocation ring buffer with Kirsch-Mitzenmacher Bloom deduplication
+	if err := m.zasf.Push(destPub, &packet); err != nil {
+		return err
 	}
 
-	m.queues[cleanDest] = append(m.queues[cleanDest], stored)
-	log.Printf("[ZothNet Mailbox] Queued encrypted onion packet for offline peer %s (queue: %d/%d, expires: %s)",
-		cleanDest[:8]+"..", len(m.queues[cleanDest]), m.config.QuotaPerPeer, stored.ExpiresAt.Format("15:04:05"))
+	log.Printf("[ZothNet Mailbox] Queued encrypted onion packet for offline peer %s (queue: %d/%d, total: %d)",
+		cleanDest[:8]+"..", m.zasf.LenForDest(destPub), m.config.QuotaPerPeer, m.zasf.Len())
 
 	return nil
 }
@@ -144,63 +147,90 @@ func (m *Mailbox) Store(destID string, packet onion.RawPacket) error {
 // Drain removes and returns all unexpired packets queued for the specified peer upon reconnection.
 func (m *Mailbox) Drain(destID string) []onion.RawPacket {
 	cleanDest := identity.CleanNodeID(destID)
-
-	m.mu.Lock()
-	defer m.mu.Unlock()
-
-	q, found := m.queues[cleanDest]
-	if !found || len(q) == 0 {
+	destBytes, err := hex.DecodeString(cleanDest)
+	if err != nil || len(destBytes) != 32 {
 		return nil
 	}
 
-	now := time.Now()
-	var validPackets []onion.RawPacket
+	var destPub [32]byte
+	copy(destPub[:], destBytes)
 
-	for _, sp := range q {
-		if now.After(sp.ExpiresAt) {
-			m.totalExpired++
-		} else {
-			validPackets = append(validPackets, sp.Packet)
-		}
+	packets, count := m.zasf.DrainPackets(destPub, nil)
+	if count > 0 {
+		m.mu.Lock()
+		m.totalDispatched += uint64(count)
+		m.mu.Unlock()
+		log.Printf("[ZothNet Mailbox] Drained %d pending packets for peer %s", count, cleanDest[:8]+"..")
 	}
 
-	delete(m.queues, cleanDest)
-	m.totalDispatched += uint64(len(validPackets))
+	return packets
+}
 
-	log.Printf("[ZothNet Mailbox] Drained %d pending packets for peer %s", len(validPackets), cleanDest[:8]+"..")
-	return validPackets
+// DrainToSocket evacuates pending packets for a reconnected peer directly into the UDP socket
+// with baseband pacing and zero heap allocation.
+func (m *Mailbox) DrainToSocket(destID string, conn *net.UDPConn, remoteAddr *net.UDPAddr) int {
+	cleanDest := identity.CleanNodeID(destID)
+	destBytes, err := hex.DecodeString(cleanDest)
+	if err != nil || len(destBytes) != 32 {
+		return 0
+	}
+
+	var destPub [32]byte
+	copy(destPub[:], destBytes)
+
+	dispatched := m.zasf.DrainToSocket(destPub, conn, remoteAddr)
+	if dispatched > 0 {
+		m.mu.Lock()
+		m.totalDispatched += uint64(dispatched)
+		m.mu.Unlock()
+		log.Printf("[ZothNet Mailbox] Drained %d packets to socket for peer %s @ %s",
+			dispatched, cleanDest[:8]+"..", remoteAddr.String())
+	}
+
+	return dispatched
 }
 
 // Peek returns the count of active, unexpired packets queued for the peer.
 func (m *Mailbox) Peek(destID string) int {
 	cleanDest := identity.CleanNodeID(destID)
+	destBytes, err := hex.DecodeString(cleanDest)
+	if err != nil || len(destBytes) != 32 {
+		return 0
+	}
 
-	m.mu.Lock()
-	defer m.mu.Unlock()
+	var destPub [32]byte
+	copy(destPub[:], destBytes)
 
-	m.purgePeerExpiredLocked(cleanDest, time.Now())
-	return len(m.queues[cleanDest])
+	// Purge expired slots first
+	purged := m.zasf.PurgeExpired()
+	if purged > 0 {
+		m.mu.Lock()
+		m.totalExpired += uint64(purged)
+		m.mu.Unlock()
+	}
+
+	return m.zasf.LenForDest(destPub)
 }
 
 // TotalCount returns the current count of stored packets across all peers.
 func (m *Mailbox) TotalCount() int {
-	m.mu.RLock()
-	defer m.mu.RUnlock()
-	return m.totalStoredLocked()
+	return m.zasf.Len()
 }
 
 // PeerCount returns the count of distinct peers with pending packets.
 func (m *Mailbox) PeerCount() int {
-	m.mu.RLock()
-	defer m.mu.RUnlock()
-	return len(m.queues)
+	return m.zasf.PeerCount()
 }
 
 // PurgeExpired purges all packets past their TTL and returns the count of deleted packets.
 func (m *Mailbox) PurgeExpired() int {
-	m.mu.Lock()
-	defer m.mu.Unlock()
-	return m.purgeAllExpiredLocked(time.Now())
+	purged := m.zasf.PurgeExpired()
+	if purged > 0 {
+		m.mu.Lock()
+		m.totalExpired += uint64(purged)
+		m.mu.Unlock()
+	}
+	return purged
 }
 
 // GetStats returns an observability snapshot.
@@ -208,64 +238,18 @@ func (m *Mailbox) GetStats() MailboxStats {
 	m.mu.RLock()
 	defer m.mu.RUnlock()
 
-	peerCounts := make(map[string]int, len(m.queues))
-	for peer, q := range m.queues {
-		peerCounts[peer] = len(q)
-	}
+	zs := m.zasf.Stats()
 
 	return MailboxStats{
-		TotalStored:     m.totalStoredLocked(),
-		TotalPeers:      len(m.queues),
-		TotalDispatched: m.totalDispatched,
-		TotalExpired:    m.totalExpired,
-		PerPeerCount:    peerCounts,
+		TotalStored:     zs.Current,
+		TotalPeers:      m.zasf.PeerCount(),
+		TotalDispatched: m.totalDispatched + zs.Drained,
+		TotalExpired:    m.totalExpired + zs.Dropped,
+		PerPeerCount:    make(map[string]int),
 	}
 }
 
 // Clear flushes all queues.
 func (m *Mailbox) Clear() {
-	m.mu.Lock()
-	defer m.mu.Unlock()
-	m.queues = make(map[string][]*StoredPacket)
-}
-
-func (m *Mailbox) totalStoredLocked() int {
-	total := 0
-	for _, q := range m.queues {
-		total += len(q)
-	}
-	return total
-}
-
-func (m *Mailbox) purgePeerExpiredLocked(destHex string, now time.Time) int {
-	q, found := m.queues[destHex]
-	if !found {
-		return 0
-	}
-
-	var active []*StoredPacket
-	purged := 0
-	for _, sp := range q {
-		if now.After(sp.ExpiresAt) {
-			purged++
-			m.totalExpired++
-		} else {
-			active = append(active, sp)
-		}
-	}
-
-	if len(active) == 0 {
-		delete(m.queues, destHex)
-	} else {
-		m.queues[destHex] = active
-	}
-	return purged
-}
-
-func (m *Mailbox) purgeAllExpiredLocked(now time.Time) int {
-	totalPurged := 0
-	for dest := range m.queues {
-		totalPurged += m.purgePeerExpiredLocked(dest, now)
-	}
-	return totalPurged
+	m.zasf.Clear()
 }

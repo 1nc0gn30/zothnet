@@ -4,10 +4,12 @@ import (
 	"crypto/ed25519"
 	"crypto/rand"
 	"crypto/sha256"
+	"encoding/binary"
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"io"
+	"log"
 	"os"
 	"path/filepath"
 	"strings"
@@ -16,14 +18,54 @@ import (
 	"golang.org/x/crypto/curve25519"
 )
 
+var stealthPrefixes = []string{
+	"Ghost", "Cipher", "Phantom", "Shadow", "Obsidian",
+	"Spectral", "Vortex", "Mirage", "Nexus", "Zero",
+	"Echo", "Apex", "Silent", "Sovereign", "Krypton",
+	"Vector", "Quantum", "Drift", "Pulse", "Enclave",
+}
+
+// GenerateStealthAlias creates an anonymous, hardware-agnostic stealth moniker.
+// Derives an evocative pseudonym from the cryptographic key and high-entropy seed.
+func GenerateStealthAlias(boxPub [32]byte) string {
+	h := sha256.Sum256(boxPub[:])
+	idx := int(binary.BigEndian.Uint16(h[0:2])) % len(stealthPrefixes)
+	suffix := hex.EncodeToString(h[2:5]) // 6 hex digits
+	return fmt.Sprintf("%s-%s", stealthPrefixes[idx], strings.ToUpper(suffix))
+}
+
+// IsHardwareLeakingAlias checks if an alias contains hardware brands, device models, or OS names.
+func IsHardwareLeakingAlias(alias string) bool {
+	lower := strings.ToLower(strings.TrimSpace(alias))
+	if lower == "" {
+		return true
+	}
+	hardwareTerms := []string{
+		"pixel", "galaxy", "samsung", "iphone", "ipad", "apple", "xiaomi",
+		"redmi", "oneplus", "huawei", "motorola", "moto", "oppo", "vivo",
+		"realme", "sony", "xperia", "lg", "nokia", "asus", "rog", "lenovo",
+		"thinkpad", "macbook", "imac", "dell", "alienware", "hp", "pavilion",
+		"surface", "desktop", "laptop", "android", "windows", "linux", "darwin",
+		"phone", "tablet", "pc", "computer", "device", "blazer", "cheetah",
+		"panther", "caiman", "komodo", "husky", "shiba", "tokay", "raven",
+	}
+	for _, term := range hardwareTerms {
+		if strings.Contains(lower, term) {
+			return true
+		}
+	}
+	return false
+}
+
 // Identity represents the sovereign cryptographic identity of a ZothNet node.
 type Identity struct {
-	Alias      string    `json:"alias"`
-	SignPubHex string    `json:"sign_pub_hex"`  // Ed25519 public key (hex)
-	SignPrivHex string   `json:"sign_priv_hex"` // Ed25519 private key (hex)
-	BoxPubHex  string    `json:"box_pub_hex"`   // X25519 encryption public key (hex)
-	BoxPrivHex string    `json:"box_priv_hex"`  // X25519 encryption private key (hex)
-	CreatedAt  time.Time `json:"created_at"`
+	Alias       string    `json:"alias"`
+	SignPubHex  string    `json:"sign_pub_hex"`  // Ed25519 public key (hex)
+	SignPrivHex string    `json:"sign_priv_hex"` // Ed25519 private key (hex)
+	BoxPubHex   string    `json:"box_pub_hex"`   // X25519 encryption public key (hex)
+	BoxPrivHex  string    `json:"box_priv_hex"`  // X25519 encryption private key (hex)
+	CreatedAt   time.Time `json:"created_at"`
+	FilePath    string    `json:"-"` // Local storage path
 
 	// In-memory key instances
 	SignPub  ed25519.PublicKey  `json:"-"`
@@ -33,15 +75,9 @@ type Identity struct {
 }
 
 // Generate creates a brand-new sovereign Ed25519 + X25519 keypair.
+// Shields hardware identity: If no alias is provided or if the alias contains
+// hardware markers (e.g. Pixel, Laptop), it automatically generates a sovereign stealth pseudonym.
 func Generate(alias string) (*Identity, error) {
-	if alias == "" {
-		hostname, _ := os.Hostname()
-		if hostname == "" {
-			hostname = "zoth-node"
-		}
-		alias = hostname
-	}
-
 	// 1. Generate Ed25519 signing keypair
 	pub, priv, err := ed25519.GenerateKey(rand.Reader)
 	if err != nil {
@@ -60,6 +96,12 @@ func Generate(alias string) (*Identity, error) {
 
 	var boxPub [32]byte
 	curve25519.ScalarBaseMult(&boxPub, &boxPriv)
+
+	// OpSec Shielding: Never leak hardware or OS hostname
+	if alias == "" || IsHardwareLeakingAlias(alias) {
+		alias = GenerateStealthAlias(boxPub)
+		log.Printf("[ZothNet OpSec] Hardware-shielded sovereign alias generated: %s", alias)
+	}
 
 	id := &Identity{
 		Alias:       alias,
@@ -96,7 +138,44 @@ func (id *Identity) Fingerprint() string {
 	return hex.EncodeToString(sum[:8])
 }
 
+// SetAlias updates the identity's alias with OpSec validation and persists to disk.
+func (id *Identity) SetAlias(newAlias string) error {
+	trimmed := strings.TrimSpace(newAlias)
+	if trimmed == "" || IsHardwareLeakingAlias(trimmed) {
+		trimmed = GenerateStealthAlias(id.BoxPub)
+	}
+	id.Alias = trimmed
+
+	if id.FilePath != "" {
+		data, err := json.MarshalIndent(id, "", "  ")
+		if err != nil {
+			return err
+		}
+		return os.WriteFile(id.FilePath, data, 0600)
+	}
+	return nil
+}
+
+// RotateStealthAlias generates a novel stealth pseudonym and saves it to disk.
+func (id *Identity) RotateStealthAlias() (string, error) {
+	var randBytes [4]byte
+	_, _ = io.ReadFull(rand.Reader, randBytes[:])
+	idx := int(binary.BigEndian.Uint16(randBytes[0:2])) % len(stealthPrefixes)
+	suffix := hex.EncodeToString(randBytes[2:4])
+	id.Alias = fmt.Sprintf("%s-%s", stealthPrefixes[idx], strings.ToUpper(suffix))
+
+	if id.FilePath != "" {
+		data, err := json.MarshalIndent(id, "", "  ")
+		if err != nil {
+			return id.Alias, err
+		}
+		_ = os.WriteFile(id.FilePath, data, 0600)
+	}
+	return id.Alias, nil
+}
+
 // LoadOrGenerate loads the identity from ~/.zothnet/identity.json, or creates one if absent.
+// Automatically sanitizes any legacy hardware-leaking aliases.
 func LoadOrGenerate(customPath string, alias string) (*Identity, error) {
 	targetPath := customPath
 	if targetPath == "" {
@@ -140,6 +219,25 @@ func LoadOrGenerate(customPath string, alias string) (*Identity, error) {
 		id.SignPriv = ed25519.PrivateKey(signPriv)
 		copy(id.BoxPub[:], boxPubSlice)
 		copy(id.BoxPriv[:], boxPrivSlice)
+		id.FilePath = targetPath
+
+		// OpSec Shielding: If existing identity contains a hardware-leaking alias, sanitize it!
+		if IsHardwareLeakingAlias(id.Alias) {
+			orig := id.Alias
+			id.Alias = GenerateStealthAlias(id.BoxPub)
+			log.Printf("[ZothNet OpSec] Sanitized hardware-leaking alias '%s' -> '%s' in %s", orig, id.Alias, targetPath)
+			if savedData, err := json.MarshalIndent(id, "", "  "); err == nil {
+				_ = os.WriteFile(targetPath, savedData, 0600)
+			}
+		}
+
+		// If user explicitly passed a non-hardware alias via CLI/flag, apply it
+		if alias != "" && !IsHardwareLeakingAlias(alias) && alias != id.Alias {
+			id.Alias = alias
+			if savedData, err := json.MarshalIndent(id, "", "  "); err == nil {
+				_ = os.WriteFile(targetPath, savedData, 0600)
+			}
+		}
 
 		return &id, nil
 	}
@@ -149,6 +247,7 @@ func LoadOrGenerate(customPath string, alias string) (*Identity, error) {
 	if err != nil {
 		return nil, err
 	}
+	id.FilePath = targetPath
 
 	// Ensure parent directory exists
 	dir := filepath.Dir(targetPath)

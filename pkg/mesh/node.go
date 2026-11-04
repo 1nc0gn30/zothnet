@@ -919,23 +919,13 @@ func (n *Node) drainAndDispatchMailbox(peerHex string, remoteAddr *net.UDPAddr) 
 		return 0
 	}
 
-	packets := n.mailbox.Drain(peerHex)
-	if len(packets) == 0 {
-		return 0
+	dispatched := n.mailbox.DrainToSocket(peerHex, n.conn, remoteAddr)
+	if dispatched > 0 {
+		n.Stats.PacketsSent += uint64(dispatched)
+		n.Stats.BytesSent += uint64(dispatched * onion.PacketSize)
+		log.Printf("[ZothNet Mailbox] Dispatched %d stored encrypted packet(s) to reconnected peer %s @ %s",
+			dispatched, peerHex[:10]+"..", remoteAddr.String())
 	}
-
-	dispatched := 0
-	for _, pkt := range packets {
-		_, err := n.conn.WriteToUDP(pkt[:], remoteAddr)
-		if err == nil {
-			dispatched++
-			n.Stats.PacketsSent++
-			n.Stats.BytesSent += onion.PacketSize
-		}
-	}
-
-	log.Printf("[ZothNet Mailbox] Dispatched %d stored encrypted packet(s) to reconnected peer %s @ %s",
-		dispatched, peerHex[:10]+"..", remoteAddr.String())
 	return dispatched
 }
 
@@ -1312,4 +1302,23 @@ func (n *Node) FetchBlock(cid string, timeout time.Duration) ([]byte, error) {
 	case <-n.ctx.Done():
 		return nil, n.ctx.Err()
 	}
+}
+
+// SetAlias dynamically updates this node's alias and broadcasts keepalive probes to peers.
+func (n *Node) SetAlias(newAlias string) error {
+	if err := n.ID.SetAlias(newAlias); err != nil {
+		return err
+	}
+	n.sendKeepaliveProbes()
+	return nil
+}
+
+// RotateAlias dynamically randomizes this node's alias to a fresh stealth pseudonym.
+func (n *Node) RotateAlias() (string, error) {
+	alias, err := n.ID.RotateStealthAlias()
+	if err != nil {
+		return "", err
+	}
+	n.sendKeepaliveProbes()
+	return alias, nil
 }
