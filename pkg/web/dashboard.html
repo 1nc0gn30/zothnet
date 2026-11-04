@@ -918,15 +918,22 @@
     .kids-btn-prev { background: #FFF !important; color: #1E1B18 !important; }
     .kids-btn-gold { background: #FFE600 !important; color: #1E1B18 !important; font-size: 16px !important; }
 
-    /* Chapter Star Indicators */
+    /* Chapter Star Indicators (Responsive Scrollable Track on Mobile) */
     .chapter-stars {
       display: flex;
-      gap: 0.4rem;
+      gap: 0.35rem;
       align-items: center;
+      max-width: 100%;
+      overflow-x: auto;
+      padding: 4px 2px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
     }
+    .chapter-stars::-webkit-scrollbar { display: none; }
     .chapter-star-dot {
-      width: 26px;
-      height: 26px;
+      width: 24px;
+      height: 24px;
+      min-width: 24px;
       border-radius: 50%;
       border: 2px solid #1E1B18;
       background: #E0DEC8;
@@ -935,9 +942,10 @@
       align-items: center;
       justify-content: center;
       font-family: var(--font-comic);
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 800;
       cursor: pointer;
+      flex-shrink: 0;
     }
     .chapter-star-dot.active {
       background: #FFE600;
@@ -947,6 +955,78 @@
     .chapter-star-dot.completed {
       background: #00E676;
       color: #1E1B18;
+    }
+
+    /* =========================================================================
+       MOBILE RESPONSIVE & ZERO-OVERFLOW GUARANTEES (Pixel / Mobile Ports)
+       ========================================================================= */
+    @media (max-width: 768px) {
+      body {
+        font-size: 12.5px;
+      }
+      .browser-window {
+        width: 100%;
+        margin: 0;
+        border-radius: 0;
+        border-left: none;
+        border-right: none;
+        border-top: none;
+      }
+      .browser-top-bar {
+        padding: 0 0.35rem;
+        gap: 0.4rem;
+      }
+      .window-controls {
+        display: none; /* Hide desktop traffic lights on mobile to save horizontal space */
+      }
+      .browser-omnibar-row {
+        padding: 0.4rem 0.5rem;
+        gap: 0.4rem;
+      }
+      .address-bar-container {
+        min-width: 160px;
+        flex: 1 1 100%;
+        order: 2;
+      }
+      .nav-controls {
+        order: 1;
+      }
+      .ambient-identity-badge {
+        order: 3;
+        font-size: 10px;
+        padding: 0.25rem 0.5rem;
+        max-width: 180px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .kids-book-container {
+        padding: 1rem 1.1rem;
+        border-radius: 18px;
+        box-shadow: 6px 6px 0 #1E1B18;
+        max-height: 94vh;
+      }
+      .kids-title {
+        font-size: 1.25rem;
+      }
+      .kids-speech-bubble {
+        padding: 0.85rem 1rem;
+        font-size: 13.5px;
+        line-height: 1.5;
+        margin-bottom: 0.85rem;
+      }
+      .dual-screen-grid {
+        gap: 0.75rem;
+        margin-bottom: 0.85rem;
+      }
+      .kids-btn {
+        font-size: 13px !important;
+        padding: 0.55rem 1rem !important;
+      }
+      .kids-nav-row {
+        gap: 0.5rem;
+        padding-top: 0.85rem;
+      }
     }
 
     /* Bottom Status Bar */
