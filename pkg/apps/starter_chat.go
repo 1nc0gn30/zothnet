@@ -9,23 +9,23 @@ const starterAppZothChat = `<!DOCTYPE html>
   <title>ZothChat • Sovereign E2EE Messenger</title>
   <style>
     :root {
-      --bg: #070A11;
-      --surface: #0C111E;
-      --surface-sidebar: #090E1A;
-      --surface-card: #121929;
-      --surface-bubble-me: #152744;
-      --surface-bubble-peer: #111A2E;
-      --border: #1E293F;
-      --border-bright: #334468;
-      --border-focus: #00E5FF;
-      --neon-cyan: #00E5FF;
-      --neon-emerald: #00FFA3;
-      --neon-amber: #FFB800;
-      --neon-red: #FF4757;
-      --neon-purple: #B388FF;
-      --text-main: #F1F5F9;
-      --text-muted: #8E9FB8;
-      --text-dim: #53647E;
+      --bg: #FAF8F3;
+      --surface: #FFFFFF;
+      --surface-sidebar: #FAF8F3;
+      --surface-card: #FFFFFF;
+      --surface-bubble-me: #FAF8F3;
+      --surface-bubble-peer: #FFFFFF;
+      --border: #1E1B18;
+      --border-bright: #3D3730;
+      --border-focus: #B8860B;
+      --neon-cyan: #B8860B;
+      --neon-emerald: #B8860B;
+      --neon-amber: #B8860B;
+      --neon-red: #C0392B;
+      --neon-purple: #9A6F0B;
+      --text-main: #111111;
+      --text-muted: #555047;
+      --text-dim: #7A7265;
       --font-mono: 'JetBrains Mono', ui-monospace, monospace;
       --font-sans: 'Space Grotesk', 'Syne', system-ui, -apple-system, sans-serif;
     }
@@ -34,7 +34,7 @@ const starterAppZothChat = `<!DOCTYPE html>
 
     body {
       background: var(--bg);
-      background-image: radial-gradient(rgba(0, 229, 255, 0.035) 1px, transparent 1px);
+      background-image: radial-gradient(rgba(184, 134, 11, 0.08) 1px, transparent 1px);
       background-size: 12px 12px;
       color: var(--text-main);
       font-family: var(--font-sans);
@@ -52,13 +52,14 @@ const starterAppZothChat = `<!DOCTYPE html>
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 0.6rem 1rem;
+      padding: 0.65rem 1rem;
       background: var(--surface);
-      border: 1px solid var(--border-bright);
-      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
       margin-bottom: 0.65rem;
       flex-shrink: 0;
       gap: 0.75rem;
+      box-shadow: 2px 2px 0 var(--border);
     }
 
     .brand-wrap {
@@ -70,7 +71,6 @@ const starterAppZothChat = `<!DOCTYPE html>
     .brand-icon {
       font-size: 1.35rem;
       color: var(--neon-cyan);
-      filter: drop-shadow(0 0 8px rgba(0, 229, 255, 0.5));
     }
 
     .brand-titles h1 {
@@ -89,10 +89,10 @@ const starterAppZothChat = `<!DOCTYPE html>
       font-size: 9px;
       padding: 0.15rem 0.45rem;
       border-radius: 4px;
-      background: rgba(0, 229, 255, 0.12);
-      border: 1px solid var(--neon-cyan);
+      background: rgba(184, 134, 11, 0.1);
+      border: 1.5px solid var(--border);
       color: var(--neon-cyan);
-      font-weight: 700;
+      font-weight: 800;
       letter-spacing: 0.05em;
     }
 
@@ -116,18 +116,19 @@ const starterAppZothChat = `<!DOCTYPE html>
       gap: 0.4rem;
       padding: 0.25rem 0.65rem;
       border-radius: 6px;
-      background: rgba(0, 255, 163, 0.08);
-      border: 1px solid rgba(0, 255, 163, 0.3);
-      color: var(--neon-emerald);
-      font-weight: 600;
+      background: #FAF8F3;
+      border: 1.5px solid var(--border);
+      color: var(--text-main);
+      font-weight: 700;
+      box-shadow: 1.5px 1.5px 0 var(--border);
     }
 
     .pulse-dot {
       width: 7px;
       height: 7px;
       border-radius: 50%;
-      background: var(--neon-emerald);
-      box-shadow: 0 0 8px var(--neon-emerald);
+      background: var(--neon-cyan);
+      box-shadow: 0 0 6px var(--neon-cyan);
       animation: pulseAnim 2s infinite ease-in-out;
     }
 
@@ -146,9 +147,9 @@ const starterAppZothChat = `<!DOCTYPE html>
       display: inline-flex;
       align-items: center;
       gap: 0.35rem;
-      background: rgba(255, 184, 0, 0.1);
-      border: 1px solid var(--neon-amber);
-      color: var(--neon-amber);
+      background: #FFFFFF;
+      border: 1.5px solid var(--border);
+      color: var(--text-main);
       text-decoration: none;
       padding: 0.3rem 0.65rem;
       border-radius: 6px;
@@ -156,23 +157,23 @@ const starterAppZothChat = `<!DOCTYPE html>
       font-weight: 700;
       font-family: var(--font-mono);
       transition: all 0.15s ease;
+      box-shadow: 1.5px 1.5px 0 var(--border);
     }
 
     .btn-coffee:hover {
-      background: var(--neon-amber);
-      color: #000;
-      box-shadow: 0 0 12px rgba(255, 184, 0, 0.4);
+      background: var(--neon-cyan);
+      color: #FFFFFF;
     }
 
     /* Main Bento Chat Layout */
     .bento-chat-layout {
       display: flex;
       flex: 1;
-      border: 1px solid var(--border-bright);
-      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
       overflow: hidden;
       background: var(--surface);
-      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.65);
+      box-shadow: 3px 3px 0 var(--border);
       min-height: 0;
     }
 
@@ -181,7 +182,7 @@ const starterAppZothChat = `<!DOCTYPE html>
       width: 280px;
       flex-shrink: 0;
       background: var(--surface-sidebar);
-      border-right: 1px solid var(--border);
+      border-right: 1.5px solid var(--border);
       display: flex;
       flex-direction: column;
       overflow: hidden;
@@ -189,7 +190,7 @@ const starterAppZothChat = `<!DOCTYPE html>
 
     .sidebar-controls {
       padding: 0.75rem;
-      border-bottom: 1px solid var(--border);
+      border-bottom: 1.5px solid var(--border);
       display: flex;
       flex-direction: column;
       gap: 0.5rem;
@@ -201,15 +202,16 @@ const starterAppZothChat = `<!DOCTYPE html>
 
     .search-input-wrap input {
       width: 100%;
-      background: #060910;
-      border: 1px solid var(--border);
+      background: #FFFFFF;
+      border: 1.5px solid var(--border);
       color: var(--text-main);
       border-radius: 6px;
-      padding: 0.4rem 0.6rem 0.4rem 1.8rem;
+      padding: 0.45rem 0.6rem 0.45rem 1.8rem;
       font-size: 11.5px;
       font-family: var(--font-mono);
       outline: none;
       transition: border-color 0.15s;
+      box-shadow: inset 1px 1px 2px rgba(30,27,24,0.04);
     }
 
     .search-input-wrap input:focus {
@@ -227,13 +229,13 @@ const starterAppZothChat = `<!DOCTYPE html>
     }
 
     .btn-new-chat {
-      background: rgba(0, 229, 255, 0.1);
-      border: 1px solid var(--neon-cyan);
-      color: var(--neon-cyan);
-      font-weight: 700;
+      background: #B8860B;
+      border: 1.5px solid var(--border);
+      color: #FFFFFF;
+      font-weight: 800;
       font-size: 11px;
       font-family: var(--font-mono);
-      padding: 0.4rem 0.65rem;
+      padding: 0.45rem 0.65rem;
       border-radius: 6px;
       cursor: pointer;
       display: flex;
@@ -241,12 +243,11 @@ const starterAppZothChat = `<!DOCTYPE html>
       justify-content: center;
       gap: 0.4rem;
       transition: all 0.15s;
+      box-shadow: 1.5px 1.5px 0 var(--border);
     }
 
     .btn-new-chat:hover {
-      background: var(--neon-cyan);
-      color: #000;
-      box-shadow: 0 0 10px rgba(0, 229, 255, 0.35);
+      background: #9A6F0B;
     }
 
     .sidebar-list {
@@ -278,41 +279,42 @@ const starterAppZothChat = `<!DOCTYPE html>
       padding: 0.5rem 0.6rem;
       border-radius: 6px;
       cursor: pointer;
-      border: 1px solid transparent;
+      border: 1.5px solid transparent;
       background: transparent;
       transition: all 0.12s ease;
       position: relative;
     }
 
     .conv-item:hover {
-      background: rgba(255, 255, 255, 0.03);
-      border-color: rgba(255, 255, 255, 0.06);
+      background: #FFFFFF;
+      border-color: var(--border);
     }
 
     .conv-item.active {
-      background: rgba(0, 229, 255, 0.08);
-      border-color: rgba(0, 229, 255, 0.4);
+      background: #FFFFFF;
+      border-color: var(--border);
+      box-shadow: 1.5px 1.5px 0 var(--border);
     }
 
     .conv-avatar {
       width: 28px;
       height: 28px;
       border-radius: 6px;
-      background: #080C16;
-      border: 1px solid var(--border);
+      background: #FFFFFF;
+      border: 1.5px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: center;
       font-family: var(--font-mono);
       font-size: 11px;
-      font-weight: 700;
+      font-weight: 800;
       color: var(--neon-cyan);
       flex-shrink: 0;
     }
 
     .conv-avatar.channel {
-      color: var(--neon-emerald);
-      border-color: rgba(0, 255, 163, 0.3);
+      color: #111111;
+      border-color: var(--border);
     }
 
     .conv-details {
@@ -362,7 +364,7 @@ const starterAppZothChat = `<!DOCTYPE html>
 
     .unread-pill {
       background: var(--neon-cyan);
-      color: #000;
+      color: #FFFFFF;
       font-size: 9px;
       font-family: var(--font-mono);
       font-weight: 800;
@@ -375,8 +377,8 @@ const starterAppZothChat = `<!DOCTYPE html>
       width: 6px;
       height: 6px;
       border-radius: 50%;
-      background: var(--neon-emerald);
-      box-shadow: 0 0 6px var(--neon-emerald);
+      background: var(--neon-cyan);
+      box-shadow: 0 0 6px var(--neon-cyan);
       display: inline-block;
     }
 
@@ -387,8 +389,8 @@ const starterAppZothChat = `<!DOCTYPE html>
 
     .sidebar-footer {
       padding: 0.65rem 0.75rem;
-      border-top: 1px solid var(--border);
-      background: #060910;
+      border-top: 1.5px solid var(--border);
+      background: #FAF8F3;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -397,13 +399,13 @@ const starterAppZothChat = `<!DOCTYPE html>
 
     .btn-panic {
       width: 100%;
-      background: rgba(255, 71, 87, 0.1);
-      border: 1px solid rgba(255, 71, 87, 0.5);
+      background: #FFFFFF;
+      border: 1.5px solid var(--neon-red);
       color: var(--neon-red);
       font-family: var(--font-mono);
       font-size: 11px;
-      font-weight: 700;
-      padding: 0.4rem;
+      font-weight: 800;
+      padding: 0.45rem;
       border-radius: 6px;
       cursor: pointer;
       display: flex;
@@ -411,12 +413,12 @@ const starterAppZothChat = `<!DOCTYPE html>
       justify-content: center;
       gap: 0.35rem;
       transition: all 0.15s;
+      box-shadow: 1.5px 1.5px 0 var(--neon-red);
     }
 
     .btn-panic:hover {
       background: var(--neon-red);
-      color: #fff;
-      box-shadow: 0 0 12px rgba(255, 71, 87, 0.4);
+      color: #FFFFFF;
     }
 
     /* Right Main Chat Pane */
@@ -425,13 +427,15 @@ const starterAppZothChat = `<!DOCTYPE html>
       display: flex;
       flex-direction: column;
       background: var(--bg);
+      background-image: radial-gradient(rgba(184, 134, 11, 0.08) 1px, transparent 1px);
+      background-size: 12px 12px;
       min-width: 0;
     }
 
     .chat-header {
       padding: 0.65rem 1rem;
       background: var(--surface);
-      border-bottom: 1px solid var(--border);
+      border-bottom: 1.5px solid var(--border);
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -450,8 +454,8 @@ const starterAppZothChat = `<!DOCTYPE html>
       width: 34px;
       height: 34px;
       border-radius: 8px;
-      background: #080C16;
-      border: 1px solid var(--neon-cyan);
+      background: #FFFFFF;
+      border: 1.5px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -460,6 +464,7 @@ const starterAppZothChat = `<!DOCTYPE html>
       font-weight: 800;
       color: var(--neon-cyan);
       flex-shrink: 0;
+      box-shadow: 1.5px 1.5px 0 var(--border);
     }
 
     .active-titles {
@@ -485,10 +490,11 @@ const starterAppZothChat = `<!DOCTYPE html>
       font-family: var(--font-mono);
       font-size: 10px;
       color: var(--neon-cyan);
-      background: rgba(0, 229, 255, 0.08);
-      padding: 0.1rem 0.4rem;
+      background: #FAF8F3;
+      padding: 0.15rem 0.45rem;
       border-radius: 4px;
-      border: 1px solid rgba(0, 229, 255, 0.2);
+      border: 1.5px solid var(--border);
+      font-weight: 700;
     }
 
     .active-subtext {
@@ -508,29 +514,31 @@ const starterAppZothChat = `<!DOCTYPE html>
       display: inline-flex;
       align-items: center;
       gap: 0.35rem;
-      background: rgba(0, 229, 255, 0.08);
-      border: 1px solid rgba(0, 229, 255, 0.4);
+      background: #FAF8F3;
+      border: 1.5px solid var(--border);
       padding: 0.25rem 0.6rem;
       border-radius: 6px;
       font-family: var(--font-mono);
       font-size: 10.5px;
       color: var(--neon-cyan);
-      font-weight: 700;
+      font-weight: 800;
+      box-shadow: 1.5px 1.5px 0 var(--border);
     }
 
     .burn-control-wrap {
       display: flex;
       align-items: center;
       gap: 0.3rem;
-      background: #060910;
-      border: 1px solid var(--border);
+      background: #FFFFFF;
+      border: 1.5px solid var(--border);
       border-radius: 6px;
       padding: 0.2rem 0.45rem;
+      box-shadow: 1.5px 1.5px 0 var(--border);
     }
 
     .burn-control-wrap label {
       font-size: 11px;
-      color: var(--neon-amber);
+      color: var(--neon-cyan);
     }
 
     .burn-control-wrap select {
@@ -544,16 +552,17 @@ const starterAppZothChat = `<!DOCTYPE html>
     }
 
     .burn-control-wrap select option {
-      background: #0A0F1D;
+      background: #FFFFFF;
       color: var(--text-main);
     }
 
     .btn-header-action {
-      background: #080C16;
-      border: 1px solid var(--border);
-      color: var(--text-muted);
+      background: #FFFFFF;
+      border: 1.5px solid var(--border);
+      color: var(--text-main);
       font-family: var(--font-mono);
       font-size: 11px;
+      font-weight: 700;
       padding: 0.28rem 0.55rem;
       border-radius: 6px;
       cursor: pointer;
@@ -561,10 +570,11 @@ const starterAppZothChat = `<!DOCTYPE html>
       align-items: center;
       gap: 0.3rem;
       transition: all 0.12s;
+      box-shadow: 1.5px 1.5px 0 var(--border);
     }
 
     .btn-header-action:hover {
-      border-color: var(--neon-cyan);
+      background: #FAF8F3;
       color: var(--neon-cyan);
     }
 
@@ -584,9 +594,10 @@ const starterAppZothChat = `<!DOCTYPE html>
       text-align: center;
       max-width: 420px;
       padding: 2rem 1.5rem;
-      background: var(--surface-card);
-      border: 1px dashed var(--border-bright);
-      border-radius: 10px;
+      background: #FFFFFF;
+      border: 1.5px dashed var(--border);
+      border-radius: 8px;
+      box-shadow: 2px 2px 0 var(--border);
     }
 
     .transcript-empty .empty-icon {
@@ -612,7 +623,7 @@ const starterAppZothChat = `<!DOCTYPE html>
     .message-card {
       max-width: 78%;
       padding: 0.65rem 0.85rem;
-      border-radius: 10px;
+      border-radius: 8px;
       font-size: 12.5px;
       display: flex;
       flex-direction: column;
@@ -628,15 +639,17 @@ const starterAppZothChat = `<!DOCTYPE html>
 
     .message-card.outgoing {
       align-self: flex-end;
-      background: var(--surface-bubble-me);
-      border: 1px solid rgba(0, 229, 255, 0.35);
+      background: #FFFFFF;
+      border: 1.5px solid var(--neon-cyan);
+      box-shadow: 2px 2px 0 var(--neon-cyan);
       border-bottom-right-radius: 2px;
     }
 
     .message-card.incoming {
       align-self: flex-start;
-      background: var(--surface-bubble-peer);
-      border: 1px solid var(--border);
+      background: #FFFFFF;
+      border: 1.5px solid var(--border);
+      box-shadow: 2px 2px 0 var(--border);
       border-bottom-left-radius: 2px;
     }
 
@@ -694,7 +707,7 @@ const starterAppZothChat = `<!DOCTYPE html>
     .chat-input-area {
       padding: 0.75rem 1rem;
       background: var(--surface);
-      border-top: 1px solid var(--border);
+      border-top: 1.5px solid var(--border);
       display: flex;
       flex-direction: column;
       gap: 0.5rem;
@@ -717,20 +730,22 @@ const starterAppZothChat = `<!DOCTYPE html>
 
     .mode-pill {
       cursor: pointer;
-      padding: 0.15rem 0.5rem;
+      padding: 0.2rem 0.55rem;
       border-radius: 4px;
-      background: #080C16;
-      border: 1px solid var(--border);
+      background: #FAF8F3;
+      border: 1.5px solid var(--border);
       color: var(--text-muted);
       font-size: 10px;
+      font-weight: 600;
       transition: all 0.12s;
+      box-shadow: 1px 1px 0 var(--border);
     }
 
     .mode-pill.active {
-      background: rgba(0, 229, 255, 0.15);
-      border-color: var(--neon-cyan);
-      color: var(--neon-cyan);
-      font-weight: 700;
+      background: var(--neon-cyan);
+      border-color: var(--border);
+      color: #FFFFFF;
+      font-weight: 800;
     }
 
     .input-row {
@@ -741,50 +756,49 @@ const starterAppZothChat = `<!DOCTYPE html>
 
     .chat-input {
       flex: 1;
-      background: #060910;
-      border: 1px solid var(--border-bright);
-      border-radius: 8px;
+      background: #FAF8F3;
+      border: 1.5px solid var(--border);
+      border-radius: 6px;
       padding: 0.65rem 0.85rem;
       color: var(--text-main);
       font-family: var(--font-mono);
       font-size: 12.5px;
       outline: none;
       transition: border-color 0.15s, box-shadow 0.15s;
+      box-shadow: inset 1px 1px 2px rgba(30,27,24,0.04);
     }
 
     .chat-input:focus {
       border-color: var(--border-focus);
-      box-shadow: 0 0 10px rgba(0, 229, 255, 0.2);
     }
 
     .btn-send {
-      background: linear-gradient(135deg, rgba(0, 229, 255, 0.2), rgba(0, 255, 163, 0.2));
-      border: 1px solid var(--neon-cyan);
-      color: var(--neon-cyan);
+      background: var(--neon-cyan);
+      border: 1.5px solid var(--border);
+      color: #FFFFFF;
       font-family: var(--font-mono);
       font-weight: 800;
       font-size: 12px;
       padding: 0.65rem 1.15rem;
-      border-radius: 8px;
+      border-radius: 6px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 0.4rem;
       transition: all 0.15s ease;
       white-space: nowrap;
+      box-shadow: 2px 2px 0 var(--border);
     }
 
     .btn-send:hover {
-      background: var(--neon-cyan);
-      color: #000;
-      box-shadow: 0 0 16px rgba(0, 229, 255, 0.45);
+      background: #9A6F0B;
     }
 
     /* Modal for New Chat / Contact */
     .modal-overlay {
       position: fixed;
       top: 0; left: 0; right: 0; bottom: 0;
-      background: rgba(0, 0, 0, 0.78);
+      background: rgba(30, 27, 24, 0.4);
       backdrop-filter: blur(4px);
       display: none;
       align-items: center;
@@ -795,12 +809,12 @@ const starterAppZothChat = `<!DOCTYPE html>
 
     .modal-card {
       background: var(--surface);
-      border: 1px solid var(--border-bright);
-      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
       width: 100%;
       max-width: 440px;
       padding: 1.25rem;
-      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.8);
+      box-shadow: 4px 4px 0 var(--border);
       display: flex;
       flex-direction: column;
       gap: 1rem;
@@ -832,7 +846,7 @@ const starterAppZothChat = `<!DOCTYPE html>
     .modal-tabs {
       display: flex;
       gap: 0.4rem;
-      border-bottom: 1px solid var(--border);
+      border-bottom: 1.5px solid var(--border);
       padding-bottom: 0.4rem;
     }
 
@@ -843,14 +857,15 @@ const starterAppZothChat = `<!DOCTYPE html>
       font-family: var(--font-mono);
       cursor: pointer;
       color: var(--text-muted);
-      border: 1px solid transparent;
+      border: 1.5px solid transparent;
     }
 
     .modal-tab.active {
-      color: var(--neon-cyan);
-      border-color: var(--neon-cyan);
-      background: rgba(0, 229, 255, 0.08);
-      font-weight: 700;
+      color: #FFFFFF;
+      border-color: var(--border);
+      background: var(--neon-cyan);
+      font-weight: 800;
+      box-shadow: 1px 1px 0 var(--border);
     }
 
     .form-group {
@@ -866,8 +881,8 @@ const starterAppZothChat = `<!DOCTYPE html>
     }
 
     .form-group input {
-      background: #060910;
-      border: 1px solid var(--border);
+      background: #FAF8F3;
+      border: 1.5px solid var(--border);
       border-radius: 6px;
       padding: 0.5rem 0.65rem;
       color: var(--text-main);
@@ -888,26 +903,28 @@ const starterAppZothChat = `<!DOCTYPE html>
     }
 
     .btn-secondary {
-      background: #080C16;
-      border: 1px solid var(--border);
-      color: var(--text-muted);
+      background: #FFFFFF;
+      border: 1.5px solid var(--border);
+      color: var(--text-main);
       font-family: var(--font-mono);
       font-size: 11.5px;
       padding: 0.4rem 0.8rem;
       border-radius: 6px;
       cursor: pointer;
+      box-shadow: 1.5px 1.5px 0 var(--border);
     }
 
     .btn-primary {
       background: var(--neon-cyan);
-      border: 1px solid var(--neon-cyan);
-      color: #000;
+      border: 1.5px solid var(--border);
+      color: #FFFFFF;
       font-family: var(--font-mono);
       font-weight: 800;
       font-size: 11.5px;
       padding: 0.4rem 0.8rem;
       border-radius: 6px;
       cursor: pointer;
+      box-shadow: 1.5px 1.5px 0 var(--border);
     }
 
     /* Footer strip */
@@ -934,7 +951,7 @@ const starterAppZothChat = `<!DOCTYPE html>
     /* Scrollbars */
     ::-webkit-scrollbar { width: 5px; height: 5px; }
     ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: var(--border-bright); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb { background: #D3CDC2; border-radius: 3px; }
     ::-webkit-scrollbar-thumb:hover { background: var(--neon-cyan); }
 
     .btn-mobile-back {
@@ -980,15 +997,16 @@ const starterAppZothChat = `<!DOCTYPE html>
         justify-content: center;
         width: 32px;
         height: 32px;
-        background: #0E1422;
-        border: 1px solid var(--border);
-        color: var(--neon-cyan);
+        background: #FFFFFF;
+        border: 1.5px solid var(--border);
+        color: var(--text-main);
         border-radius: 6px;
         font-size: 15px;
-        font-weight: 700;
+        font-weight: 800;
         cursor: pointer;
         margin-right: 0.4rem;
         flex-shrink: 0;
+        box-shadow: 1.5px 1.5px 0 var(--border);
       }
       .sphinx-status-pill {
         display: none;

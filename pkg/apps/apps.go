@@ -589,15 +589,15 @@ const starterAppStorefront = `<!DOCTYPE html>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&family=Space+Grotesk:wght@600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #0A0E17;
-      --card-bg: #0E1422;
-      --border: #24324D;
-      --border-bright: #3B4E75;
-      --neon-emerald: #00FFA3;
-      --neon-cyan: #00E5FF;
-      --neon-amber: #FFB800;
-      --text-main: #F1F5F9;
-      --text-muted: #8E9FB8;
+      --bg: #FAF8F3;
+      --card-bg: #FFFFFF;
+      --border: #1E1B18;
+      --border-bright: #3D3730;
+      --neon-emerald: #B8860B;
+      --neon-cyan: #B8860B;
+      --neon-amber: #B8860B;
+      --text-main: #111111;
+      --text-muted: #555047;
       --font-mono: 'JetBrains Mono', ui-monospace, monospace;
       --font-sans: 'Space Grotesk', system-ui, sans-serif;
     }
@@ -606,7 +606,7 @@ const starterAppStorefront = `<!DOCTYPE html>
 
     body {
       background: var(--bg);
-      background-image: radial-gradient(rgba(0, 229, 255, 0.05) 1px, transparent 1px);
+      background-image: radial-gradient(rgba(184, 134, 11, 0.08) 1px, transparent 1px);
       background-size: 8px 8px;
       color: var(--text-main);
       font-family: var(--font-mono);
@@ -618,15 +618,15 @@ const starterAppStorefront = `<!DOCTYPE html>
     .wrapper {
       max-width: 860px;
       margin: 0 auto;
-      border: 1px solid var(--border-bright);
+      border: 1.5px solid var(--border);
       border-radius: 12px;
-      background: #0B101D;
+      background: #FFFFFF;
       padding: 1.5rem;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+      box-shadow: 2px 2px 0 var(--border);
     }
 
     header {
-      border-bottom: 1px solid var(--border);
+      border-bottom: 1.5px solid var(--border);
       padding-bottom: 1rem;
       margin-bottom: 1.25rem;
       display: flex;
@@ -641,17 +641,17 @@ const starterAppStorefront = `<!DOCTYPE html>
       font-size: 1.25rem;
       font-family: var(--font-sans);
       font-weight: 800;
-      color: var(--neon-emerald);
+      color: #111111;
       letter-spacing: 0.02em;
     }
 
     .auth-badge {
-      background: rgba(0, 255, 163, 0.1);
-      border: 1px solid var(--neon-emerald);
+      background: rgba(184, 134, 11, 0.12);
+      border: 1.5px solid var(--border);
       border-radius: 6px;
       padding: 0.4rem 0.75rem;
       font-size: 11px;
-      font-weight: 700;
+      font-weight: 800;
       display: inline-flex;
       align-items: center;
       gap: 0.4rem;
@@ -659,13 +659,13 @@ const starterAppStorefront = `<!DOCTYPE html>
     }
 
     .notice {
-      background: #0E1424;
-      border: 1px solid var(--border);
+      background: #FAF8F3;
+      border: 1.5px solid var(--border);
       border-radius: 8px;
       padding: 0.75rem 1rem;
       margin-bottom: 1.25rem;
       font-size: 12px;
-      color: var(--text-muted);
+      color: var(--text-main);
     }
     .notice strong { color: var(--neon-cyan); }
 
@@ -677,23 +677,24 @@ const starterAppStorefront = `<!DOCTYPE html>
     }
 
     .card {
-      border: 1px solid var(--border);
+      border: 1.5px solid var(--border);
       border-radius: 8px;
       background: var(--card-bg);
       padding: 1rem;
       display: flex;
       flex-direction: column;
       gap: 0.6rem;
+      box-shadow: 2px 2px 0 var(--border);
       transition: border-color 0.15s ease;
     }
     .card:hover {
-      border-color: var(--border-bright);
+      border-color: var(--neon-emerald);
     }
 
     .card-category {
       font-size: 10px;
       color: var(--neon-cyan);
-      font-weight: 700;
+      font-weight: 800;
       letter-spacing: 0.05em;
     }
 
@@ -701,7 +702,7 @@ const starterAppStorefront = `<!DOCTYPE html>
       margin: 0;
       font-size: 14px;
       font-family: var(--font-sans);
-      font-weight: 700;
+      font-weight: 800;
       color: var(--text-main);
     }
 
@@ -718,7 +719,7 @@ const starterAppStorefront = `<!DOCTYPE html>
     }
 
     .cart-bar {
-      border-top: 1px solid var(--border);
+      border-top: 1.5px solid var(--border);
       padding-top: 1.25rem;
       display: flex;
       justify-content: space-between;
@@ -728,41 +729,41 @@ const starterAppStorefront = `<!DOCTYPE html>
     }
 
     button {
-      background: #141C2E;
+      background: #FFFFFF;
       color: var(--text-main);
-      border: 1px solid var(--border-bright);
+      border: 1.5px solid var(--border);
       border-radius: 6px;
       padding: 0.5rem 0.9rem;
       font-family: var(--font-sans);
       font-size: 12px;
-      font-weight: 700;
+      font-weight: 800;
       cursor: pointer;
       text-transform: uppercase;
       letter-spacing: 0.04em;
+      box-shadow: 1.5px 1.5px 0 var(--border);
       transition: all 0.15s ease;
     }
     button:hover {
       background: var(--neon-emerald);
-      color: #000;
-      border-color: var(--neon-emerald);
-      box-shadow: 0 0 10px rgba(0, 255, 163, 0.4);
+      color: #FFFFFF;
+      border-color: var(--border);
     }
     button.secondary {
-      background: transparent;
+      background: #FAF8F3;
       color: var(--text-muted);
       border-color: var(--border);
     }
     button.secondary:hover {
-      background: #141C2E;
+      background: #FFFFFF;
       color: var(--text-main);
-      border-color: var(--border-bright);
-      box-shadow: none;
+      border-color: var(--neon-emerald);
+      box-shadow: 1.5px 1.5px 0 var(--border);
     }
 
     .receipt {
       margin-top: 1.25rem;
-      background: #080C14;
-      border: 1px solid var(--neon-emerald);
+      background: #FAF8F3;
+      border: 1.5px solid var(--neon-emerald);
       border-radius: 8px;
       padding: 1rem;
       font-size: 11.5px;
