@@ -262,7 +262,33 @@ const starterAppZothWallet = `<!DOCTYPE html>
     }
 
     @media (max-width: 768px) {
-      .bento-grid { grid-template-columns: 1fr; }
+      body {
+        padding: 0.5rem;
+      }
+      .wallet-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+      }
+      .header-actions {
+        width: 100%;
+        justify-content: space-between;
+      }
+      .bento-grid {
+        grid-template-columns: 1fr;
+        gap: 0.75rem;
+      }
+      .card {
+        padding: 0.85rem !important;
+      }
+      .balance-amount {
+        font-size: 1.85rem !important;
+      }
+      .tx-table {
+        display: block;
+        overflow-x: auto;
+        white-space: nowrap;
+      }
     }
 
     .card {

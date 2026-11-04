@@ -936,6 +936,77 @@ const starterAppZothChat = `<!DOCTYPE html>
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: var(--border-bright); border-radius: 3px; }
     ::-webkit-scrollbar-thumb:hover { background: var(--neon-cyan); }
+
+    .btn-mobile-back {
+      display: none;
+    }
+
+    @media (max-width: 768px) {
+      body {
+        padding: 0.4rem;
+        gap: 0.4rem;
+      }
+      .app-header {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.4rem;
+        padding-bottom: 0.4rem;
+        margin-bottom: 0.2rem;
+      }
+      .header-actions {
+        width: 100%;
+        justify-content: space-between;
+      }
+      .bento-chat-layout {
+        position: relative;
+        height: calc(100vh - 120px);
+      }
+      .sidebar {
+        width: 100%;
+        position: absolute;
+        inset: 0;
+        z-index: 10;
+        background: var(--surface);
+      }
+      .bento-chat-layout.in-chat .sidebar {
+        display: none;
+      }
+      .main-chat-pane {
+        width: 100%;
+      }
+      .btn-mobile-back {
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        background: #0E1422;
+        border: 1px solid var(--border);
+        color: var(--neon-cyan);
+        border-radius: 6px;
+        font-size: 15px;
+        font-weight: 700;
+        cursor: pointer;
+        margin-right: 0.4rem;
+        flex-shrink: 0;
+      }
+      .sphinx-status-pill {
+        display: none;
+      }
+      .chat-header {
+        padding: 0.5rem 0.65rem;
+      }
+      .circuit-banner {
+        font-size: 9px;
+        padding: 0.25rem 0.5rem;
+      }
+      .composer-row {
+        padding: 0.4rem 0.5rem;
+      }
+      footer.app-footer {
+        display: none;
+      }
+    }
   </style>
 </head>
 <body>
@@ -993,6 +1064,7 @@ const starterAppZothChat = `<!DOCTYPE html>
     <!-- Right Main Chat Pane -->
     <main class="main-chat-pane">
       <div class="chat-header">
+        <button type="button" class="btn-mobile-back" onclick="closeChatMobile()" title="Back to Chats">←</button>
         <div class="active-recipient-info">
           <div class="active-avatar" id="active-avatar">#</div>
           <div class="active-titles">
@@ -1299,7 +1371,14 @@ const starterAppZothChat = `<!DOCTYPE html>
       renderConversations();
       updateMainHeader();
       renderMessages();
+      const layout = document.querySelector('.bento-chat-layout');
+      if (layout) layout.classList.add('in-chat');
       document.getElementById('chat-input').focus();
+    }
+
+    function closeChatMobile() {
+      const layout = document.querySelector('.bento-chat-layout');
+      if (layout) layout.classList.remove('in-chat');
     }
 
     function updateMainHeader() {
