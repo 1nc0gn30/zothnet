@@ -72,6 +72,8 @@ func (s *Server) Start() error {
 	mux.HandleFunc("/api/blocks/get", s.handleBlockGet)
 	mux.HandleFunc("/api/blocks/manifest", s.handleBlockManifest)
 	mux.HandleFunc("/api/blocks/stats", s.handleBlockStats)
+	mux.HandleFunc("/api/blocks/publish", s.handleBlockPublish)
+	mux.HandleFunc("/api/blocks/swarm/fetch", s.handleBlockSwarmFetch)
 	mux.HandleFunc("/api/circuit", s.handleCircuit)
 	if s.appManager != nil {
 		mux.Handle("/apps/", s.appManager)
@@ -888,6 +890,80 @@ func (s *Server) handleBlockStats(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	_ = json.NewEncoder(w).Encode(bs.Stats())
+}
+
+func (s *Server) handleBlockPublish(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+	if r.Method != http.MethodPost {
+		http.Error(w, `{"error":"method not allowed"}`, http.StatusMethodNotAllowed)
+		return
+	}
+	bs := s.node.Storage()
+	if bs == nil {
+		http.Error(w, `{"error":"storage not initialized"}`, http.StatusInternalServerError)
+		return
+	}
+
+	fileName := r.URL.Query().Get("name")
+	if fileName == "" {
+		fileName = "file_" + strconv.FormatInt(time.Now().Unix(), 16) + ".bin"
+	}
+	mimeType := r.URL.Query().Get("mime")
+	if mimeType == "" {
+		mimeType = "application/octet-stream"
+	}
+
+	body, err := io.ReadAll(io.LimitReader(r.Body, 50*1024*1024)) // 50MB max upload
+	if err != nil {
+		http.Error(w, `{"error":"failed to read upload payload"}`, http.StatusBadRequest)
+		return
+	}
+
+	mf, err := bs.StoreAndPublishFile(body, fileName, mimeType)
+	if err != nil {
+		http.Error(w, fmt.Sprintf(`{"error":"failed to chunk and store: %s"}`, err.Error()), http.StatusInternalServerError)
+		return
+	}
+
+	_ = json.NewEncoder(w).Encode(mf)
+}
+
+func (s *Server) handleBlockSwarmFetch(w http.ResponseWriter, r *http.Request) {
+	bs := s.node.Storage()
+	if bs == nil {
+		http.Error(w, `{"error":"storage not initialized"}`, http.StatusInternalServerError)
+		return
+	}
+
+	rootCID := r.URL.Query().Get("root")
+	if rootCID == "" {
+		http.Error(w, `{"error":"missing root query parameter"}`, http.StatusBadRequest)
+		return
+	}
+
+	manifest, err := bs.GetManifest(rootCID)
+	if err != nil {
+		http.Error(w, fmt.Sprintf(`{"error":"manifest not found: %s"}`, err.Error()), http.StatusNotFound)
+		return
+	}
+
+	fileBytes, err := s.node.FetchManifestSwarm(r.Context(), manifest, nil)
+	if err != nil {
+		http.Error(w, fmt.Sprintf(`{"error":"swarm fetch failed: %s"}`, err.Error()), http.StatusGatewayTimeout)
+		return
+	}
+
+	contentType := manifest.MimeType
+	if contentType == "" {
+		contentType = "application/octet-stream"
+	}
+
+	w.Header().Set("Content-Type", contentType)
+	w.Header().Set("Content-Disposition", fmt.Sprintf(`attachment; filename="%s"`, manifest.FileName))
+	w.Header().Set("X-Root-CID", manifest.RootCID)
+	w.Header().Set("X-Total-Blocks", strconv.Itoa(manifest.TotalBlocks))
+	w.Header().Set("Content-Length", strconv.FormatInt(manifest.FileSize, 10))
+	_, _ = w.Write(fileBytes)
 }
 
 func (s *Server) handleEvents(w http.ResponseWriter, r *http.Request) {

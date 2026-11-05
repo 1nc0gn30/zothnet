@@ -1428,6 +1428,20 @@ func (n *Node) FetchBlock(cid string, timeout time.Duration) ([]byte, error) {
 	}
 }
 
+// FetchManifestSwarm coordinates parallel multi-peer block retrieval for an entire FileManifest
+func (n *Node) FetchManifestSwarm(ctx context.Context, manifest *storage.FileManifest, onProgress func(storage.SwarmProgress)) ([]byte, error) {
+	if n.storage == nil {
+		return nil, errors.New("storage engine not initialized")
+	}
+	scheduler := storage.NewSwarmScheduler(n.storage, 6)
+
+	fetchBlock := func(bCtx context.Context, cid string) ([]byte, error) {
+		return n.FetchBlock(cid, 2500*time.Millisecond)
+	}
+
+	return scheduler.FetchManifestParallel(ctx, manifest, fetchBlock, onProgress)
+}
+
 // SetAlias dynamically updates this node's alias and broadcasts keepalive probes to peers.
 func (n *Node) SetAlias(newAlias string) error {
 	if err := n.ID.SetAlias(newAlias); err != nil {
