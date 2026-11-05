@@ -2001,6 +2001,7 @@
       <div class="bookmark-item" style="color:var(--neon-cyan); font-weight:700;" onclick="navigateTo('zoth://zoth-chat')">💬 ZothChat E2EE</div>
       <div class="bookmark-item" style="color:var(--neon-emerald); font-weight:700;" onclick="navigateTo('zoth://zoth-wallet')">◈ ZothWallet</div>
       <div class="bookmark-item" style="color:var(--neon-cyan); font-weight:700;" onclick="navigateTo('zoth://names')">🏷️ ZNS Names</div>
+      <div class="bookmark-item" style="color:var(--g); font-weight:700;" onclick="navigateTo('zoth://zoth-vault')">🔐 ZothVault</div>
       <div class="bookmark-item" onclick="navigateTo('zoth://studio')">🛠️ ZML Studio</div>
       <div class="bookmark-item" onclick="openStrictMerchantModal()">💰 Strict Pay Builder</div>
       <div class="bookmark-item" onclick="window.open('https://buy.stripe.com/3cIfZg27PdKo2D64Ocfw40X', '_blank')">☕ Buy Us a Coffee</div>
@@ -3176,6 +3177,7 @@
       if (url === 'zoth://zoth-drive') return { title: 'ZothDrive Vault', icon: '💾' };
       if (url === 'zoth://zoth-radio') return { title: 'ZothRadio Synth', icon: '📻' };
       if (url === 'zoth://names') return { title: 'ZNS Sovereign Names', icon: '🏷️' };
+      if (url === 'zoth://vault' || url === 'zoth://zoth-vault' || url === 'zoth://apps/zoth-vault') return { title: 'ZothVault Sovereign', icon: '🔐' };
       if (url === 'zoth://apps/ghost-notes') return { title: 'Ghost Notes', icon: '⚡' };
       if (url === 'zoth://apps/mesh-board') return { title: 'Mesh Board', icon: '📡' };
       if (url.startsWith('zoth://apps/')) {
@@ -3261,6 +3263,9 @@
         return;
       } else if (cleanUrl === 'zoth://wallet') {
         navigateTo('zoth://zoth-wallet', addToHistory);
+        return;
+      } else if (cleanUrl === 'zoth://vault') {
+        navigateTo('zoth://zoth-vault', addToHistory);
         return;
       } else if (cleanUrl.startsWith('zoth://search')) {
         document.getElementById('page-search').classList.add('active');
@@ -3371,9 +3376,11 @@
       { url: 'zoth://zoth-drive', label: 'ZothDrive Vault', icon: '💾', type: 'CAS Blockstore' },
       { url: 'zoth://zoth-radio', label: 'ZothRadio Synth', icon: '📻', type: 'WebAudio Synth' },
       { url: 'zoth://names', label: 'ZNS Sovereign Names', icon: '🏷️', type: 'Name Registrar' },
+      { url: 'zoth://zoth-vault', label: 'ZothVault Sovereign', icon: '🔐', type: 'AES-256 Vault' },
       { url: 'portal.zoth', label: 'portal.zoth', icon: '🌐', type: '.zoth Domain' },
       { url: 'store.zoth', label: 'store.zoth', icon: '🌐', type: '.zoth Domain' },
       { url: 'drive.zoth', label: 'drive.zoth', icon: '🌐', type: '.zoth Domain' },
+      { url: 'vault.zoth', label: 'vault.zoth', icon: '🌐', type: '.zoth Domain' },
       { url: 'chat.zoth', label: 'chat.zoth', icon: '🌐', type: '.zoth Domain' },
       { url: 'wallet.zoth', label: 'wallet.zoth', icon: '🌐', type: '.zoth Domain' },
       { url: 'radio.zoth', label: 'radio.zoth', icon: '🌐', type: '.zoth Domain' },
@@ -5031,7 +5038,7 @@
             <div style="font-size:10.5px; font-family:var(--font-mono); color:var(--g);">zoth://${app.slug}</div>
             <div style="display:flex; gap:0.4rem; margin-top:0.4rem;">
               <button class="primary" onclick="navigateTo('zoth://${app.slug}')" style="flex:1; font-size:11px;">◈ Open in Browser</button>
-              ${app.slug !== 'welcome' && app.slug !== 'storefront' && app.slug !== 'zoth-drive' && app.slug !== 'zoth-radio' ? `<button class="secondary" onclick="deleteAppCatalog('${app.slug}')" style="font-size:10px; padding:0.25rem 0.55rem;">✕</button>` : ''}
+              ${!['welcome', 'storefront', 'zoth-drive', 'zoth-radio', 'zoth-chat', 'zoth-wallet', 'names', 'zoth-vault', 'ghost-notes', 'mesh-board'].includes(app.slug) ? `<button class="secondary" onclick="deleteAppCatalog('${app.slug}')" style="font-size:10px; padding:0.25rem 0.55rem;">✕</button>` : ''}
             </div>
           `;
           container.appendChild(card);

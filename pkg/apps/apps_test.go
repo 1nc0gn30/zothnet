@@ -43,6 +43,7 @@ func TestManager_SeedDefaultApps(t *testing.T) {
 		"zoth-chat",
 		"zoth-wallet",
 		"names",
+		"zoth-vault",
 	}
 
 	for _, slug := range expectedSlugs {
@@ -67,8 +68,8 @@ func TestManager_SeedDefaultApps(t *testing.T) {
 		t.Fatalf("mgr.List failed: %v", err)
 	}
 
-	if len(apps) < 9 {
-		t.Errorf("expected at least 9 apps, got %d", len(apps))
+	if len(apps) < 10 {
+		t.Errorf("expected at least 10 apps, got %d", len(apps))
 	}
 
 	foundDrive := false
@@ -76,6 +77,7 @@ func TestManager_SeedDefaultApps(t *testing.T) {
 	foundChat := false
 	foundWallet := false
 	foundNames := false
+	foundVault := false
 	for _, a := range apps {
 		if a.Slug == "zoth-drive" {
 			foundDrive = true
@@ -122,6 +124,15 @@ func TestManager_SeedDefaultApps(t *testing.T) {
 				t.Errorf("unexpected icon for names: %s", a.IconBraille)
 			}
 		}
+		if a.Slug == "zoth-vault" {
+			foundVault = true
+			if a.Name != "ZothVault Sovereign Vault" {
+				t.Errorf("unexpected name for zoth-vault: %s", a.Name)
+			}
+			if a.IconBraille != "🔐" {
+				t.Errorf("unexpected icon for zoth-vault: %s", a.IconBraille)
+			}
+		}
 	}
 
 	if !foundDrive {
@@ -138,6 +149,9 @@ func TestManager_SeedDefaultApps(t *testing.T) {
 	}
 	if !foundNames {
 		t.Errorf("names not found in mgr.List()")
+	}
+	if !foundVault {
+		t.Errorf("zoth-vault not found in mgr.List()")
 	}
 }
 
@@ -433,5 +447,37 @@ func TestManager_Search_ZNS(t *testing.T) {
 	}
 	if !foundZNS {
 		t.Errorf("names was not found searching for 'domain'")
+	}
+}
+
+func TestManager_Search_ZothVault(t *testing.T) {
+	tempDir, err := os.MkdirTemp("", "zothnet_apps_search_vault_*")
+	if err != nil {
+		t.Fatalf("failed to create temp dir: %v", err)
+	}
+	defer os.RemoveAll(tempDir)
+
+	id := createTestIdentity(t)
+	mgr, err := NewManager(id, tempDir)
+	if err != nil {
+		t.Fatalf("NewManager failed: %v", err)
+	}
+
+	queries := []string{"vault", "aes", "credentials", "notebook", "secrets"}
+	for _, q := range queries {
+		results, err := mgr.Search(q)
+		if err != nil {
+			t.Fatalf("Search failed for query %q: %v", q, err)
+		}
+		found := false
+		for _, r := range results {
+			if r.Slug == "zoth-vault" {
+				found = true
+				break
+			}
+		}
+		if !found {
+			t.Errorf("zoth-vault was not found searching for %q", q)
+		}
 	}
 }

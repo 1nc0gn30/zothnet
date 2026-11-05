@@ -437,6 +437,8 @@ func (m *Manager) seedDefaultApps() error {
 	m.seedApp("zoth-wallet", "ZothWallet & DAG Explorer", "Feeless Vaelor L1 account lattice wallet with interactive DAG visualizer and instant P2P settlement", "◈", starterAppZothWallet)
 	// 9. ZNS Sovereign Name Service
 	m.seedApp("names", "ZNS Sovereign Name Service", "Decentralized .zoth domain registrar, cryptographic Ed25519 resolution, and peer directory", "🏷️", starterAppNames)
+	// 10. ZothVault Sovereign Vault
+	m.seedApp("zoth-vault", "ZothVault Sovereign Vault", "Client-side encrypted notebook & credentials vault with AES-256-GCM and zero-cloud storage", "🔐", starterAppZothVault)
 	return nil
 }
 
@@ -461,7 +463,7 @@ func (m *Manager) seedApp(slug, name, desc, icon, html string) {
 	} else if slug == "storefront" {
 		// Ensure storefront catalog contains latest sovereign applications
 		if data, err := os.ReadFile(indexPath); err == nil {
-			if !strings.Contains(string(data), "ZNS Sovereign Name Service") {
+			if !strings.Contains(string(data), "ZothVault Sovereign Vault") {
 				_ = os.WriteFile(indexPath, []byte(html), 0644)
 			}
 		}
@@ -476,6 +478,13 @@ func (m *Manager) seedApp(slug, name, desc, icon, html string) {
 		// Ensure zoth-drive is upgraded with CAS Swarm seeding support
 		if data, err := os.ReadFile(indexPath); err == nil {
 			if !strings.Contains(string(data), "LIVE CAS MESH SWARM") {
+				_ = os.WriteFile(indexPath, []byte(html), 0644)
+			}
+		}
+	} else if slug == "zoth-vault" {
+		// Ensure zoth-vault contains latest client-side WebCrypto engine
+		if data, err := os.ReadFile(indexPath); err == nil {
+			if !strings.Contains(string(data), "ZothVault") {
 				_ = os.WriteFile(indexPath, []byte(html), 0644)
 			}
 		}
@@ -855,6 +864,14 @@ const starterAppStorefront = `<!DOCTYPE html>
         <p>Decentralized .zoth domain registrar, cryptographic Ed25519 domain claims, and real-time GossipSub directory resolution.</p>
         <div class="price">0 ◈ VLR (FREE)</div>
         <button onclick="addToCart('ZNS Sovereign Name Service', 0)">+ Add to Cart</button>
+      </div>
+
+      <div class="card">
+        <div class="card-category">ENCRYPTED STORAGE</div>
+        <h3>ZothVault Sovereign Vault</h3>
+        <p>Client-side AES-256-GCM encrypted secrets manager, password generator, and private notebook with zero-cloud storage.</p>
+        <div class="price">0 ◈ VLR (FREE)</div>
+        <button onclick="addToCart('ZothVault Sovereign Vault', 0)">+ Add to Cart</button>
       </div>
     </div>
 
