@@ -439,6 +439,8 @@ func (m *Manager) seedDefaultApps() error {
 	m.seedApp("names", "ZNS Sovereign Name Service", "Decentralized .zoth domain registrar, cryptographic Ed25519 resolution, and peer directory", "🏷️", starterAppNames)
 	// 10. ZothVault Sovereign Vault
 	m.seedApp("zoth-vault", "ZothVault Sovereign Vault", "Client-side encrypted notebook & credentials vault with AES-256-GCM and zero-cloud storage", "🔐", starterAppZothVault)
+	// 11. ZothPub Sovereign Press
+	m.seedApp("zoth-pub", "ZothPub Sovereign Press", "Censorship-resistant Markdown publishing, Ed25519-signed articles, and decentralized reader", "¶", starterAppZothPub)
 	return nil
 }
 
@@ -485,6 +487,20 @@ func (m *Manager) seedApp(slug, name, desc, icon, html string) {
 		// Ensure zoth-vault contains latest client-side WebCrypto engine
 		if data, err := os.ReadFile(indexPath); err == nil {
 			if !strings.Contains(string(data), "ZothVault") {
+				_ = os.WriteFile(indexPath, []byte(html), 0644)
+			}
+		}
+	} else if slug == "zoth-wallet" {
+		// Ensure zoth-wallet connects to native Go ledger daemon
+		if data, err := os.ReadFile(indexPath); err == nil {
+			if !strings.Contains(string(data), "/api/ledger/account") {
+				_ = os.WriteFile(indexPath, []byte(html), 0644)
+			}
+		}
+	} else if slug == "zoth-pub" {
+		// Ensure zoth-pub contains latest typography & markdown publishing engine
+		if data, err := os.ReadFile(indexPath); err == nil {
+			if !strings.Contains(string(data), "ZothPub") {
 				_ = os.WriteFile(indexPath, []byte(html), 0644)
 			}
 		}

@@ -87,6 +87,13 @@ func (s *Server) Start() error {
 	mux.HandleFunc("/api/identity/set-alias", s.handleIdentitySetAlias)
 	mux.HandleFunc("/api/peer/pair", s.handlePeerPair)
 
+	// Vaelor L1 Feeless Account-Lattice DAG Endpoints
+	mux.HandleFunc("/api/ledger/account", s.handleLedgerAccount)
+	mux.HandleFunc("/api/ledger/faucet", s.handleLedgerFaucet)
+	mux.HandleFunc("/api/ledger/send", s.handleLedgerSend)
+	mux.HandleFunc("/api/ledger/history", s.handleLedgerHistory)
+	mux.HandleFunc("/api/ledger/dag", s.handleLedgerDAG)
+
 	s.httpServer = &http.Server{
 		Addr:    s.listenAddr,
 		Handler: corsMiddleware(mux),
@@ -933,6 +940,121 @@ func (s *Server) handlePeerPair(w http.ResponseWriter, r *http.Request) {
 		"listen_udp":      s.node.ListenUDP,
 	}
 	_ = json.NewEncoder(w).Encode(resp)
+}
+
+func (s *Server) handleLedgerAccount(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+	if s.node == nil || s.node.Ledger() == nil {
+		http.Error(w, "Ledger unavailable", http.StatusServiceUnavailable)
+		return
+	}
+
+	lat := s.node.Ledger()
+	resp := map[string]interface{}{
+		"account":  lat.Account(),
+		"balance":  lat.Balance(),
+		"nonce":    lat.Nonce(),
+		"frontier": lat.Frontier(),
+		"blocks":   len(lat.History()),
+	}
+	_ = json.NewEncoder(w).Encode(resp)
+}
+
+func (s *Server) handleLedgerFaucet(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+	if r.Method != http.MethodPost {
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+	if s.node == nil || s.node.Ledger() == nil {
+		http.Error(w, "Ledger unavailable", http.StatusServiceUnavailable)
+		return
+	}
+
+	var req struct {
+		Amount float64 `json:"amount"`
+	}
+	_ = json.NewDecoder(r.Body).Decode(&req)
+	if req.Amount <= 0 {
+		req.Amount = 50.00
+	}
+
+	blk, err := s.node.FaucetVaelor(req.Amount)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+
+	_ = json.NewEncoder(w).Encode(map[string]interface{}{
+		"status":  "ok",
+		"block":   blk,
+		"balance": s.node.Ledger().Balance(),
+	})
+}
+
+func (s *Server) handleLedgerSend(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+	if r.Method != http.MethodPost {
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+	if s.node == nil || s.node.Ledger() == nil {
+		http.Error(w, "Ledger unavailable", http.StatusServiceUnavailable)
+		return
+	}
+
+	var req struct {
+		Recipient string  `json:"recipient"`
+		Amount    float64 `json:"amount"`
+		Memo      string  `json:"memo"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+
+	blk, err := s.node.SendVaelor(req.Recipient, req.Amount, req.Memo)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+
+	_ = json.NewEncoder(w).Encode(map[string]interface{}{
+		"status":  "ok",
+		"block":   blk,
+		"balance": s.node.Ledger().Balance(),
+	})
+}
+
+func (s *Server) handleLedgerHistory(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+	if s.node == nil || s.node.Ledger() == nil {
+		http.Error(w, "Ledger unavailable", http.StatusServiceUnavailable)
+		return
+	}
+
+	history := s.node.Ledger().History()
+	_ = json.NewEncoder(w).Encode(map[string]interface{}{
+		"account": s.node.Ledger().Account(),
+		"balance": s.node.Ledger().Balance(),
+		"blocks":  history,
+	})
+}
+
+func (s *Server) handleLedgerDAG(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+	if s.node == nil || s.node.Ledger() == nil {
+		http.Error(w, "Ledger unavailable", http.StatusServiceUnavailable)
+		return
+	}
+
+	graph, err := s.node.Ledger().DAGGraph()
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+
+	_ = json.NewEncoder(w).Encode(graph)
 }
 
 func (s *Server) handleIndex(w http.ResponseWriter, r *http.Request) {

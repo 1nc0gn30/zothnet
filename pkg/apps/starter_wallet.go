@@ -576,7 +576,26 @@ const starterAppZothWallet = `<!DOCTYPE html>
     let nonce = parseInt(localStorage.getItem('vlr_nonce') || '1', 10);
     let blocks = JSON.parse(localStorage.getItem('vlr_blocks') || '[]');
 
-    function init() {
+    async function init() {
+      // 1. Attempt to sync with native Go Vaelor L1 DAG daemon
+      try {
+        const res = await fetch('/api/ledger/account');
+        if (res.ok) {
+          const acc = await res.json();
+          if (acc.account) vlrAddress = acc.account;
+          if (typeof acc.balance === 'number') balance = acc.balance;
+          if (acc.nonce) nonce = acc.nonce;
+        }
+        const histRes = await fetch('/api/ledger/history');
+        if (histRes.ok) {
+          const hist = await histRes.json();
+          if (hist.blocks && hist.blocks.length > 0) {
+            blocks = hist.blocks;
+            saveState();
+          }
+        }
+      } catch (_) {}
+
       if (blocks.length === 0) {
         // Initialize with Genesis Faucet Block
         const genHash = 'vlr_gen_' + Math.random().toString(16).substring(2, 10);
@@ -622,7 +641,7 @@ const starterAppZothWallet = `<!DOCTYPE html>
       if (tab === 'dag') renderDAG();
     }
 
-    function executeTransfer() {
+    async function executeTransfer() {
       const dest = document.getElementById('send-dest-input').value.trim();
       const amt = parseFloat(document.getElementById('send-amount-input').value);
       const memo = document.getElementById('send-memo-input').value.trim();
@@ -640,24 +659,48 @@ const starterAppZothWallet = `<!DOCTYPE html>
         return;
       }
 
-      balance -= amt;
-      nonce++;
+      let remoteSuccess = false;
+      let txHash = '';
 
-      const prevHash = blocks.length > 0 ? blocks[blocks.length - 1].hash : '00000000';
-      const txHash = 'vlr_send_' + Math.random().toString(16).substring(2, 14);
+      // 1. Attempt transfer via native Go Vaelor L1 DAG daemon
+      try {
+        const res = await fetch('/api/ledger/send', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ recipient: dest, amount: amt, memo: memo || 'Feeless Transfer' })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data.block) {
+            blocks.push(data.block);
+            balance = data.balance;
+            nonce = data.block.nonce;
+            txHash = data.block.hash;
+            remoteSuccess = true;
+          }
+        }
+      } catch (_) {}
 
-      const block = {
-        type: 'send',
-        hash: txHash,
-        prev: prevHash,
-        peer: dest,
-        amount: amt,
-        balance: balance,
-        memo: memo || 'Feeless Transfer',
-        timestamp: new Date().toISOString()
-      };
+      // 2. Fallback to client-side lattice simulation if running offline/sandboxed
+      if (!remoteSuccess) {
+        balance -= amt;
+        nonce++;
+        const prevHash = blocks.length > 0 ? blocks[blocks.length - 1].hash : '00000000';
+        txHash = 'vlr_send_' + Math.random().toString(16).substring(2, 14);
 
-      blocks.push(block);
+        const block = {
+          type: 'send',
+          hash: txHash,
+          prev: prevHash,
+          peer: dest,
+          amount: amt,
+          balance: balance,
+          memo: memo || 'Feeless Transfer',
+          timestamp: new Date().toISOString()
+        };
+        blocks.push(block);
+      }
+
       saveState();
 
       // Post notification to parent mesh
@@ -677,26 +720,48 @@ const starterAppZothWallet = `<!DOCTYPE html>
       document.getElementById('send-memo-input').value = '';
     }
 
-    function claimFaucet() {
+    async function claimFaucet() {
       const amt = 50.00;
-      balance += amt;
-      nonce++;
+      let remoteSuccess = false;
 
-      const prevHash = blocks.length > 0 ? blocks[blocks.length - 1].hash : '00000000';
-      const txHash = 'vlr_faucet_' + Math.random().toString(16).substring(2, 12);
+      // 1. Attempt faucet via native Go Vaelor L1 DAG daemon
+      try {
+        const res = await fetch('/api/ledger/faucet', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ amount: amt })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data.block) {
+            blocks.push(data.block);
+            balance = data.balance;
+            nonce = data.block.nonce;
+            remoteSuccess = true;
+          }
+        }
+      } catch (_) {}
 
-      const block = {
-        type: 'faucet',
-        hash: txHash,
-        prev: prevHash,
-        peer: 'Testnet Feeless Faucet',
-        amount: amt,
-        balance: balance,
-        memo: 'Faucet Claim',
-        timestamp: new Date().toISOString()
-      };
+      // 2. Fallback to local simulation
+      if (!remoteSuccess) {
+        balance += amt;
+        nonce++;
+        const prevHash = blocks.length > 0 ? blocks[blocks.length - 1].hash : '00000000';
+        const txHash = 'vlr_faucet_' + Math.random().toString(16).substring(2, 12);
 
-      blocks.push(block);
+        const block = {
+          type: 'faucet',
+          hash: txHash,
+          prev: prevHash,
+          peer: 'Testnet Feeless Faucet',
+          amount: amt,
+          balance: balance,
+          memo: 'Faucet Claim',
+          timestamp: new Date().toISOString()
+        };
+        blocks.push(block);
+      }
+
       saveState();
       updateDisplay();
       renderDAG();

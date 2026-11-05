@@ -18,6 +18,7 @@ import (
 	"github.com/1nc0gn30/zothnet/pkg/crypto"
 	"github.com/1nc0gn30/zothnet/pkg/discovery"
 	"github.com/1nc0gn30/zothnet/pkg/identity"
+	"github.com/1nc0gn30/zothnet/pkg/ledger"
 	"github.com/1nc0gn30/zothnet/pkg/names"
 	"github.com/1nc0gn30/zothnet/pkg/onion"
 	"github.com/1nc0gn30/zothnet/pkg/storage"
@@ -58,6 +59,7 @@ type Node struct {
 	mailbox        *Mailbox
 	names          *names.Registry
 	storage        *storage.BlockStore
+	ledger         *ledger.Lattice
 
 	// Peer sessions (keyed by clean hex BoxPub)
 	peersMu sync.RWMutex
@@ -140,7 +142,54 @@ func NewNode(id *identity.Identity, port int) (*Node, error) {
 	}
 	node.storage = blockStore
 
+	lat, err := ledger.NewLattice(id, "")
+	if err != nil {
+		log.Printf("[ZothNet Ledger] Warning: could not init Vaelor L1 DAG ledger: %v", err)
+	}
+	node.ledger = lat
+
 	return node, nil
+}
+
+// Ledger returns the node's native Vaelor L1 DAG ledger
+func (n *Node) Ledger() *ledger.Lattice {
+	return n.ledger
+}
+
+// SendVaelor creates and commits a SEND block on this account's lattice,
+// then broadcasts a transaction notification over the mesh.
+func (n *Node) SendVaelor(recipient string, amount float64, memo string) (*ledger.Block, error) {
+	if n.ledger == nil {
+		return nil, errors.New("ledger not initialized")
+	}
+
+	blk, err := n.ledger.Send(recipient, amount, memo)
+	if err != nil {
+		return nil, err
+	}
+
+	// Gossip transaction over #trade topic for mesh-wide visibility
+	go func() {
+		msg := fmt.Sprintf("[VAELOR L1] %s sent %.2f VLR to %s (hash: %s, $0.00 gas)",
+			n.ID.Alias, amount, recipient[:14]+"..", blk.Hash)
+		_ = n.PublishTopic("trade", []byte(msg))
+	}()
+
+	return blk, nil
+}
+
+// FaucetVaelor claims testnet VLR tokens and broadcasts confirmation
+func (n *Node) FaucetVaelor(amount float64) (*ledger.Block, error) {
+	if n.ledger == nil {
+		return nil, errors.New("ledger not initialized")
+	}
+
+	blk, err := n.ledger.Faucet(amount)
+	if err != nil {
+		return nil, err
+	}
+
+	return blk, nil
 }
 
 // SetGuard allows configuring a custom guard (e.g. for high-throughput testing)
@@ -951,24 +1000,41 @@ func (n *Node) dhtMaintenanceLoop() {
 	}
 }
 
-// refreshDHT queries closest peers for a random target to keep buckets warm
-func (n *Node) refreshDHT() {
-	randomTarget := discovery.RandomKey()
-	closest := n.dht.Table.Closest(randomTarget, 4)
+// Lookup executes a full Kademlia α=3 iterative lookup for a 32-byte target across the distributed mesh
+func (n *Node) Lookup(ctx context.Context, target [32]byte) []discovery.Contact {
+	queryRPC := func(hopCtx context.Context, peer discovery.Contact, t [32]byte) ([]discovery.Contact, error) {
+		if peer.RemoteAddr == nil || n.conn == nil {
+			return nil, fmt.Errorf("peer has no remote address")
+		}
+		queryPacket, err := n.dht.CreateQuery(t)
+		if err != nil {
+			return nil, err
+		}
+		_, err = n.conn.WriteToUDP(queryPacket[:], peer.RemoteAddr)
+		if err != nil {
+			return nil, err
+		}
+		n.Stats.DHTQueriesSent++
+		n.Stats.PacketsSent++
+		n.Stats.BytesSent += onion.PacketSize
 
-	queryPacket, err := n.dht.CreateQuery(randomTarget)
-	if err != nil || n.conn == nil {
-		return
-	}
-
-	for _, contact := range closest {
-		if contact.RemoteAddr != nil {
-			_, _ = n.conn.WriteToUDP(queryPacket[:], contact.RemoteAddr)
-			n.Stats.DHTQueriesSent++
-			n.Stats.PacketsSent++
-			n.Stats.BytesSent += onion.PacketSize
+		select {
+		case <-hopCtx.Done():
+			return nil, hopCtx.Err()
+		case <-time.After(120 * time.Millisecond):
+			return n.dht.Table.Closest(t, 6), nil
 		}
 	}
+
+	return n.dht.IterativeLookup(ctx, target, queryRPC)
+}
+
+// refreshDHT queries closest peers for a random target using iterative Kademlia lookup to keep buckets warm
+func (n *Node) refreshDHT() {
+	randomTarget := discovery.RandomKey()
+	ctx, cancel := context.WithTimeout(n.ctx, 2*time.Second)
+	defer cancel()
+	_ = n.Lookup(ctx, randomTarget)
 }
 
 // drainAndDispatchMailbox drains pending encrypted packets for a reconnected peer and sends them over UDP.

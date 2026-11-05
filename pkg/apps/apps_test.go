@@ -44,6 +44,7 @@ func TestManager_SeedDefaultApps(t *testing.T) {
 		"zoth-wallet",
 		"names",
 		"zoth-vault",
+		"zoth-pub",
 	}
 
 	for _, slug := range expectedSlugs {
@@ -68,8 +69,8 @@ func TestManager_SeedDefaultApps(t *testing.T) {
 		t.Fatalf("mgr.List failed: %v", err)
 	}
 
-	if len(apps) < 10 {
-		t.Errorf("expected at least 10 apps, got %d", len(apps))
+	if len(apps) < 11 {
+		t.Errorf("expected at least 11 apps, got %d", len(apps))
 	}
 
 	foundDrive := false
@@ -78,6 +79,7 @@ func TestManager_SeedDefaultApps(t *testing.T) {
 	foundWallet := false
 	foundNames := false
 	foundVault := false
+	foundPub := false
 	for _, a := range apps {
 		if a.Slug == "zoth-drive" {
 			foundDrive = true
@@ -133,6 +135,19 @@ func TestManager_SeedDefaultApps(t *testing.T) {
 				t.Errorf("unexpected icon for zoth-vault: %s", a.IconBraille)
 			}
 		}
+		if a.Slug == "zoth-pub" {
+			foundPub = true
+			if a.Name != "ZothPub Sovereign Press" {
+				t.Errorf("unexpected name for zoth-pub: %s", a.Name)
+			}
+			if a.IconBraille != "¶" {
+				t.Errorf("unexpected icon for zoth-pub: %s", a.IconBraille)
+			}
+		}
+	}
+
+	if !foundPub {
+		t.Errorf("expected zoth-pub was not found in seeded apps")
 	}
 
 	if !foundDrive {
@@ -478,6 +493,38 @@ func TestManager_Search_ZothVault(t *testing.T) {
 		}
 		if !found {
 			t.Errorf("zoth-vault was not found searching for %q", q)
+		}
+	}
+}
+
+func TestManager_Search_ZothPub(t *testing.T) {
+	tempDir, err := os.MkdirTemp("", "zothnet_apps_search_pub_*")
+	if err != nil {
+		t.Fatalf("failed to create temp dir: %v", err)
+	}
+	defer os.RemoveAll(tempDir)
+
+	id := createTestIdentity(t)
+	mgr, err := NewManager(id, tempDir)
+	if err != nil {
+		t.Fatalf("NewManager failed: %v", err)
+	}
+
+	queries := []string{"pub", "press", "markdown", "publishing", "reader"}
+	for _, q := range queries {
+		results, err := mgr.Search(q)
+		if err != nil {
+			t.Fatalf("Search failed for query %q: %v", q, err)
+		}
+		found := false
+		for _, r := range results {
+			if r.Slug == "zoth-pub" {
+				found = true
+				break
+			}
+		}
+		if !found {
+			t.Errorf("zoth-pub was not found searching for %q", q)
 		}
 	}
 }
