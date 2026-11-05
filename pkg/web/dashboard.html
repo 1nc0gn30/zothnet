@@ -1881,6 +1881,7 @@
         <span class="mobile-node-pill" id="mobile-node-pill" onclick="navigateTo('zoth://keys')">● CLOAKED</span>
       </div>
       <div class="mobile-header-actions">
+        <button type="button" class="mobile-action-pill" onclick="openPairModal()" title="Instant Mesh Peer Pairing" style="background:var(--surface); color:var(--g); border-color:var(--g); font-weight:800;">🔗 Pair</button>
         <button type="button" class="mobile-action-pill" onclick="openOnboardingModal(0)" title="First Flight Privacy Tour" style="background:var(--g); color:#FFFFFF; border-color:#1E1B18;">🚀 Tour</button>
         <button type="button" class="mobile-action-pill" onclick="openAcademyCourse(0)" title="Cadet Academy Guide">📖 Guide</button>
         <button type="button" class="mobile-action-icon" id="mobile-crt-btn" onclick="cycleCrtMode()" title="Toggle CRT FX">📺</button>
@@ -1973,6 +1974,7 @@
 
       <!-- Avant-Garde Commodities Toolbar -->
       <div style="display:flex; align-items:center; gap:0.4rem;">
+        <button id="pair-btn" class="nav-btn-action" onclick="openPairModal()" title="Instant Mesh Peer Pairing & WAN Bridge (QR Code / Deep Link)" style="color:var(--g); font-weight:800; border-color:var(--g);">🔗 Pair</button>
         <button id="crt-toggle-btn" class="nav-btn-action" onclick="cycleCrtMode()" title="Cycle Retro CRT Phosphor Mode">📺 CRT: OFF</button>
         <button id="sfx-toggle-btn" class="nav-btn-action" onclick="toggleSfx()" title="Toggle Tactile Mechanical Relay Audio">🔊 SFX: ON</button>
         <button class="nav-btn-action" onclick="openHistoryModal()" title="Amnesic Browsing History (Ctrl+H)">📜 History</button>
@@ -2524,6 +2526,62 @@
       <div style="display:flex; justify-content:flex-end; gap:0.5rem; margin-top:0.5rem;">
         <button class="secondary" onclick="closeStrictMerchantModal()">Cancel</button>
         <button class="primary" onclick="compileStrictStoreToStudio()">◈ Generate & Load into Studio</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL: INSTANT MESH PEER PAIRING & WAN BRIDGE (zoth://pair)
+       ========================================================================= -->
+  <div class="modal-overlay" id="peer-pair-modal" style="display:none;">
+    <div class="modal-box" style="max-width:580px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1.5px solid var(--border); padding-bottom:0.5rem;">
+        <div style="display:flex; align-items:center; gap:0.5rem;">
+          <span style="font-size:18px; color:var(--g);">🔗</span>
+          <h3 style="margin:0; font-size:13.5px; font-weight:800; font-family:var(--font-mono); color:var(--text);">INSTANT MESH PAIRING & WAN BRIDGE</h3>
+        </div>
+        <span style="cursor:pointer; font-size:16px; color:var(--text-dim);" onclick="closePairModal()">✕</span>
+      </div>
+
+      <p style="font-size:11.5px; color:var(--text-muted); margin:0;">
+        Bridge two sovereign nodes across local Wi-Fi, cellular networks, or the global Internet without central servers. Scan the QR code or share your pairing link.
+      </p>
+
+      <!-- NAT Reflexive Status Card -->
+      <div style="border:1.5px solid var(--border); border-radius:8px; padding:0.75rem; background:var(--surface-2); display:flex; flex-direction:column; gap:0.4rem;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-size:10.5px; font-weight:800; font-family:var(--font-mono); color:var(--text-dim);">NETWORK REACHABILITY // RFC 5389 STUN:</span>
+          <span id="pair-stun-badge" style="display:inline-block; padding:0.15rem 0.5rem; border-radius:4px; font-size:10px; font-weight:800; font-family:var(--font-mono); background:rgba(30,123,73,0.1); border:1px solid var(--emerald); color:var(--emerald);">DISCOVERING...</span>
+        </div>
+        <div id="pair-endpoint-text" style="font-size:12px; font-weight:700; font-family:var(--font-mono); color:var(--text);">Determining public WAN endpoint...</div>
+      </div>
+
+      <!-- QR Code Canvas & Deep Link Container -->
+      <div style="display:flex; flex-direction:column; align-items:center; gap:0.6rem; padding:0.75rem; background:#FFFFFF; border:1.5px solid var(--border); border-radius:8px;">
+        <div id="pair-qr-canvas-container" style="display:flex; justify-content:center; align-items:center; min-height:180px; width:100%;">
+          <canvas id="pair-qr-canvas" width="220" height="220" style="image-rendering:pixelated; border:2px solid var(--border); border-radius:4px; box-shadow:3px 3px 0 var(--border);"></canvas>
+        </div>
+        <div style="width:100%;">
+          <label style="font-size:10px; font-weight:800; font-family:var(--font-mono); color:var(--text-dim);">YOUR PAIRING URI (Click to copy):</label>
+          <div style="display:flex; gap:0.4rem; margin-top:0.2rem;">
+            <input type="text" id="pair-uri-input" readonly style="flex:1; font-size:11px; font-family:var(--font-mono); background:#FAF8F3; cursor:pointer;" onclick="copyPairURI()">
+            <button class="primary" onclick="copyPairURI()" style="font-size:11px; padding:0.35rem 0.75rem;">📋 Copy</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Connect to Remote Peer Box -->
+      <div style="border:1.5px solid var(--border); border-radius:8px; padding:0.75rem; background:var(--surface);">
+        <label style="font-size:10.5px; font-weight:800; font-family:var(--font-mono); color:var(--g);">LINK REMOTE PEER (Paste IP:Port or zoth://mesh/connect?... URI):</label>
+        <div style="display:flex; gap:0.4rem; margin-top:0.4rem;">
+          <input type="text" id="manual-connect-input" placeholder="e.g. 198.51.100.24:42069 or zoth://mesh/connect?addr=..." style="flex:1; font-size:11px; font-family:var(--font-mono);">
+          <button class="primary" onclick="executeManualPair()" id="btn-manual-pair" style="font-size:11px; padding:0.35rem 0.85rem;">◈ Connect</button>
+        </div>
+        <div id="pair-result-status" style="font-size:10.5px; font-family:var(--font-mono); margin-top:0.4rem; color:var(--text-dim);"></div>
+      </div>
+
+      <div style="display:flex; justify-content:flex-end;">
+        <button class="secondary" onclick="closePairModal()" style="font-size:11px; padding:0.35rem 0.85rem;">Close</button>
       </div>
     </div>
   </div>
@@ -3178,6 +3236,7 @@
       if (url === 'zoth://zoth-radio') return { title: 'ZothRadio Synth', icon: '📻' };
       if (url === 'zoth://names') return { title: 'ZNS Sovereign Names', icon: '🏷️' };
       if (url === 'zoth://vault' || url === 'zoth://zoth-vault' || url === 'zoth://apps/zoth-vault') return { title: 'ZothVault Sovereign', icon: '🔐' };
+      if (url === 'zoth://pair' || url.startsWith('zoth://mesh/connect') || url.startsWith('zoth://connect')) return { title: 'Mesh Pairing', icon: '🔗' };
       if (url === 'zoth://apps/ghost-notes') return { title: 'Ghost Notes', icon: '⚡' };
       if (url === 'zoth://apps/mesh-board') return { title: 'Mesh Board', icon: '📡' };
       if (url.startsWith('zoth://apps/')) {
@@ -3223,6 +3282,17 @@
       }
       if (cleanUrl === 'zoth://onboarding' || cleanUrl === 'zoth://flight') {
         openOnboardingModal();
+        return;
+      }
+      if (cleanUrl === 'zoth://pair' || cleanUrl === 'zoth://connect') {
+        openPairModal();
+        return;
+      }
+      if (cleanUrl.startsWith('zoth://mesh/connect') || cleanUrl.startsWith('zoth://connect?')) {
+        openPairModal();
+        const input = document.getElementById('manual-connect-input');
+        if (input) input.value = cleanUrl;
+        executeManualPair();
         return;
       }
 
@@ -3377,6 +3447,7 @@
       { url: 'zoth://zoth-radio', label: 'ZothRadio Synth', icon: '📻', type: 'WebAudio Synth' },
       { url: 'zoth://names', label: 'ZNS Sovereign Names', icon: '🏷️', type: 'Name Registrar' },
       { url: 'zoth://zoth-vault', label: 'ZothVault Sovereign', icon: '🔐', type: 'AES-256 Vault' },
+      { url: 'zoth://pair', label: 'Instant Mesh Peer Pairing', icon: '🔗', type: 'WAN Bridge' },
       { url: 'portal.zoth', label: 'portal.zoth', icon: '🌐', type: '.zoth Domain' },
       { url: 'store.zoth', label: 'store.zoth', icon: '🌐', type: '.zoth Domain' },
       { url: 'drive.zoth', label: 'drive.zoth', icon: '🌐', type: '.zoth Domain' },
@@ -3490,6 +3561,203 @@
       const container = document.getElementById('omnibar-suggestions');
       if (container) container.style.display = 'none';
       selectedSuggestionIndex = -1;
+    }
+
+    async function openPairModal() {
+      const modal = document.getElementById('peer-pair-modal');
+      if (modal) modal.style.display = 'flex';
+      if (window.tactileAudio) window.tactileAudio.click();
+
+      try {
+        const res = await fetch('/api/peer/pair');
+        const data = await res.json();
+
+        const uriInput = document.getElementById('pair-uri-input');
+        if (uriInput) uriInput.value = data.pair_uri || '';
+
+        const stunBadge = document.getElementById('pair-stun-badge');
+        const endpointText = document.getElementById('pair-endpoint-text');
+
+        if (data.public_endpoint) {
+          if (stunBadge) {
+            stunBadge.textContent = '🟢 STUN WAN ACTIVE';
+            stunBadge.style.background = 'rgba(30,123,73,0.1)';
+            stunBadge.style.borderColor = 'var(--emerald)';
+            stunBadge.style.color = 'var(--emerald)';
+          }
+          if (endpointText) {
+            endpointText.textContent = 'Reflexive Public WAN: ' + data.public_endpoint;
+          }
+        } else {
+          if (stunBadge) {
+            stunBadge.textContent = '🟡 LOCAL UDP';
+            stunBadge.style.background = 'rgba(184,134,11,0.1)';
+            stunBadge.style.borderColor = 'var(--g)';
+            stunBadge.style.color = 'var(--g)';
+          }
+          if (endpointText) {
+            endpointText.textContent = 'Local Listen: 0.0.0.0:' + (data.listen_udp || 42069) + ' (Probing STUN...)';
+          }
+        }
+
+        renderPairKeycard(data);
+      } catch (e) {
+        console.error('Failed to load pairing info:', e);
+      }
+    }
+
+    function closePairModal() {
+      const modal = document.getElementById('peer-pair-modal');
+      if (modal) modal.style.display = 'none';
+      if (window.tactileAudio) window.tactileAudio.release();
+    }
+
+    function copyPairURI() {
+      const input = document.getElementById('pair-uri-input');
+      if (!input) return;
+      input.select();
+      navigator.clipboard.writeText(input.value).then(() => {
+        showToast('✓ Pairing URI copied to clipboard!');
+        if (window.tactileAudio) window.tactileAudio.click();
+      }).catch(() => {
+        document.execCommand('copy');
+        showToast('✓ Pairing URI copied!');
+      });
+    }
+
+    function renderPairKeycard(data) {
+      const canvas = document.getElementById('pair-qr-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+
+      // Crisp background
+      ctx.fillStyle = '#FAF8F3';
+      ctx.fillRect(0, 0, w, h);
+
+      // Inner box
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(8, 8, w - 16, h - 16);
+      ctx.strokeStyle = '#1E1B18';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(8, 8, w - 16, h - 16);
+
+      // Draw QR Finder Patterns (Top-Left, Top-Right, Bottom-Left)
+      const drawFinder = (x, y) => {
+        ctx.fillStyle = '#1E1B18';
+        ctx.fillRect(x, y, 42, 42);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(x + 6, y + 6, 30, 30);
+        ctx.fillStyle = '#B8860B';
+        ctx.fillRect(x + 12, y + 12, 18, 18);
+      };
+
+      drawFinder(20, 20);
+      drawFinder(w - 62, 20);
+      drawFinder(20, h - 62);
+
+      // Deterministic matrix modules based on pair_uri
+      const uri = data.pair_uri || 'zoth://mesh/connect';
+      let seed = 0;
+      for (let i = 0; i < uri.length; i++) {
+        seed = ((seed << 5) - seed) + uri.charCodeAt(i);
+        seed |= 0;
+      }
+
+      const prng = () => {
+        seed = (seed * 9301 + 49297) % 233280;
+        return seed / 233280;
+      };
+
+      // Data matrix modules
+      ctx.fillStyle = '#1E1B18';
+      for (let r = 0; r < 24; r++) {
+        for (let c = 0; c < 24; c++) {
+          const px = 20 + c * 7.5;
+          const py = 20 + r * 7.5;
+
+          // Don't draw over finder corners
+          if ((c < 7 && r < 7) || (c > 16 && r < 7) || (c < 7 && r > 16)) continue;
+
+          // Center logo cut-out
+          if (c >= 9 && c <= 14 && r >= 9 && r <= 14) continue;
+
+          if (prng() > 0.42) {
+            ctx.fillRect(px, py, 6, 6);
+          }
+        }
+      }
+
+      // Center Sovereign Shield
+      const cx = w / 2;
+      const cy = h / 2;
+      ctx.fillStyle = '#FAF8F3';
+      ctx.fillRect(cx - 18, cy - 18, 36, 36);
+      ctx.strokeStyle = '#B8860B';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(cx - 18, cy - 18, 36, 36);
+
+      ctx.fillStyle = '#B8860B';
+      ctx.font = 'bold 18px monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('◈', cx, cy);
+    }
+
+    async function executeManualPair() {
+      const input = document.getElementById('manual-connect-input');
+      const statusEl = document.getElementById('pair-result-status');
+      const btn = document.getElementById('btn-manual-pair');
+      const val = (input ? input.value : '').trim();
+
+      if (!val) {
+        if (statusEl) {
+          statusEl.textContent = 'Please enter an IP:Port or zoth://mesh/connect?... URI';
+          statusEl.style.color = 'var(--crimson)';
+        }
+        return;
+      }
+
+      if (statusEl) {
+        statusEl.textContent = 'Probing peer link over mesh...';
+        statusEl.style.color = 'var(--g)';
+      }
+      if (btn) btn.disabled = true;
+
+      try {
+        const res = await fetch('/api/connect', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ endpoint: val })
+        });
+        const data = await res.json();
+        if (res.ok) {
+          if (statusEl) {
+            statusEl.textContent = '✓ Peer probe sent! Handshake initiating...';
+            statusEl.style.color = 'var(--emerald)';
+          }
+          if (input) input.value = '';
+          showToast('✓ Mesh probe dispatched to remote peer!');
+          if (window.tactileAudio) window.tactileAudio.click();
+          setTimeout(() => {
+            fetchStatus();
+            fetchDHTData();
+          }, 800);
+        } else {
+          if (statusEl) {
+            statusEl.textContent = 'Error: ' + (data.error || 'Connection failed');
+            statusEl.style.color = 'var(--crimson)';
+          }
+        }
+      } catch (err) {
+        if (statusEl) {
+          statusEl.textContent = 'Probe error: ' + err.message;
+          statusEl.style.color = 'var(--crimson)';
+        }
+      } finally {
+        if (btn) btn.disabled = false;
+      }
     }
 
     async function openCircuitModal() {

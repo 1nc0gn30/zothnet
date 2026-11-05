@@ -85,6 +85,7 @@ func (s *Server) Start() error {
 	// Sovereign OpSec & Stealth Identity Controls
 	mux.HandleFunc("/api/identity/rotate", s.handleIdentityRotate)
 	mux.HandleFunc("/api/identity/set-alias", s.handleIdentitySetAlias)
+	mux.HandleFunc("/api/peer/pair", s.handlePeerPair)
 
 	s.httpServer = &http.Server{
 		Addr:    s.listenAddr,
@@ -419,9 +420,11 @@ func (s *Server) handleStatus(w http.ResponseWriter, r *http.Request) {
 		"short_id":     s.node.ID.ShortID(),
 		"alias":        s.node.ID.Alias,
 		"sign_pub_hex": s.node.ID.SignPubHex,
-		"box_pub_hex":  s.node.ID.BoxPubHex,
-		"listen_udp":   s.node.ListenUDP,
-		"peer_count":   len(peers),
+		"box_pub_hex":     s.node.ID.BoxPubHex,
+		"listen_udp":      s.node.ListenUDP,
+		"public_endpoint": s.node.PublicEndpoint,
+		"pair_uri":        s.node.PairURI(),
+		"peer_count":      len(peers),
 		"peers":        peers,
 		"topics":       s.node.GetSubscribedTopics(),
 		"stats":        s.node.Stats,
@@ -909,6 +912,27 @@ func (s *Server) handleEvents(w http.ResponseWriter, r *http.Request) {
 			flusher.Flush()
 		}
 	}
+}
+
+func (s *Server) handlePeerPair(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+	if s.node == nil {
+		http.Error(w, "Node unavailable", http.StatusServiceUnavailable)
+		return
+	}
+
+	pairURI := s.node.PairURI()
+	resp := map[string]interface{}{
+		"pair_uri":        pairURI,
+		"alias":           s.node.ID.Alias,
+		"node_id":         s.node.ID.NodeID(),
+		"short_id":        s.node.ID.ShortID(),
+		"box_pub_hex":     s.node.ID.BoxPubHex,
+		"sign_pub_hex":    s.node.ID.SignPubHex,
+		"public_endpoint": s.node.PublicEndpoint,
+		"listen_udp":      s.node.ListenUDP,
+	}
+	_ = json.NewEncoder(w).Encode(resp)
 }
 
 func (s *Server) handleIndex(w http.ResponseWriter, r *http.Request) {

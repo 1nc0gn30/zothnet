@@ -46,16 +46,18 @@ type PeerInfo struct {
 
 // Node represents the autonomous ZothNet mesh node
 type Node struct {
-	ID        *identity.Identity
-	ListenUDP int
-	conn      *net.UDPConn
-	beacon    *discovery.Broadcaster
-	guard     *onion.Guard
-	dht       *discovery.DHT
-	topics    *TopicEngine
-	mailbox   *Mailbox
-	names     *names.Registry
-	storage   *storage.BlockStore
+	ID             *identity.Identity
+	ListenUDP      int
+	PublicEndpoint string // Reflexive public WAN endpoint discovered via STUN (e.g. "160.19.0.125:56109")
+	PublicIP       net.IP
+	conn           *net.UDPConn
+	beacon         *discovery.Broadcaster
+	guard          *onion.Guard
+	dht            *discovery.DHT
+	topics         *TopicEngine
+	mailbox        *Mailbox
+	names          *names.Registry
+	storage        *storage.BlockStore
 
 	// Peer sessions (keyed by clean hex BoxPub)
 	peersMu sync.RWMutex
@@ -182,6 +184,9 @@ func (n *Node) Start() error {
 	// Decentralized CAS Merkle Swarm GossipSub sync loop
 	go n.blocksSyncLoop()
 
+	// RFC 5389 STUN Public WAN IP/Port discovery loop
+	go n.stunDiscoveryLoop()
+
 	log.Printf("[ZothNet] Sovereign node online | Address: %s (%s) | Listening on UDP :%d", n.ID.NodeID(), n.ID.Alias, n.ListenUDP)
 	return nil
 }
@@ -217,9 +222,24 @@ func (n *Node) broadcastMessageEvent(evt MessageEvent) {
 	}
 }
 
-// ConnectManual allows connecting to a remote anchor peer by IP:Port
+// ConnectManual allows connecting to a remote peer by IP:Port or pairing URI (zoth://mesh/connect?...)
 func (n *Node) ConnectManual(endpoint string) error {
-	udpAddr, err := net.ResolveUDPAddr("udp4", endpoint)
+	rawEndpoint := strings.TrimSpace(endpoint)
+	if strings.Contains(rawEndpoint, "addr=") || strings.HasPrefix(rawEndpoint, "zoth://") {
+		if idx := strings.Index(rawEndpoint, "?"); idx != -1 {
+			queryStr := rawEndpoint[idx+1:]
+			params := strings.Split(queryStr, "&")
+			for _, p := range params {
+				kv := strings.SplitN(p, "=", 2)
+				if len(kv) == 2 && kv[0] == "addr" {
+					rawEndpoint = kv[1]
+					break
+				}
+			}
+		}
+	}
+
+	udpAddr, err := net.ResolveUDPAddr("udp4", rawEndpoint)
 	if err != nil {
 		return fmt.Errorf("invalid endpoint: %w", err)
 	}
@@ -248,6 +268,16 @@ func (n *Node) ConnectManual(endpoint string) error {
 	}
 
 	return nil
+}
+
+// PairURI returns the deep link pairing URI for this node, incorporating public WAN endpoint if discovered
+func (n *Node) PairURI() string {
+	endpoint := n.PublicEndpoint
+	if endpoint == "" {
+		endpoint = fmt.Sprintf("127.0.0.1:%d", n.ListenUDP)
+	}
+	return fmt.Sprintf("zoth://mesh/connect?addr=%s&pub=%s&alias=%s",
+		endpoint, n.ID.BoxPubHex, n.ID.Alias)
 }
 
 // PingPeer sends an immediate keepalive ping to a peer and tracks RTT latency
@@ -826,6 +856,34 @@ func (n *Node) GetPeers() []PeerInfo {
 		})
 	}
 	return list
+}
+
+// stunDiscoveryLoop periodically queries RFC 5389 STUN servers to detect reflexive public IP/Port
+func (n *Node) stunDiscoveryLoop() {
+	// Initial probe on node boot
+	n.probeSTUN()
+
+	ticker := time.NewTicker(5 * time.Minute)
+	defer ticker.Stop()
+
+	for {
+		select {
+		case <-n.ctx.Done():
+			return
+		case <-ticker.C:
+			n.probeSTUN()
+		}
+	}
+}
+
+func (n *Node) probeSTUN() {
+	res, err := discovery.DiscoverReflexiveAddress(nil, nil, 2500*time.Millisecond)
+	if err == nil && res != nil && res.PublicIP != nil && res.PublicPort > 0 {
+		n.PublicIP = res.PublicIP
+		n.PublicEndpoint = fmt.Sprintf("%s:%d", res.PublicIP.String(), res.PublicPort)
+		log.Printf("[ZothNet NAT] Reflexive WAN Address: %s (via %s, latency: %v)",
+			n.PublicEndpoint, res.ServerUsed, res.Latency)
+	}
 }
 
 // keepaliveLoop periodically pings known peers to keep residential NAT bindings open

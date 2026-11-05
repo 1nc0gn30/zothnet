@@ -235,7 +235,15 @@ func (te *TopicEngine) dispatchLocal(msg TopicMessage) {
 	}
 }
 
-// broadcastFrame sends the wire packet to all peers, omitting the original sender.
+const (
+	// DefaultGossipSubDegree is the target number of forwarding peers per topic (D = 6)
+	DefaultGossipSubDegree = 6
+	// MaxGossipSubDegree is the upper bound on forwarding peers (D_high = 12)
+	MaxGossipSubDegree = 12
+)
+
+// broadcastFrame sends the wire packet to a bounded GossipSub degree of peers (D <= 6),
+// preventing exponential broadcast storms across large networks.
 func (te *TopicEngine) broadcastFrame(frame onion.RawPacket, excludeAddr *net.UDPAddr) int {
 	if te.node == nil || te.node.conn == nil {
 		return 0
@@ -244,7 +252,7 @@ func (te *TopicEngine) broadcastFrame(frame onion.RawPacket, excludeAddr *net.UD
 	te.node.peersMu.RLock()
 	defer te.node.peersMu.RUnlock()
 
-	sentCount := 0
+	var eligible []*PeerSession
 	for _, peer := range te.node.peers {
 		if peer.RemoteAddr == nil {
 			continue
@@ -252,7 +260,25 @@ func (te *TopicEngine) broadcastFrame(frame onion.RawPacket, excludeAddr *net.UD
 		if excludeAddr != nil && peer.RemoteAddr.String() == excludeAddr.String() {
 			continue // Do not echo back to sender
 		}
+		eligible = append(eligible, peer)
+	}
 
+	if len(eligible) == 0 {
+		return 0
+	}
+
+	// Sort eligible peers by score descending to prioritize healthy/responsive relays
+	sort.Slice(eligible, func(i, j int) bool {
+		return eligible[i].Score > eligible[j].Score
+	})
+
+	// Bound forwarding to target degree D = 6 to prevent O(N) message explosion
+	if len(eligible) > DefaultGossipSubDegree {
+		eligible = eligible[:DefaultGossipSubDegree]
+	}
+
+	sentCount := 0
+	for _, peer := range eligible {
 		_, err := te.node.conn.WriteToUDP(frame[:], peer.RemoteAddr)
 		if err == nil {
 			sentCount++
