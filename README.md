@@ -211,12 +211,12 @@ Static, zero-dependency release binaries with SHA-256 verification digests hoste
 
 | Platform / Target | Binary Package | Size | SHA-256 Digest |
 |---|---|---|---|
-| **Linux (x86_64)** | [`zothnet-linux-amd64`](https://zothnet.nullai.tech/downloads/zothnet-linux-amd64) | 8.1 MB | `7b8e13d3f2759e663cbf9ba512211c42289f6e6da5a91ee5c39174643c16a30c` |
-| **Linux (ARM64 / RPi)** | [`zothnet-linux-arm64`](https://zothnet.nullai.tech/downloads/zothnet-linux-arm64) | 7.6 MB | `9490a9d97e3bfce560a824e4cbe7b4e9f78d9fc1dbe6f0c72c21245eb05178fe` |
-| **Windows (x64)** | [`zothnet-windows-amd64.exe`](https://zothnet.nullai.tech/downloads/zothnet-windows-amd64.exe) | 8.3 MB | `20362e9e2df9559c99ec9838fb9ca1fa8331fb355c76ec7cff75ff387aa25ee9` |
-| **macOS (Apple Silicon)** | [`zothnet-darwin-arm64`](https://zothnet.nullai.tech/downloads/zothnet-darwin-arm64) | 7.7 MB | `f9361c9f91bd670c3c2f94b1509b5523a1a457492c307221d6006097e06a59b5` |
-| **macOS (Intel x86_64)** | [`zothnet-darwin-amd64`](https://zothnet.nullai.tech/downloads/zothnet-darwin-amd64) | 8.3 MB | `9cc763e152f95b5420d418197c36a4b12aa38a5d4825920364d27e997f7fa089` |
-| **Android (APK Signed)** | [`zothnet-arm64.apk`](https://zothnet.nullai.tech/downloads/zothnet-arm64.apk) | 9.0 MB | `34e1d64b5cef8ba0ecd39030afb108a0b0bbe27aa34d503a1e3be9be6a764d4a` |
+| **Linux (x86_64)** | [`zothnet-linux-amd64`](https://zothnet.nullai.tech/downloads/zothnet-linux-amd64) | 8.1 MB | `d51519302d2e6219f7f4daa96a09c605824c5a29fe59ba06d6f2cd98d8288825` |
+| **Linux (ARM64 / RPi)** | [`zothnet-linux-arm64`](https://zothnet.nullai.tech/downloads/zothnet-linux-arm64) | 7.6 MB | `b16a5691274ddf4799f7c0bf6657616d9eec6dd701816f55e5976dc9226bd2ae` |
+| **Windows (x64)** | [`zothnet-windows-amd64.exe`](https://zothnet.nullai.tech/downloads/zothnet-windows-amd64.exe) | 8.3 MB | `364bec8beceee49e21cc50d1a4cf405874ec41e71fcab64d9e09a73417ec7814` |
+| **macOS (Apple Silicon)** | [`zothnet-darwin-arm64`](https://zothnet.nullai.tech/downloads/zothnet-darwin-arm64) | 7.7 MB | `be797cf5e5d1df6757b2ce980815e61f9e387c781a812c34299936886c7cbd84` |
+| **macOS (Intel x86_64)** | [`zothnet-darwin-amd64`](https://zothnet.nullai.tech/downloads/zothnet-darwin-amd64) | 8.3 MB | `a9e961934a8881391540bc955ca816d7c1d5acd4a7e1960c4a9c54a57927ea5d` |
+| **Android (APK Signed)** | [`zothnet-arm64.apk`](https://zothnet.nullai.tech/downloads/zothnet-arm64.apk) | 9.0 MB | `4600915e5837a6cf504401dbc158d02f5fd0d02d33e9de7097c9ed264332e69c` |
 
 ### ⚡ 1-Liner Automated Installers
 

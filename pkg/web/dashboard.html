@@ -1049,7 +1049,7 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: 0.65rem 0.85rem;
+        padding: 0.5rem 0.65rem;
         background: #FFFFFF;
         border-bottom: 2px solid #1E1B18;
         box-shadow: 0 2px 4px rgba(30, 27, 24, 0.05);
@@ -1057,33 +1057,38 @@
         position: sticky;
         top: 0;
         z-index: 50;
+        gap: 0.4rem;
+        min-height: 48px;
+        box-sizing: border-box;
       }
       .mobile-brand {
         display: flex;
         align-items: center;
-        gap: 0.5rem;
+        gap: 0.35rem;
+        flex-shrink: 0;
       }
       .mobile-logo {
         font-family: var(--font-mono);
         font-weight: 900;
-        font-size: 13px;
+        font-size: 12px;
         color: #111111;
-        letter-spacing: 0.08em;
+        letter-spacing: 0.06em;
+        white-space: nowrap;
       }
       .mobile-node-pill {
         font-family: var(--font-mono);
-        font-size: 9.5px;
+        font-size: 9px;
         background: #FAF8F3;
         border: 1.5px solid #1E1B18;
         color: var(--g);
-        padding: 2px 7px;
-        border-radius: 12px;
+        padding: 2px 5px;
+        border-radius: 10px;
         font-weight: 800;
         cursor: pointer;
         display: inline-flex;
         align-items: center;
-        gap: 4px;
-        max-width: 130px;
+        gap: 2px;
+        max-width: 85px;
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
@@ -1091,39 +1096,51 @@
       .mobile-header-actions {
         display: flex;
         align-items: center;
-        gap: 0.4rem;
+        gap: 0.3rem;
+        overflow-x: auto;
+        white-space: nowrap;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+        flex-shrink: 1;
+        justify-content: flex-end;
+      }
+      .mobile-header-actions::-webkit-scrollbar {
+        display: none;
       }
       .mobile-action-pill {
         background: var(--g);
         color: #FFFFFF;
         border: 1.5px solid #1E1B18;
-        box-shadow: 2px 2px 0 #1E1B18;
+        box-shadow: 1px 1px 0 #1E1B18;
         font-family: var(--font-mono);
         font-weight: 900;
-        font-size: 11px;
-        padding: 3px 8px;
-        border-radius: 6px;
+        font-size: 10px;
+        padding: 3px 6px;
+        border-radius: 5px;
         cursor: pointer;
         display: inline-flex;
         align-items: center;
-        gap: 3px;
+        gap: 2px;
         text-transform: uppercase;
+        flex-shrink: 0;
+        white-space: nowrap;
       }
       .mobile-action-pill:active { transform: translateY(1px); }
       .mobile-action-icon {
         background: #FFFFFF;
         border: 1.5px solid #1E1B18;
         color: #111111;
-        box-shadow: 1.5px 1.5px 0 #1E1B18;
-        width: 30px;
-        height: 30px;
-        border-radius: 6px;
+        box-shadow: 1px 1px 0 #1E1B18;
+        width: 26px;
+        height: 26px;
+        border-radius: 5px;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        font-size: 13px;
+        font-size: 11px;
         cursor: pointer;
         text-decoration: none;
+        flex-shrink: 0;
         transition: all 0.15s ease;
       }
       .mobile-action-icon:hover {
@@ -1882,10 +1899,8 @@
       </div>
       <div class="mobile-header-actions">
         <button type="button" class="mobile-action-pill" onclick="openPairModal()" title="Instant Mesh Peer Pairing" style="background:var(--surface); color:var(--g); border-color:var(--g); font-weight:800;">🔗 Pair</button>
-        <button type="button" class="mobile-action-pill" onclick="openOnboardingModal(0)" title="First Flight Privacy Tour" style="background:var(--g); color:#FFFFFF; border-color:#1E1B18;">🚀 Tour</button>
         <button type="button" class="mobile-action-pill" onclick="openAcademyCourse(0)" title="Cadet Academy Guide">📖 Guide</button>
-        <button type="button" class="mobile-action-icon" id="mobile-crt-btn" onclick="cycleCrtMode()" title="Toggle CRT FX">📺</button>
-        <button type="button" class="mobile-action-icon" id="mobile-sfx-btn" onclick="toggleSfx()" title="Toggle SFX">🔊</button>
+        <button type="button" class="mobile-action-pill" onclick="openOnboardingModal(0)" title="First Flight Privacy Tour" style="background:var(--g); color:#FFFFFF; border-color:#1E1B18;">🚀 Tour</button>
         <a href="https://buy.stripe.com/3cIfZg27PdKo2D64Ocfw40X" target="_blank" class="mobile-action-icon" title="Buy Us a Coffee">☕</a>
       </div>
     </div>
