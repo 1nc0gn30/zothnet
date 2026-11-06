@@ -1,20 +1,24 @@
 package main
 
 import (
+	"encoding/json"
 	"flag"
 	"fmt"
+	"io"
 	"log"
+	"net/http"
 	"os"
 	"os/signal"
 	"path/filepath"
 	"syscall"
+	"time"
 
 	"github.com/1nc0gn30/zothnet/pkg/identity"
 	"github.com/1nc0gn30/zothnet/pkg/mesh"
 	"github.com/1nc0gn30/zothnet/pkg/web"
 )
 
-const version = "0.1.0-alpha"
+const version = "1.2.0"
 
 func printBanner() {
 	banner := `
@@ -33,7 +37,15 @@ func main() {
 	if len(os.Args) > 1 {
 		switch os.Args[1] {
 		case "id":
-			runID()
+			isJSON := hasFlag("--json")
+			runID(isJSON)
+			return
+		case "status":
+			isJSON := hasFlag("--json")
+			runStatus(isJSON)
+			return
+		case "--json":
+			runStatus(true)
 			return
 		case "version", "--version", "-v":
 			fmt.Printf("ZothNet v%s (Engineered by NullAI Platform • @1nc0gn30)\n", version)
@@ -47,12 +59,37 @@ func main() {
 	runDaemon()
 }
 
-func runID() {
+func hasFlag(flagName string) bool {
+	for _, arg := range os.Args {
+		if arg == flagName {
+			return true
+		}
+	}
+	return false
+}
+
+func runID(isJSON bool) {
 	home, _ := os.UserHomeDir()
 	idPath := filepath.Join(home, ".zothnet", "identity.json")
 	id, err := identity.LoadOrGenerate(idPath, "")
 	if err != nil {
 		log.Fatalf("Failed to load identity: %v", err)
+	}
+
+	if isJSON {
+		data, _ := json.MarshalIndent(map[string]interface{}{
+			"tool":          "zothnet",
+			"version":       version,
+			"alias":         id.Alias,
+			"node_address":  id.NodeID(),
+			"short_id":      id.ShortID(),
+			"fingerprint":   id.Fingerprint(),
+			"box_pubkey":    id.BoxPubHex,
+			"sign_pubkey":   id.SignPubHex,
+			"identity_file": idPath,
+		}, "", "  ")
+		fmt.Println(string(data))
+		return
 	}
 
 	fmt.Println("==================================================")
@@ -65,6 +102,78 @@ func runID() {
 	fmt.Printf("Box Pubkey:  %s\n", id.BoxPubHex)
 	fmt.Printf("Sign Pubkey: %s\n", id.SignPubHex)
 	fmt.Printf("Identity File: %s\n", idPath)
+	fmt.Println("==================================================")
+}
+
+func runStatus(isJSON bool) {
+	// Try to query local daemon status via REST endpoint
+	client := http.Client{Timeout: 500 * time.Millisecond}
+	resp, err := client.Get("http://127.0.0.1:9900/api/status")
+	if err == nil && resp.StatusCode == http.StatusOK {
+		defer resp.Body.Close()
+		body, err := io.ReadAll(resp.Body)
+		if err == nil {
+			if isJSON {
+				var parsed map[string]interface{}
+				if err := json.Unmarshal(body, &parsed); err == nil {
+					parsed["version"] = version
+					parsed["daemon_running"] = true
+					out, _ := json.MarshalIndent(parsed, "", "  ")
+					fmt.Println(string(out))
+					return
+				}
+				fmt.Println(string(body))
+				return
+			}
+			fmt.Println("==================================================")
+			fmt.Println("           ZOTHNET LIVE DAEMON STATUS             ")
+			fmt.Println("==================================================")
+			fmt.Println(string(body))
+			return
+		}
+	}
+
+	// Daemon not reachable - report offline identity
+	home, _ := os.UserHomeDir()
+	idPath := filepath.Join(home, ".zothnet", "identity.json")
+	id, err := identity.LoadOrGenerate(idPath, "")
+	if err != nil {
+		log.Fatalf("Failed to load identity: %v", err)
+	}
+
+	if isJSON {
+		data, _ := json.MarshalIndent(map[string]interface{}{
+			"tool":           "zothnet",
+			"version":        version,
+			"daemon_running": false,
+			"status":         "offline (daemon not listening on :9900)",
+			"alias":          id.Alias,
+			"node_address":   id.NodeID(),
+			"short_id":       id.ShortID(),
+			"fingerprint":    id.Fingerprint(),
+			"box_pubkey":     id.BoxPubHex,
+			"sign_pubkey":    id.SignPubHex,
+			"protocols": []string{
+				"Sphinx 1280B Multi-Hop Mixnet",
+				"Vaelor Feeless L1 DAG Account Lattice",
+				"Kademlia DHT 256-Bit XOR Routing",
+				"RFC 5389 STUN Reflexive WAN Mapping",
+				"BitTorrent-Style CAS Parallel Swarm",
+				"ZNS Sovereign Name Service",
+			},
+		}, "", "  ")
+		fmt.Println(string(data))
+		return
+	}
+
+	fmt.Println("==================================================")
+	fmt.Println("           ZOTHNET OFFLINE NODE STATUS            ")
+	fmt.Println("==================================================")
+	fmt.Println("Daemon:      Offline (Run 'zothnet run' to start)")
+	fmt.Printf("Alias:       %s\n", id.Alias)
+	fmt.Printf("Node Address:%s\n", id.NodeID())
+	fmt.Printf("Short ID:    %s\n", id.ShortID())
+	fmt.Printf("Fingerprint: %s\n", id.Fingerprint())
 	fmt.Println("==================================================")
 }
 
@@ -151,7 +260,8 @@ func printHelp() {
 
 Commands:
   run [options]      Start the ZothNet mesh node daemon (default)
-  id                 Display this node's cryptographic keys and address
+  id [--json]        Display this node's cryptographic keys and address
+  status [--json]    Query status and live peer telemetry from local daemon
   version            Print version information
   help               Show this help message
 
@@ -161,16 +271,20 @@ Options:
   --alias <name>     Custom node nickname (e.g. "Laptop-Main", "Pixel-7")
   --key <path>       Custom identity file path (default: ~/.zothnet/identity.json)
   --connect <ip:port> Initial remote peer endpoint to probe
+  --json             Format output as machine-readable JSON (with id or status)
 
 Examples:
-  # Start node on laptop:
-  ./zothnet
+  # Start mesh node daemon on laptop:
+  zothnet run --alias "Laptop-Main"
+
+  # Query node identity in JSON format:
+  zothnet id --json
+
+  # Query live mesh daemon status:
+  zothnet status --json
 
   # Start node on phone (via Termux):
-  ./zothnet-android-arm64 --alias "Phone-Alpha"
-
-  # Start on custom ports:
-  ./zothnet --port 42070 --web 0.0.0.0:8091 --alias "Node-2"
+  zothnet-android-arm64 --alias "Phone-Alpha"
 `
 	fmt.Print(help)
 }
