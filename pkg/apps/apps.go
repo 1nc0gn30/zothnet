@@ -447,21 +447,25 @@ func (m *Manager) seedDefaultApps() error {
 func (m *Manager) seedApp(slug, name, desc, icon, html string) {
 	appDir := filepath.Join(m.baseDir, slug)
 	indexPath := filepath.Join(appDir, "index.html")
-	if _, err := os.Stat(appDir); os.IsNotExist(err) {
+	mfPath := filepath.Join(appDir, "manifest.json")
+
+	if _, err := os.Stat(indexPath); os.IsNotExist(err) {
 		_ = os.MkdirAll(appDir, 0755)
 		_ = os.WriteFile(indexPath, []byte(html), 0644)
-		mf := AppManifest{
-			Slug:        slug,
-			Name:        name,
-			Description: desc,
-			Author:      "NullAI Platform",
-			AuthorPub:   m.id.NodeID(),
-			Version:     "1.0.0",
-			IconBraille: icon,
-			CreatedAt:   time.Now().UTC(),
+		if _, err := os.Stat(mfPath); os.IsNotExist(err) {
+			mf := AppManifest{
+				Slug:        slug,
+				Name:        name,
+				Description: desc,
+				Author:      "NullAI Platform",
+				AuthorPub:   m.id.NodeID(),
+				Version:     "1.0.0",
+				IconBraille: icon,
+				CreatedAt:   time.Now().UTC(),
+			}
+			data, _ := json.MarshalIndent(mf, "", "  ")
+			_ = os.WriteFile(mfPath, data, 0644)
 		}
-		data, _ := json.MarshalIndent(mf, "", "  ")
-		_ = os.WriteFile(filepath.Join(appDir, "manifest.json"), data, 0644)
 	} else if slug == "welcome" {
 		// Ensure welcome portal contains latest Ivory/Gold design
 		if data, err := os.ReadFile(indexPath); err == nil {
