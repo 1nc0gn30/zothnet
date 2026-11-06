@@ -12,19 +12,19 @@ const starterAppNames = `<!DOCTYPE html>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&family=Space+Grotesk:wght@600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #070A12;
-      --surface: #0C1220;
-      --surface-2: #121A2C;
-      --surface-3: #18233A;
-      --border: #1E2B45;
-      --border-bright: #2E4166;
-      --neon-emerald: #00FFA3;
-      --neon-cyan: #00E5FF;
-      --neon-amber: #FFB800;
-      --neon-purple: #B026FF;
-      --neon-pink: #FF0055;
-      --text-main: #F1F5F9;
-      --text-muted: #8E9FB8;
+      --bg: #FAF8F3;
+      --surface: #FFFFFF;
+      --surface-2: #FAF8F3;
+      --surface-3: #EFECE4;
+      --border: #1E1B18;
+      --border-bright: #3D3730;
+      --neon-emerald: #1E7B49;
+      --neon-cyan: #B8860B;
+      --neon-amber: #B8860B;
+      --neon-purple: #9A6F0B;
+      --neon-pink: #C0392B;
+      --text-main: #111111;
+      --text-muted: #555047;
       --font-mono: 'JetBrains Mono', ui-monospace, monospace;
       --font-sans: 'Space Grotesk', system-ui, sans-serif;
     }
@@ -33,8 +33,8 @@ const starterAppNames = `<!DOCTYPE html>
 
     body {
       background: var(--bg);
-      background-image: radial-gradient(rgba(0, 229, 255, 0.04) 1px, transparent 1px);
-      background-size: 8px 8px;
+      background-image: radial-gradient(rgba(184, 134, 11, 0.08) 1px, transparent 1px);
+      background-size: 12px 12px;
       color: var(--text-main);
       font-family: var(--font-mono);
       padding: 1.25rem;
@@ -45,15 +45,15 @@ const starterAppNames = `<!DOCTYPE html>
     .wrapper {
       max-width: 960px;
       margin: 0 auto;
-      border: 1px solid var(--border-bright);
+      border: 2px solid var(--border);
       border-radius: 12px;
-      background: #090E1A;
+      background: #FFFFFF;
       padding: 1.5rem;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+      box-shadow: 4px 4px 0px var(--border);
     }
 
     header {
-      border-bottom: 1px solid var(--border);
+      border-bottom: 2px solid var(--border);
       padding-bottom: 1.25rem;
       margin-bottom: 1.5rem;
       display: flex;
@@ -80,9 +80,7 @@ const starterAppNames = `<!DOCTYPE html>
       font-family: var(--font-sans);
       font-weight: 800;
       letter-spacing: 0.02em;
-      background: linear-gradient(135deg, #FFF, var(--neon-cyan));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      color: #111111;
     }
 
     .tagline {
@@ -92,8 +90,8 @@ const starterAppNames = `<!DOCTYPE html>
     }
 
     .badge-pill {
-      background: rgba(0, 229, 255, 0.1);
-      border: 1px solid var(--neon-cyan);
+      background: rgba(184, 134, 11, 0.1);
+      border: 2px solid var(--border);
       border-radius: 6px;
       padding: 0.35rem 0.75rem;
       font-size: 11px;
@@ -102,6 +100,7 @@ const starterAppNames = `<!DOCTYPE html>
       display: inline-flex;
       align-items: center;
       gap: 0.4rem;
+      box-shadow: 2px 2px 0px var(--border);
     }
 
     .tabs {
@@ -145,10 +144,11 @@ const starterAppNames = `<!DOCTYPE html>
 
     .card {
       background: var(--surface);
-      border: 1px solid var(--border);
+      border: 2px solid var(--border);
       border-radius: 8px;
       padding: 1.25rem;
       margin-bottom: 1.25rem;
+      box-shadow: 3px 3px 0px var(--border);
     }
 
     .card-title {
@@ -177,25 +177,25 @@ const starterAppNames = `<!DOCTYPE html>
 
     input[type="text"] {
       flex: 1;
-      background: #080C16;
-      border: 1px solid var(--border-bright);
+      background: #FFFFFF;
+      border: 2px solid var(--border);
       border-radius: 6px;
       color: var(--text-main);
       font-family: var(--font-mono);
       font-size: 13px;
       padding: 0.65rem 0.85rem;
       outline: none;
+      box-shadow: 2px 2px 0px var(--border);
       transition: border-color 0.15s ease;
     }
     input[type="text"]:focus {
       border-color: var(--neon-cyan);
-      box-shadow: 0 0 10px rgba(0, 229, 255, 0.2);
     }
 
     button {
-      background: #141E34;
-      color: var(--text-main);
-      border: 1px solid var(--border-bright);
+      background: var(--neon-cyan);
+      color: #FFFFFF;
+      border: 2px solid var(--border);
       border-radius: 6px;
       padding: 0.65rem 1.1rem;
       font-family: var(--font-sans);
@@ -208,36 +208,33 @@ const starterAppNames = `<!DOCTYPE html>
       display: inline-flex;
       align-items: center;
       gap: 0.4rem;
+      box-shadow: 2px 2px 0px var(--border);
     }
 
     button:hover {
-      background: var(--neon-cyan);
-      color: #000;
-      border-color: var(--neon-cyan);
-      box-shadow: 0 0 12px rgba(0, 229, 255, 0.4);
+      background: #D4AF37;
+      color: #FFFFFF;
     }
 
     button.secondary {
-      background: transparent;
-      color: var(--text-muted);
+      background: #FFFFFF;
+      color: var(--text-main);
       border-color: var(--border);
     }
     button.secondary:hover {
-      background: #141E34;
+      background: var(--surface-2);
       color: var(--text-main);
-      border-color: var(--border-bright);
-      box-shadow: none;
+      border-color: var(--border);
     }
 
     button.emerald {
-      background: rgba(0, 255, 163, 0.15);
-      border-color: var(--neon-emerald);
-      color: var(--neon-emerald);
+      background: var(--neon-emerald);
+      border-color: var(--border);
+      color: #FFFFFF;
     }
     button.emerald:hover {
-      background: var(--neon-emerald);
-      color: #000;
-      box-shadow: 0 0 12px rgba(0, 255, 163, 0.4);
+      background: #27ae60;
+      color: #FFFFFF;
     }
 
     .preset-chips {

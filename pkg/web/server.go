@@ -739,6 +739,9 @@ func (s *Server) handleResolve(w http.ResponseWriter, r *http.Request) {
 
 	query := r.URL.Query().Get("name")
 	if query == "" {
+		query = r.URL.Query().Get("domain")
+	}
+	if query == "" {
 		query = r.URL.Query().Get("q")
 	}
 	if query == "" {

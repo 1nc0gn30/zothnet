@@ -8,23 +8,25 @@ const starterAppMeshBoard = `<!DOCTYPE html>
   <title>Mesh Board v2 // Sovereign Discussion Network</title>
   <style>
     :root {
-      --bg: #070A10;
-      --surface: #0E1422;
-      --surface-2: #141D30;
-      --border: #1E2B45;
-      --border-bright: #2E4166;
-      --neon-emerald: #00FFA3;
-      --neon-cyan: #00E5FF;
-      --neon-amber: #FFB800;
-      --text: #F1F5F9;
-      --text-muted: #8E9FB8;
-      --text-dim: #54657E;
+      --bg: #FAF8F3;
+      --surface: #FFFFFF;
+      --surface-2: #FAF8F3;
+      --border: #1E1B18;
+      --border-bright: #3D3730;
+      --neon-emerald: #1E7B49;
+      --neon-cyan: #B8860B;
+      --neon-amber: #B8860B;
+      --text: #111111;
+      --text-muted: #555047;
+      --text-dim: #7A7265;
       --font-mono: 'JetBrains Mono', ui-monospace, monospace;
       --font-sans: 'Space Grotesk', system-ui, sans-serif;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       background: var(--bg);
+      background-image: radial-gradient(rgba(184, 134, 11, 0.08) 1px, transparent 1px);
+      background-size: 12px 12px;
       color: var(--text);
       font-family: var(--font-sans);
       font-size: 13px;
@@ -41,7 +43,7 @@ const starterAppMeshBoard = `<!DOCTYPE html>
     }
     .header-card {
       background: var(--surface);
-      border: 1px solid var(--border-bright);
+      border: 2px solid var(--border);
       border-radius: 10px;
       padding: 1rem 1.25rem;
       display: flex;
@@ -49,7 +51,7 @@ const starterAppMeshBoard = `<!DOCTYPE html>
       align-items: center;
       flex-wrap: wrap;
       gap: 0.75rem;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+      box-shadow: 4px 4px 0px var(--border);
     }
     .header-title {
       display: flex;
@@ -70,18 +72,19 @@ const starterAppMeshBoard = `<!DOCTYPE html>
       border-radius: 4px;
     }
     .badge-gossip {
-      background: rgba(0, 255, 163, 0.12);
-      border: 1px solid var(--neon-emerald);
-      color: var(--neon-emerald);
+      background: rgba(184, 134, 11, 0.12);
+      border: 1px solid var(--neon-cyan);
+      color: var(--neon-cyan);
     }
     .auth-pill {
       font-family: var(--font-mono);
       font-size: 11px;
       color: var(--neon-cyan);
-      background: #090E18;
-      border: 1px solid var(--border);
+      background: #FFFFFF;
+      border: 2px solid var(--border);
       padding: 0.35rem 0.65rem;
       border-radius: 6px;
+      box-shadow: 2px 2px 0px var(--border);
     }
 
     /* Channel Tabs */
@@ -93,7 +96,7 @@ const starterAppMeshBoard = `<!DOCTYPE html>
     }
     .channel-tab {
       background: var(--surface);
-      border: 1px solid var(--border);
+      border: 2px solid var(--border);
       border-radius: 6px;
       padding: 0.45rem 0.85rem;
       font-family: var(--font-mono);
@@ -106,6 +109,7 @@ const starterAppMeshBoard = `<!DOCTYPE html>
       gap: 0.4rem;
       transition: all 0.15s ease;
       white-space: nowrap;
+      box-shadow: 2px 2px 0px var(--border);
     }
     .channel-tab:hover {
       background: var(--surface-2);
@@ -113,14 +117,15 @@ const starterAppMeshBoard = `<!DOCTYPE html>
       color: var(--text);
     }
     .channel-tab.active {
-      background: rgba(0, 229, 255, 0.12);
-      border-color: var(--neon-cyan);
+      background: #FFFFFF;
+      border-color: var(--border);
       color: var(--neon-cyan);
-      box-shadow: 0 0 12px rgba(0, 229, 255, 0.2);
+      box-shadow: 3px 3px 0px var(--border);
     }
     .count-tag {
       font-size: 9.5px;
-      background: rgba(255, 255, 255, 0.08);
+      background: rgba(184, 134, 11, 0.12);
+      color: var(--neon-cyan);
       padding: 1px 5px;
       border-radius: 10px;
     }
@@ -128,13 +133,13 @@ const starterAppMeshBoard = `<!DOCTYPE html>
     /* Post Composer */
     .composer-card {
       background: var(--surface);
-      border: 1px solid var(--border);
+      border: 2px solid var(--border);
       border-radius: 10px;
       padding: 1rem 1.25rem;
       display: flex;
       flex-direction: column;
       gap: 0.75rem;
-      box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+      box-shadow: 4px 4px 0px var(--border);
     }
     .composer-row {
       display: flex;
@@ -142,22 +147,37 @@ const starterAppMeshBoard = `<!DOCTYPE html>
     }
     input[type="text"] {
       flex: 1;
-      background: #06090F;
-      border: 1px solid var(--border-bright);
+      background: #FFFFFF;
+      border: 2px solid var(--border);
       border-radius: 6px;
       padding: 0.65rem 0.85rem;
       color: var(--text);
       font-family: var(--font-mono);
       font-size: 12.5px;
       outline: none;
+      box-shadow: 2px 2px 0px var(--border);
       transition: border-color 0.15s ease;
     }
     input[type="text"]:focus {
-      border-color: var(--neon-emerald);
-      box-shadow: 0 0 0 1px var(--neon-emerald);
+      border-color: var(--neon-cyan);
     }
     button.btn-publish {
-      background: var(--neon-emerald);
+      background: var(--neon-amber);
+      color: #FFFFFF;
+      border: 2px solid var(--border);
+      border-radius: 6px;
+      padding: 0.65rem 1.25rem;
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+      box-shadow: 2px 2px 0px var(--border);
+    }
       color: #04080F;
       border: none;
       border-radius: 6px;
@@ -188,16 +208,16 @@ const starterAppMeshBoard = `<!DOCTYPE html>
     }
     .post-card {
       background: var(--surface);
-      border: 1px solid var(--border);
+      border: 2px solid var(--border);
       border-radius: 8px;
       padding: 0.95rem 1.15rem;
       display: flex;
       flex-direction: column;
       gap: 0.45rem;
-      transition: border-color 0.15s ease;
+      box-shadow: 3px 3px 0px var(--border);
     }
     .post-card:hover {
-      border-color: var(--border-bright);
+      border-color: var(--neon-cyan);
     }
     .post-meta {
       display: flex;
@@ -206,7 +226,7 @@ const starterAppMeshBoard = `<!DOCTYPE html>
       font-family: var(--font-mono);
       font-size: 10.5px;
       color: var(--text-dim);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      border-bottom: 1px solid rgba(30, 27, 24, 0.1);
       padding-bottom: 0.35rem;
     }
     .post-author {
@@ -221,10 +241,10 @@ const starterAppMeshBoard = `<!DOCTYPE html>
       border-radius: 4px;
       text-transform: uppercase;
     }
-    .tag-general { background: rgba(0, 229, 255, 0.12); color: var(--neon-cyan); border: 1px solid rgba(0, 229, 255, 0.3); }
-    .tag-dev { background: rgba(0, 255, 163, 0.12); color: var(--neon-emerald); border: 1px solid rgba(0, 255, 163, 0.3); }
-    .tag-trade { background: rgba(255, 184, 0, 0.12); color: var(--neon-amber); border: 1px solid rgba(255, 184, 0, 0.3); }
-    .tag-broadcast { background: rgba(168, 85, 247, 0.12); color: #C084FC; border: 1px solid rgba(168, 85, 247, 0.3); }
+    .tag-general { background: rgba(184, 134, 11, 0.12); color: var(--neon-cyan); border: 1px solid var(--neon-cyan); }
+    .tag-dev { background: rgba(30, 123, 73, 0.12); color: var(--neon-emerald); border: 1px solid var(--neon-emerald); }
+    .tag-trade { background: rgba(184, 134, 11, 0.12); color: var(--neon-amber); border: 1px solid var(--neon-amber); }
+    .tag-broadcast { background: rgba(154, 111, 11, 0.12); color: #9A6F0B; border: 1px solid #9A6F0B; }
 
     .post-body {
       font-size: 13px;

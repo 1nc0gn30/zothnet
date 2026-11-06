@@ -12,18 +12,18 @@ const starterAppZothRadio = `<!DOCTYPE html>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&family=Space+Grotesk:wght@600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #060910;
-      --card-bg: #0A0F1D;
-      --card-inner: #070B14;
-      --border: #1A263D;
-      --border-bright: #2C3E63;
-      --neon-emerald: #00FFA3;
-      --neon-cyan: #00E5FF;
-      --neon-amber: #FFB800;
-      --neon-magenta: #FF2E93;
-      --text-main: #F1F5F9;
-      --text-muted: #8E9FB8;
-      --text-dim: #4B5C75;
+      --bg: #FAF8F3;
+      --card-bg: #FFFFFF;
+      --card-inner: #FAF8F3;
+      --border: #1E1B18;
+      --border-bright: #3D3730;
+      --neon-emerald: #1E7B49;
+      --neon-cyan: #B8860B;
+      --neon-amber: #B8860B;
+      --neon-magenta: #9A6F0B;
+      --text-main: #111111;
+      --text-muted: #555047;
+      --text-dim: #7A7265;
       --font-mono: 'JetBrains Mono', ui-monospace, monospace;
       --font-sans: 'Space Grotesk', system-ui, sans-serif;
     }
@@ -32,8 +32,8 @@ const starterAppZothRadio = `<!DOCTYPE html>
 
     body {
       background: var(--bg);
-      background-image: radial-gradient(rgba(0, 229, 255, 0.05) 1px, transparent 1px);
-      background-size: 8px 8px;
+      background-image: radial-gradient(rgba(184, 134, 11, 0.08) 1px, transparent 1px);
+      background-size: 12px 12px;
       color: var(--text-main);
       font-family: var(--font-mono);
       padding: 1.25rem;
@@ -45,15 +45,15 @@ const starterAppZothRadio = `<!DOCTYPE html>
     .container {
       max-width: 980px;
       margin: 0 auto;
-      border: 1px solid var(--border-bright);
+      border: 2px solid var(--border);
       border-radius: 12px;
-      background: #080D1A;
+      background: #FFFFFF;
       padding: 1.5rem;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85), 0 0 40px rgba(0, 255, 163, 0.05);
+      box-shadow: 4px 4px 0px var(--border);
     }
 
     header {
-      border-bottom: 1px solid var(--border);
+      border-bottom: 2px solid var(--border);
       padding-bottom: 1.1rem;
       margin-bottom: 1.25rem;
       display: flex;
@@ -71,8 +71,7 @@ const starterAppZothRadio = `<!DOCTYPE html>
 
     .brand-icon {
       font-size: 1.6rem;
-      color: var(--neon-amber);
-      text-shadow: 0 0 14px rgba(255, 184, 0, 0.6);
+      color: var(--neon-cyan);
     }
 
     h1 {
@@ -81,7 +80,7 @@ const starterAppZothRadio = `<!DOCTYPE html>
       font-family: var(--font-sans);
       font-weight: 800;
       letter-spacing: 0.03em;
-      color: var(--text-main);
+      color: #111111;
     }
 
     .subtitle {
@@ -91,20 +90,21 @@ const starterAppZothRadio = `<!DOCTYPE html>
     }
 
     .status-badge {
-      background: rgba(255, 184, 0, 0.1);
-      border: 1px solid var(--neon-amber);
+      background: rgba(184, 134, 11, 0.1);
+      border: 2px solid var(--border);
       border-radius: 6px;
       padding: 0.4rem 0.8rem;
       font-size: 11px;
       font-weight: 700;
-      color: var(--neon-amber);
+      color: var(--neon-cyan);
       display: inline-flex;
       align-items: center;
       gap: 0.5rem;
+      box-shadow: 2px 2px 0px var(--border);
     }
     .status-badge.live {
-      background: rgba(0, 255, 163, 0.1);
-      border-color: var(--neon-emerald);
+      background: rgba(30, 123, 73, 0.1);
+      border-color: var(--border);
       color: var(--neon-emerald);
     }
 
@@ -124,13 +124,14 @@ const starterAppZothRadio = `<!DOCTYPE html>
 
     /* Visualizer Canvas Area */
     .visualizer-card {
-      background: #04060C;
-      border: 1px solid var(--border-bright);
+      background: #FFFFFF;
+      border: 2px solid var(--border);
       border-radius: 10px;
       padding: 0.85rem;
       margin-bottom: 1.25rem;
       position: relative;
       overflow: hidden;
+      box-shadow: 3px 3px 0px var(--border);
     }
 
     .viz-toolbar {
@@ -150,8 +151,8 @@ const starterAppZothRadio = `<!DOCTYPE html>
     canvas {
       width: 100%;
       height: 220px;
-      background: #020306;
-      border: 1px solid #141E33;
+      background: #FAF8F3;
+      border: 2px solid var(--border);
       border-radius: 6px;
       display: block;
     }
@@ -168,7 +169,7 @@ const starterAppZothRadio = `<!DOCTYPE html>
     /* Master Power Switch Bar */
     .power-bar {
       background: var(--card-bg);
-      border: 1px solid var(--border-bright);
+      border: 2px solid var(--border);
       border-radius: 8px;
       padding: 1rem 1.25rem;
       margin-bottom: 1.25rem;
@@ -177,6 +178,7 @@ const starterAppZothRadio = `<!DOCTYPE html>
       align-items: center;
       flex-wrap: wrap;
       gap: 0.75rem;
+      box-shadow: 3px 3px 0px var(--border);
     }
 
     /* Preset Matrix */

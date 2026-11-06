@@ -12,18 +12,18 @@ const starterAppZothDrive = `<!DOCTYPE html>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&family=Space+Grotesk:wght@600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #070A11;
-      --card-bg: #0C111E;
-      --card-inner: #080C16;
-      --border: #1E293F;
-      --border-bright: #334468;
-      --neon-emerald: #00FFA3;
-      --neon-cyan: #00E5FF;
-      --neon-amber: #FFB800;
-      --neon-red: #FF4757;
-      --text-main: #F1F5F9;
-      --text-muted: #8E9FB8;
-      --text-dim: #53647E;
+      --bg: #FAF8F3;
+      --card-bg: #FFFFFF;
+      --card-inner: #FAF8F3;
+      --border: #1E1B18;
+      --border-bright: #3D3730;
+      --neon-emerald: #1E7B49;
+      --neon-cyan: #B8860B;
+      --neon-amber: #B8860B;
+      --neon-red: #C0392B;
+      --text-main: #111111;
+      --text-muted: #555047;
+      --text-dim: #7A7265;
       --font-mono: 'JetBrains Mono', ui-monospace, monospace;
       --font-sans: 'Space Grotesk', system-ui, sans-serif;
     }
@@ -32,8 +32,8 @@ const starterAppZothDrive = `<!DOCTYPE html>
 
     body {
       background: var(--bg);
-      background-image: radial-gradient(rgba(0, 229, 255, 0.04) 1px, transparent 1px);
-      background-size: 10px 10px;
+      background-image: radial-gradient(rgba(184, 134, 11, 0.08) 1px, transparent 1px);
+      background-size: 12px 12px;
       color: var(--text-main);
       font-family: var(--font-mono);
       padding: 1.25rem;
@@ -45,15 +45,15 @@ const starterAppZothDrive = `<!DOCTYPE html>
     .container {
       max-width: 980px;
       margin: 0 auto;
-      border: 1px solid var(--border-bright);
+      border: 2px solid var(--border);
       border-radius: 12px;
-      background: #090E1A;
+      background: #FFFFFF;
       padding: 1.5rem;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), 0 0 30px rgba(0, 255, 163, 0.04);
+      box-shadow: 4px 4px 0px var(--border);
     }
 
     header {
-      border-bottom: 1px solid var(--border);
+      border-bottom: 2px solid var(--border);
       padding-bottom: 1.1rem;
       margin-bottom: 1.25rem;
       display: flex;
@@ -71,8 +71,7 @@ const starterAppZothDrive = `<!DOCTYPE html>
 
     .brand-icon {
       font-size: 1.5rem;
-      color: var(--neon-emerald);
-      text-shadow: 0 0 12px rgba(0, 255, 163, 0.5);
+      color: var(--neon-cyan);
     }
 
     h1 {
@@ -81,7 +80,7 @@ const starterAppZothDrive = `<!DOCTYPE html>
       font-family: var(--font-sans);
       font-weight: 800;
       letter-spacing: 0.03em;
-      color: var(--text-main);
+      color: #111111;
     }
 
     .subtitle {
@@ -91,8 +90,8 @@ const starterAppZothDrive = `<!DOCTYPE html>
     }
 
     .ambient-device-badge {
-      background: rgba(0, 229, 255, 0.08);
-      border: 1px solid var(--neon-cyan);
+      background: rgba(184, 134, 11, 0.08);
+      border: 2px solid var(--border);
       border-radius: 6px;
       padding: 0.4rem 0.75rem;
       font-size: 11px;
@@ -101,6 +100,7 @@ const starterAppZothDrive = `<!DOCTYPE html>
       display: inline-flex;
       align-items: center;
       gap: 0.5rem;
+      box-shadow: 2px 2px 0px var(--border);
     }
 
     .telemetry-bar {
@@ -112,9 +112,10 @@ const starterAppZothDrive = `<!DOCTYPE html>
 
     .telemetry-card {
       background: var(--card-bg);
-      border: 1px solid var(--border);
+      border: 2px solid var(--border);
       border-radius: 8px;
       padding: 0.75rem 1rem;
+      box-shadow: 2px 2px 0px var(--border);
     }
 
     .telemetry-label {
@@ -128,7 +129,7 @@ const starterAppZothDrive = `<!DOCTYPE html>
     .telemetry-val {
       font-size: 14px;
       font-weight: 800;
-      color: var(--neon-emerald);
+      color: var(--neon-cyan);
       margin-top: 0.25rem;
       font-family: var(--font-mono);
     }
@@ -136,13 +137,14 @@ const starterAppZothDrive = `<!DOCTYPE html>
     /* Vault Security / Passphrase Bar */
     .vault-security-panel {
       background: var(--card-bg);
-      border: 1px solid var(--border-bright);
+      border: 2px solid var(--border);
       border-radius: 8px;
       padding: 1rem;
       margin-bottom: 1.25rem;
       display: flex;
       flex-direction: column;
       gap: 0.75rem;
+      box-shadow: 3px 3px 0px var(--border);
     }
 
     .passphrase-row {
@@ -155,23 +157,24 @@ const starterAppZothDrive = `<!DOCTYPE html>
       flex: 1;
       min-width: 260px;
       background: var(--card-inner);
-      border: 1px solid var(--border);
+      border: 2px solid var(--border);
       border-radius: 6px;
       padding: 0.6rem 0.85rem;
-      color: var(--neon-emerald);
+      color: var(--text-main);
       font-family: var(--font-mono);
       font-size: 12.5px;
       outline: none;
+      box-shadow: 2px 2px 0px var(--border);
     }
     .passphrase-row input:focus {
-      border-color: var(--neon-emerald);
+      border-color: var(--neon-cyan);
     }
 
     /* Upload & Dropzone */
     .dropzone {
-      border: 2px dashed var(--border-bright);
+      border: 2px dashed var(--border);
       border-radius: 10px;
-      background: rgba(12, 17, 30, 0.6);
+      background: #FAF8F3;
       padding: 2rem 1.5rem;
       text-align: center;
       cursor: pointer;
@@ -179,9 +182,9 @@ const starterAppZothDrive = `<!DOCTYPE html>
       margin-bottom: 1.25rem;
     }
     .dropzone:hover, .dropzone.dragover {
-      border-color: var(--neon-emerald);
-      background: rgba(0, 255, 163, 0.04);
-      box-shadow: 0 0 20px rgba(0, 255, 163, 0.1);
+      border-color: var(--neon-cyan);
+      background: #FFFFFF;
+      box-shadow: 3px 3px 0px var(--border);
     }
     .dropzone-icon {
       font-size: 2rem;
@@ -231,10 +234,11 @@ const starterAppZothDrive = `<!DOCTYPE html>
     /* Vault Table */
     .vault-table-wrapper {
       background: var(--card-bg);
-      border: 1px solid var(--border);
+      border: 2px solid var(--border);
       border-radius: 8px;
       overflow: hidden;
       margin-bottom: 1.5rem;
+      box-shadow: 3px 3px 0px var(--border);
     }
 
     table {
@@ -244,18 +248,18 @@ const starterAppZothDrive = `<!DOCTYPE html>
     }
 
     th {
-      background: #0E1524;
+      background: #FAF8F3;
       padding: 0.65rem 0.85rem;
       font-size: 11px;
       font-weight: 700;
       color: var(--text-dim);
       letter-spacing: 0.04em;
-      border-bottom: 1px solid var(--border);
+      border-bottom: 2px solid var(--border);
     }
 
     td {
       padding: 0.75rem 0.85rem;
-      border-bottom: 1px solid var(--border);
+      border-bottom: 1px solid rgba(30, 27, 24, 0.08);
       font-size: 12px;
       color: var(--text-main);
       vertical-align: middle;
@@ -266,17 +270,17 @@ const starterAppZothDrive = `<!DOCTYPE html>
     }
 
     tr:hover td {
-      background: rgba(255, 255, 255, 0.015);
+      background: rgba(184, 134, 11, 0.04);
     }
 
     .cid-pill {
       font-family: var(--font-mono);
       font-size: 11px;
       color: var(--neon-cyan);
-      background: rgba(0, 229, 255, 0.08);
+      background: rgba(184, 134, 11, 0.08);
       padding: 0.2rem 0.45rem;
       border-radius: 4px;
-      border: 1px solid rgba(0, 229, 255, 0.25);
+      border: 1px solid var(--neon-cyan);
       display: inline-block;
       max-width: 220px;
       white-space: nowrap;
@@ -287,9 +291,9 @@ const starterAppZothDrive = `<!DOCTYPE html>
 
     /* Buttons */
     button {
-      background: #141C2E;
-      color: var(--text-main);
-      border: 1px solid var(--border-bright);
+      background: var(--neon-cyan);
+      color: #FFFFFF;
+      border: 2px solid var(--border);
       border-radius: 6px;
       padding: 0.5rem 0.9rem;
       font-family: var(--font-sans);
@@ -300,6 +304,15 @@ const starterAppZothDrive = `<!DOCTYPE html>
       letter-spacing: 0.04em;
       transition: all 0.15s ease;
       display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      box-shadow: 2px 2px 0px var(--border);
+    }
+
+    button:hover {
+      background: #D4AF37;
+      color: #FFFFFF;
+    }
       align-items: center;
       gap: 0.4rem;
     }
