@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/1nc0gn30/zothnet/pkg/identity"
+	"github.com/1nc0gn30/zothnet/pkg/mcp"
 	"github.com/1nc0gn30/zothnet/pkg/mesh"
 	"github.com/1nc0gn30/zothnet/pkg/web"
 )
@@ -43,6 +44,9 @@ func main() {
 		case "status":
 			isJSON := hasFlag("--json")
 			runStatus(isJSON)
+			return
+		case "mcp":
+			runMCP()
 			return
 		case "--json":
 			runStatus(true)
@@ -177,6 +181,20 @@ func runStatus(isJSON bool) {
 	fmt.Println("==================================================")
 }
 
+func runMCP() {
+	home, _ := os.UserHomeDir()
+	idPath := filepath.Join(home, ".zothnet", "identity.json")
+	id, err := identity.LoadOrGenerate(idPath, "")
+	if err != nil {
+		log.Fatalf("Failed to initialize identity for MCP: %v", err)
+	}
+
+	server := mcp.NewServer(id, "http://127.0.0.1:9900")
+	if err := server.Run(); err != nil && err != io.EOF {
+		log.Fatalf("MCP Server error: %v", err)
+	}
+}
+
 func runDaemon() {
 	fs := flag.NewFlagSet("zothnet", flag.ExitOnError)
 	port := fs.Int("port", 42069, "UDP port for mesh listen & broadcast beaconing")
@@ -262,6 +280,7 @@ Commands:
   run [options]      Start the ZothNet mesh node daemon (default)
   id [--json]        Display this node's cryptographic keys and address
   status [--json]    Query status and live peer telemetry from local daemon
+  mcp                Launch Model Context Protocol (MCP) JSON-RPC stdio server
   version            Print version information
   help               Show this help message
 
