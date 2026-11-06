@@ -176,6 +176,13 @@ func TestRegistry_InvalidDomain(t *testing.T) {
 		"invalid name with spaces",
 		"special!chars$",
 		"this-domain-is-way-too-long-because-it-exceeds-thirty-two-chars-maximum.zoth",
+		"-leading-hyphen.zoth",
+		"trailing-hyphen-.zoth",
+		"double--hyphen.zoth",
+		"pаypal.zoth",       // Cyrillic 'а' homoglyph
+		"gооgle.zoth",       // Cyrillic 'о' homoglyph
+		"zero\u200bwidth",    // Zero-width space
+		"accentéd.zoth",      // Non-ASCII accented char
 	}
 
 	for _, inv := range invalidNames {
@@ -306,3 +313,33 @@ func TestRegistry_Persistence(t *testing.T) {
 		t.Errorf("expected target route zoth://zoth-drive, got: %s", rec.TargetRoute)
 	}
 }
+
+// Benchmarks
+func BenchmarkRegistry_Resolve(b *testing.B) {
+	tempDir, _ := os.MkdirTemp("", "bench_names_res_*")
+	defer os.RemoveAll(tempDir)
+
+	id := createTestIdentity(&testing.T{}, "bench")
+	reg, _ := NewRegistry(id, filepath.Join(tempDir, "names.json"))
+	_, _ = reg.Register("bench-node", "zoth://apps/bench")
+
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		_, _ = reg.Resolve("bench-node.zoth")
+	}
+}
+
+func BenchmarkRegistry_Register(b *testing.B) {
+	tempDir, _ := os.MkdirTemp("", "bench_names_reg_*")
+	defer os.RemoveAll(tempDir)
+
+	id := createTestIdentity(&testing.T{}, "bench-reg")
+	reg, _ := NewRegistry(id, filepath.Join(tempDir, "names.json"))
+
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		// Update existing record
+		_, _ = reg.Register("bench-node", "zoth://apps/bench")
+	}
+}
+

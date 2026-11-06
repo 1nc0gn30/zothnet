@@ -26,7 +26,29 @@ var (
 	ErrNotFound         = errors.New("domain not found in registry")
 )
 
-var domainPattern = regexp.MustCompile(`^[a-z0-9][a-z0-9\-]{0,31}(\.zoth)?$`)
+var domainPattern = regexp.MustCompile(`^[a-z0-9]([a-z0-9\-]{0,30}[a-z0-9])?$`)
+
+// ValidateDomainName verifies that a raw domain label satisfies strict RFC-ZOTH-0102 formatting:
+// 1 to 32 characters, lowercase ASCII [a-z0-9], hyphens allowed internally (not leading or trailing),
+// no consecutive hyphens, and zero Unicode homoglyphs or invisible characters.
+func ValidateDomainName(rawName string) error {
+	if len(rawName) < 1 || len(rawName) > 32 {
+		return ErrInvalidDomain
+	}
+	if strings.HasPrefix(rawName, "-") || strings.HasSuffix(rawName, "-") {
+		return ErrInvalidDomain
+	}
+	if strings.Contains(rawName, "--") {
+		return ErrInvalidDomain
+	}
+	for i := 0; i < len(rawName); i++ {
+		c := rawName[i]
+		if !(c >= 'a' && c <= 'z') && !(c >= '0' && c <= '9') && c != '-' {
+			return ErrInvalidDomain
+		}
+	}
+	return nil
+}
 
 // NameRecord represents a decentralized sovereign domain registration
 type NameRecord struct {
@@ -143,8 +165,8 @@ func (r *Registry) Register(domain, targetRoute string) (*NameRecord, error) {
 	norm := NormalizeDomain(domain)
 	rawName := strings.TrimSuffix(norm, ".zoth")
 
-	if !domainPattern.MatchString(rawName) || len(rawName) < 1 || len(rawName) > 32 {
-		return nil, ErrInvalidDomain
+	if err := ValidateDomainName(rawName); err != nil {
+		return nil, err
 	}
 
 	if targetRoute == "" {
@@ -249,8 +271,8 @@ func (r *Registry) IngestGossip(payload []byte) (*NameRecord, error) {
 	rec.Domain = norm
 	rawName := strings.TrimSuffix(norm, ".zoth")
 
-	if !domainPattern.MatchString(rawName) {
-		return nil, ErrInvalidDomain
+	if err := ValidateDomainName(rawName); err != nil {
+		return nil, err
 	}
 
 	if rec.IsSystem {

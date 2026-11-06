@@ -29,6 +29,7 @@ type Server struct {
 	node       *mesh.Node
 	appManager *apps.Manager
 	listenAddr string
+	limiter    *IPRateLimiter
 	httpServer *http.Server
 }
 
@@ -46,6 +47,7 @@ func NewServer(node *mesh.Node, listenAddr string) *Server {
 		node:       node,
 		appManager: appMgr,
 		listenAddr: listenAddr,
+		limiter:    NewIPRateLimiter(60.0, 120.0), // 60 req/s with 120 burst
 	}
 }
 
@@ -98,7 +100,7 @@ func (s *Server) Start() error {
 
 	s.httpServer = &http.Server{
 		Addr:    s.listenAddr,
-		Handler: corsMiddleware(mux),
+		Handler: corsMiddleware(RateLimitMiddleware(s.limiter, mux)),
 	}
 
 	go func() {
