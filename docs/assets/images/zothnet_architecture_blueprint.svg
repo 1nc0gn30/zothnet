@@ -1,0 +1,161 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 680" width="1200" height="680" fill="none">
+  <defs>
+    <!-- Background Gradient -->
+    <radialGradient id="archBg" cx="50%" cy="25%" r="85%">
+      <stop offset="0%" stop-color="#0E121B" />
+      <stop offset="70%" stop-color="#07080C" />
+      <stop offset="100%" stop-color="#030406" />
+    </radialGradient>
+
+    <!-- Card Background Gradient -->
+    <linearGradient id="cardBg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#141B28" stop-opacity="0.9" />
+      <stop offset="100%" stop-color="#0B0F18" stop-opacity="0.95" />
+    </linearGradient>
+
+    <!-- Glowing Lines -->
+    <linearGradient id="laserDown" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFD700" />
+      <stop offset="50%" stop-color="#00FFA3" />
+      <stop offset="100%" stop-color="#00E5FF" />
+    </linearGradient>
+
+    <pattern id="archGrid" width="30" height="30" patternUnits="userSpaceOnUse">
+      <path d="M 30 0 L 0 0 0 30" fill="none" stroke="rgba(255,255,255,0.03)" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <!-- Background Base -->
+  <rect width="1200" height="680" rx="16" fill="url(#archBg)" />
+  <rect width="1200" height="680" rx="16" fill="url(#archGrid)" />
+  <rect x="2" y="2" width="1196" height="676" rx="14" stroke="rgba(255, 215, 0, 0.3)" stroke-width="2" />
+
+  <!-- Title Header -->
+  <g transform="translate(60, 48)">
+    <text x="0" y="0" fill="#FFD700" font-family="system-ui, -apple-system, sans-serif" font-size="24" font-weight="900" letter-spacing="1">ZOTHNET PROTOCOL ARCHITECTURE BLUEPRINT</text>
+    <text x="0" y="24" fill="#94A3B8" font-family="monospace" font-size="12">COMPLETE 4-LAYER SOVEREIGN DARKNET STACK · ZERO-DNS · SPHINX ONION · VAELOR L1 DAG</text>
+  </g>
+
+  <!-- Connecting Bus Lines (Behind Layers) -->
+  <line x1="300" y1="180" x2="300" y2="580" stroke="rgba(255, 215, 0, 0.25)" stroke-width="2" stroke-dasharray="4 4" />
+  <line x1="600" y1="180" x2="600" y2="580" stroke="rgba(0, 255, 163, 0.25)" stroke-width="2" stroke-dasharray="4 4" />
+  <line x1="900" y1="180" x2="900" y2="580" stroke="rgba(0, 229, 255, 0.25)" stroke-width="2" stroke-dasharray="4 4" />
+
+  <!-- ==================== LAYER 1: CLIENT & APPLICATION ==================== -->
+  <g transform="translate(50, 100)">
+    <rect width="1100" height="110" rx="12" fill="url(#cardBg)" stroke="rgba(255, 215, 0, 0.4)" stroke-width="1.5" />
+    <!-- Header Pill -->
+    <rect x="20" y="-12" width="220" height="24" rx="6" fill="#F59E0B" />
+    <text x="130" y="4" fill="#08090B" font-family="monospace" font-size="11" font-weight="900" text-anchor="middle" letter-spacing="0.5">LAYER 1: APPLICATION &amp; CLI</text>
+
+    <!-- Sub-Cards -->
+    <g transform="translate(24, 25)">
+      <!-- Box 1 -->
+      <rect x="0" y="0" width="245" height="66" rx="8" fill="rgba(30, 41, 59, 0.6)" stroke="rgba(255, 255, 255, 0.08)" stroke-width="1" />
+      <text x="16" y="26" fill="#FFD700" font-family="monospace" font-size="13" font-weight="bold">◈ ZothOS CLI / TUI</text>
+      <text x="16" y="48" fill="#94A3B8" font-family="monospace" font-size="11"><code>zothnet run / id / monitor</code></text>
+
+      <!-- Box 2 -->
+      <rect x="265" y="0" width="245" height="66" rx="8" fill="rgba(30, 41, 59, 0.6)" stroke="rgba(255, 255, 255, 0.08)" stroke-width="1" />
+      <text x="281" y="26" fill="#00FFA3" font-family="monospace" font-size="13" font-weight="bold">📱 Mobile Dashboard</text>
+      <text x="281" y="48" fill="#94A3B8" font-family="monospace" font-size="11">Embedded HTTP :9900</text>
+
+      <!-- Box 3 -->
+      <rect x="530" y="0" width="245" height="66" rx="8" fill="rgba(30, 41, 59, 0.6)" stroke="rgba(255, 255, 255, 0.08)" stroke-width="1" />
+      <text x="546" y="26" fill="#00E5FF" font-family="monospace" font-size="13" font-weight="bold">🤖 Android APK Daemon</text>
+      <text x="546" y="48" fill="#94A3B8" font-family="monospace" font-size="11">Foreground + WakeLock</text>
+
+      <!-- Box 4 -->
+      <rect x="795" y="0" width="255" height="66" rx="8" fill="rgba(30, 41, 59, 0.6)" stroke="rgba(255, 255, 255, 0.08)" stroke-width="1" />
+      <text x="811" y="26" fill="#FFB800" font-family="monospace" font-size="13" font-weight="bold">⚡ 11 Sovereign Apps</text>
+      <text x="811" y="48" fill="#94A3B8" font-family="monospace" font-size="11"><code>zoth://welcome, pub, store...</code></text>
+    </g>
+  </g>
+
+  <!-- ==================== LAYER 2: PROTOCOL SERVICES ==================== -->
+  <g transform="translate(50, 240)">
+    <rect width="1100" height="110" rx="12" fill="url(#cardBg)" stroke="rgba(0, 255, 163, 0.4)" stroke-width="1.5" />
+    <rect x="20" y="-12" width="220" height="24" rx="6" fill="#00FFA3" />
+    <text x="130" y="4" fill="#08090B" font-family="monospace" font-size="11" font-weight="900" text-anchor="middle" letter-spacing="0.5">LAYER 2: PROTOCOL SERVICES</text>
+
+    <g transform="translate(24, 25)">
+      <!-- Box 1 -->
+      <rect x="0" y="0" width="245" height="66" rx="8" fill="rgba(30, 41, 59, 0.6)" stroke="rgba(255, 255, 255, 0.08)" stroke-width="1" />
+      <text x="16" y="26" fill="#00FFA3" font-family="monospace" font-size="13" font-weight="bold">🏷️ ZNS Name Registrar</text>
+      <text x="16" y="48" fill="#94A3B8" font-family="monospace" font-size="11">Decentralized <code>.zoth</code> Domains</text>
+
+      <!-- Box 2 -->
+      <rect x="265" y="0" width="245" height="66" rx="8" fill="rgba(30, 41, 59, 0.6)" stroke="rgba(255, 255, 255, 0.08)" stroke-width="1" />
+      <text x="281" y="26" fill="#FFD700" font-family="monospace" font-size="13" font-weight="bold">◈ Vaelor Feeless L1 DAG</text>
+      <text x="281" y="48" fill="#94A3B8" font-family="monospace" font-size="11">&lt;18ms Finality · $0.00 Gas</text>
+
+      <!-- Box 3 -->
+      <rect x="530" y="0" width="245" height="66" rx="8" fill="rgba(30, 41, 59, 0.6)" stroke="rgba(255, 255, 255, 0.08)" stroke-width="1" />
+      <text x="546" y="26" fill="#00E5FF" font-family="monospace" font-size="13" font-weight="bold">💾 BitTorrent CAS Swarm</text>
+      <text x="546" y="48" fill="#94A3B8" font-family="monospace" font-size="11">1,200B Chunks · Merkle CIDs</text>
+
+      <!-- Box 4 -->
+      <rect x="795" y="0" width="255" height="66" rx="8" fill="rgba(30, 41, 59, 0.6)" stroke="rgba(255, 255, 255, 0.08)" stroke-width="1" />
+      <text x="811" y="26" fill="#F43F5E" font-family="monospace" font-size="13" font-weight="bold">🔑 Ambient Device Auth</text>
+      <text x="811" y="48" fill="#94A3B8" font-family="monospace" font-size="11">Zero-Password Ed25519</text>
+    </g>
+  </g>
+
+  <!-- ==================== LAYER 3: ONION TRANSPORT ==================== -->
+  <g transform="translate(50, 380)">
+    <rect width="1100" height="110" rx="12" fill="url(#cardBg)" stroke="rgba(0, 229, 255, 0.4)" stroke-width="1.5" />
+    <rect x="20" y="-12" width="220" height="24" rx="6" fill="#00E5FF" />
+    <text x="130" y="4" fill="#08090B" font-family="monospace" font-size="11" font-weight="900" text-anchor="middle" letter-spacing="0.5">LAYER 3: ONION TRANSPORT</text>
+
+    <g transform="translate(24, 25)">
+      <!-- Box 1 -->
+      <rect x="0" y="0" width="245" height="66" rx="8" fill="rgba(30, 41, 59, 0.6)" stroke="rgba(255, 255, 255, 0.08)" stroke-width="1" />
+      <text x="16" y="26" fill="#00E5FF" font-family="monospace" font-size="13" font-weight="bold">🧅 Sphinx Onion Mixnet</text>
+      <text x="16" y="48" fill="#94A3B8" font-family="monospace" font-size="11">3 Cryptographic Relay Hops</text>
+
+      <!-- Box 2 -->
+      <rect x="265" y="0" width="245" height="66" rx="8" fill="rgba(30, 41, 59, 0.6)" stroke="rgba(255, 255, 255, 0.08)" stroke-width="1" />
+      <text x="281" y="26" fill="#FFD700" font-family="monospace" font-size="13" font-weight="bold">🛡️ 1,280B Constant MTU</text>
+      <text x="281" y="48" fill="#94A3B8" font-family="monospace" font-size="11">Zero Packet-Size Leakage</text>
+
+      <!-- Box 3 -->
+      <rect x="530" y="0" width="245" height="66" rx="8" fill="rgba(30, 41, 59, 0.6)" stroke="rgba(255, 255, 255, 0.08)" stroke-width="1" />
+      <text x="546" y="26" fill="#00FFA3" font-family="monospace" font-size="13" font-weight="bold">📢 GossipSub Mesh (D=6)</text>
+      <text x="546" y="48" fill="#94A3B8" font-family="monospace" font-size="11">#general, #dev, #trade...</text>
+
+      <!-- Box 4 -->
+      <rect x="795" y="0" width="255" height="66" rx="8" fill="rgba(30, 41, 59, 0.6)" stroke="rgba(255, 255, 255, 0.08)" stroke-width="1" />
+      <text x="811" y="26" fill="#F59E0B" font-family="monospace" font-size="13" font-weight="bold">📬 ZASF Offline Mailbox</text>
+      <text x="811" y="48" fill="#94A3B8" font-family="monospace" font-size="11">500 Ring Buffer · 24h TTL</text>
+    </g>
+  </g>
+
+  <!-- ==================== LAYER 4: PHYSICAL & NAT TRAVERSAL ==================== -->
+  <g transform="translate(50, 520)">
+    <rect width="1100" height="110" rx="12" fill="url(#cardBg)" stroke="rgba(244, 63, 94, 0.4)" stroke-width="1.5" />
+    <rect x="20" y="-12" width="220" height="24" rx="6" fill="#F43F5E" />
+    <text x="130" y="4" fill="#FFFFFF" font-family="monospace" font-size="11" font-weight="900" text-anchor="middle" letter-spacing="0.5">LAYER 4: PHYSICAL &amp; NAT</text>
+
+    <g transform="translate(24, 25)">
+      <!-- Box 1 -->
+      <rect x="0" y="0" width="245" height="66" rx="8" fill="rgba(30, 41, 59, 0.6)" stroke="rgba(255, 255, 255, 0.08)" stroke-width="1" />
+      <text x="16" y="26" fill="#F43F5E" font-family="monospace" font-size="13" font-weight="bold">📡 LAN / Hotspot UDP</text>
+      <text x="16" y="48" fill="#94A3B8" font-family="monospace" font-size="11">Port 42069 · Sub-100ms Ping</text>
+
+      <!-- Box 2 -->
+      <rect x="265" y="0" width="245" height="66" rx="8" fill="rgba(30, 41, 59, 0.6)" stroke="rgba(255, 255, 255, 0.08)" stroke-width="1" />
+      <text x="281" y="26" fill="#FFD700" font-family="monospace" font-size="13" font-weight="bold">🌐 Kademlia DHT (256 B)</text>
+      <text x="281" y="48" fill="#94A3B8" font-family="monospace" font-size="11">Alpha=3 Iterative Routing</text>
+
+      <!-- Box 3 -->
+      <rect x="530" y="0" width="245" height="66" rx="8" fill="rgba(30, 41, 59, 0.6)" stroke="rgba(255, 255, 255, 0.08)" stroke-width="1" />
+      <text x="546" y="26" fill="#00FFA3" font-family="monospace" font-size="13" font-weight="bold">⚡ RFC 5389 STUN</text>
+      <text x="546" y="48" fill="#94A3B8" font-family="monospace" font-size="11">Reflexive WAN Discovery</text>
+
+      <!-- Box 4 -->
+      <rect x="795" y="0" width="255" height="66" rx="8" fill="rgba(30, 41, 59, 0.6)" stroke="rgba(255, 255, 255, 0.08)" stroke-width="1" />
+      <text x="811" y="26" fill="#00E5FF" font-family="monospace" font-size="13" font-weight="bold">🔒 WireGuard UDP Frame</text>
+      <text x="811" y="48" fill="#94A3B8" font-family="monospace" font-size="11">Kernel / Userspace Tunnel</text>
+    </g>
+  </g>
+</svg>
