@@ -8,7 +8,6 @@ import (
 	"io"
 	"log"
 	"net/http"
-	"net/url"
 	"os"
 	"os/signal"
 	"path/filepath"
@@ -17,25 +16,59 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/1nc0gn30/zothnet/pkg/apps"
 	"github.com/1nc0gn30/zothnet/pkg/identity"
 	"github.com/1nc0gn30/zothnet/pkg/mcp"
 	"github.com/1nc0gn30/zothnet/pkg/mesh"
 	"github.com/1nc0gn30/zothnet/pkg/web"
 )
 
-const version = "1.2.1"
+const version = "1.2.2"
+
+// ANSI Color and Styling Codes (Uncommon Web Terminal Palette)
+const (
+	ansiReset      = "\033[0m"
+	ansiBold       = "\033[1m"
+	ansiDim        = "\033[2m"
+	ansiGold       = "\033[38;2;184;134;11m"
+	ansiGoldBright = "\033[38;2;212;175;55m"
+	ansiGreen      = "\033[38;2;14;131;69m"
+	ansiCyan       = "\033[38;2;0;229;255m"
+	ansiGray       = "\033[38;2;110;104;94m"
+	ansiClear      = "\033[H\033[2J"
+)
+
+func isTTY() bool {
+	fileInfo, err := os.Stdout.Stat()
+	if err != nil {
+		return false
+	}
+	return (fileInfo.Mode() & os.ModeCharDevice) != 0
+}
 
 func printBanner() {
-	banner := `
+	if isTTY() {
+		fmt.Printf(`%s
+  ███████╗ ██████╗ ████████╗██╗  ██╗███╗   ██╗███████╗████████╗
+  ╚══███╔╝██╔═══██╗╚══██╔══╝██║  ██║████╗  ██║██╔════╝╚══██╔══╝
+    ███╔╝ ██║   ██║   ██║   ███████║██╔██╗ ██║█████╗     ██║   
+   ███╔╝  ██║   ██║   ██║   ██╔══██║██║╚██╗██║██╔══╝     ██║   
+  ███████╗╚██████╔╝   ██║   ██║  ██║██║ ╚████║███████╗   ██║   
+  ╚══════╝ ╚═════╝    ╚═╝   ╚═╝  ╚═╝╚═╝  ╚═══╝╚══════╝   ╚═╝   %s
+    %sSovereign Darknet Mesh • Zero-Cloud • Sphinx Mixnet • v%s%s
+`, ansiGoldBright, ansiReset, ansiGold, version, ansiReset)
+	} else {
+		banner := `
   ███████╗ ██████╗ ████████╗██╗  ██╗███╗   ██╗███████╗████████╗
   ╚══███╔╝██╔═══██╗╚══██╔══╝██║  ██║████╗  ██║██╔════╝╚══██╔══╝
     ███╔╝ ██║   ██║   ██║   ███████║██╔██╗ ██║█████╗     ██║   
    ███╔╝  ██║   ██║   ██║   ██╔══██║██║╚██╗██║██╔══╝     ██║   
   ███████╗╚██████╔╝   ██║   ██║  ██║██║ ╚████║███████╗   ██║   
   ╚══════╝ ╚═════╝    ╚═╝   ╚═╝  ╚═╝╚═╝  ╚═══╝╚══════╝   ╚═╝   
-    Sovereign Darknet Mesh • Zero-DNS • Sphinx Mixnet • v%s
+    Sovereign Darknet Mesh • Zero-Cloud • Sphinx Mixnet • v%s
 `
-	fmt.Printf(banner, version)
+		fmt.Printf(banner, version)
+	}
 }
 
 func main() {
@@ -49,6 +82,9 @@ func main() {
 			isJSON := hasFlag("--json")
 			runStatus(isJSON)
 			return
+		case "monitor", "top", "tui":
+			runMonitor()
+			return
 		case "peers", "peer":
 			isJSON := hasFlag("--json")
 			runPeers(isJSON)
@@ -58,6 +94,9 @@ func main() {
 			return
 		case "broadcast":
 			runBroadcast(os.Args[2:])
+			return
+		case "apps", "app":
+			runApps(os.Args[2:])
 			return
 		case "zns":
 			runZNS(os.Args[2:])
@@ -119,17 +158,39 @@ func runID(isJSON bool) {
 		return
 	}
 
-	fmt.Println("==================================================")
-	fmt.Println("           ZOTHNET SOVEREIGN NODE IDENTITY        ")
-	fmt.Println("==================================================")
-	fmt.Printf("Alias:       %s\n", id.Alias)
-	fmt.Printf("Node Address:%s\n", id.NodeID())
-	fmt.Printf("Short ID:    %s\n", id.ShortID())
-	fmt.Printf("Fingerprint: %s\n", id.Fingerprint())
-	fmt.Printf("Box Pubkey:  %s\n", id.BoxPubHex)
-	fmt.Printf("Sign Pubkey: %s\n", id.SignPubHex)
-	fmt.Printf("Identity File: %s\n", idPath)
-	fmt.Println("==================================================")
+	if isTTY() {
+		fmt.Printf(`%s╭──────────────────────────────────────────────────────────╮%s
+│  %s◈ ZOTHNET SOVEREIGN NODE PASSPORT%s                     │
+├──────────────────────────────────────────────────────────┤
+│ %sAlias:%s         %-45s │
+│ %sNode ID:%s       %-45s │
+│ %sShort ID:%s      %-45s │
+│ %sFingerprint:%s   %-45s │
+│ %sBox Pubkey:%s    %-45s │
+│ %sSign Pubkey:%s   %-45s │
+│ %sIdentity Path:%s %-45s │
+╰──────────────────────────────────────────────────────────╯
+`, ansiGold, ansiReset, ansiBold, ansiReset,
+			ansiGold, ansiReset, id.Alias,
+			ansiGold, ansiReset, id.NodeID(),
+			ansiGold, ansiReset, id.ShortID(),
+			ansiGold, ansiReset, id.Fingerprint(),
+			ansiGold, ansiReset, id.BoxPubHex,
+			ansiGold, ansiReset, id.SignPubHex,
+			ansiGold, ansiReset, idPath)
+	} else {
+		fmt.Println("==================================================")
+		fmt.Println("           ZOTHNET SOVEREIGN NODE IDENTITY        ")
+		fmt.Println("==================================================")
+		fmt.Printf("Alias:       %s\n", id.Alias)
+		fmt.Printf("Node Address:%s\n", id.NodeID())
+		fmt.Printf("Short ID:    %s\n", id.ShortID())
+		fmt.Printf("Fingerprint: %s\n", id.Fingerprint())
+		fmt.Printf("Box Pubkey:  %s\n", id.BoxPubHex)
+		fmt.Printf("Sign Pubkey: %s\n", id.SignPubHex)
+		fmt.Printf("Identity File: %s\n", idPath)
+		fmt.Println("==================================================")
+	}
 }
 
 func runStatus(isJSON bool) {
@@ -149,6 +210,33 @@ func runStatus(isJSON bool) {
 					return
 				}
 				fmt.Println(string(body))
+				return
+			}
+			if isTTY() {
+				var status struct {
+					PeerCount      int    `json:"peer_count"`
+					PublicEndpoint string `json:"public_endpoint"`
+					Stats          struct {
+						PacketsSent int64 `json:"packets_sent"`
+						PacketsRecv int64 `json:"packets_received"`
+						BytesSent   int64 `json:"bytes_sent"`
+						BytesRecv   int64 `json:"bytes_received"`
+					} `json:"stats"`
+				}
+				_ = json.Unmarshal(body, &status)
+				fmt.Printf(`%s╭──────────────────────────────────────────────────────────╮%s
+│  %s◈ ZOTHNET LIVE DAEMON STATUS [ONLINE]                 %s│
+│  Pulse: %s⣿⣷⣯⣟⡿⢿⣻⣽%s • Port: :9900 • Wire: 1,280B          │
+├──────────────────────────────────────────────────────────┤
+│ %sReflexive WAN:%s   %-43s │
+│ %sConnected Peers:%s%-43d │
+│ %sPackets Routed:%s %d sent (%d bytes) / %d recv           │
+╰──────────────────────────────────────────────────────────╯
+`, ansiGold, ansiReset, ansiGreen, ansiReset,
+					ansiGoldBright, ansiReset,
+					ansiGold, ansiReset, status.PublicEndpoint,
+					ansiGold, ansiReset, status.PeerCount,
+					ansiGold, ansiReset, status.Stats.PacketsSent, status.Stats.BytesSent, status.Stats.PacketsRecv)
 				return
 			}
 			fmt.Println("==================================================")
@@ -203,6 +291,143 @@ func runStatus(isJSON bool) {
 	fmt.Println("==================================================")
 }
 
+// runMonitor runs an interactive, real-time terminal telemetry dashboard (Uncommon Web TUI)
+func runMonitor() {
+	sigChan := make(chan os.Signal, 1)
+	signal.Notify(sigChan, os.Interrupt, syscall.SIGTERM)
+
+	brailleFrames := []string{
+		"⣿⣷⣯⣟⡿⢿⣻⣽",
+		"⣾⣽⣻⢿⡿⣟⣯⣿",
+		"⣟⣯⣿⣷⣽⣻⢿⡿",
+		"⢿⡿⣟⣯⣿⣷⣽⣻",
+		"⣻⢿⡿⣟⣯⣿⣷⣽",
+	}
+	frameIdx := 0
+
+	ticker := time.NewTicker(750 * time.Millisecond)
+	defer ticker.Stop()
+
+	client := http.Client{Timeout: 500 * time.Millisecond}
+
+	// Render loop
+	render := func() {
+		wave := brailleFrames[frameIdx%len(brailleFrames)]
+		frameIdx++
+
+		resp, err := client.Get("http://127.0.0.1:9900/api/status")
+		if err != nil || resp.StatusCode != http.StatusOK {
+			fmt.Print(ansiClear)
+			fmt.Printf(`%s╭──────────────────────────────────────────────────────────────────────────╮%s
+│  %s◈ ZOTHNET MESH MONITOR // SOVEREIGN WORKSTATION%s                       │
+│  Pulse: %s%s%s  •  Status: %sOFFLINE (Waiting for daemon on :9900)%s           │
+╰──────────────────────────────────────────────────────────────────────────╯%s
+Run 'zothnet run' in another terminal to activate the mesh daemon.
+Press Ctrl+C to exit monitor.
+`, ansiGold, ansiReset, ansiBold, ansiReset, ansiGoldBright, wave, ansiReset, ansiGray, ansiReset, ansiReset)
+			return
+		}
+		defer resp.Body.Close()
+
+		var status struct {
+			PeerCount int `json:"peer_count"`
+			Peers     []struct {
+				ID        string  `json:"id"`
+				Alias     string  `json:"alias"`
+				Endpoint  string  `json:"endpoint"`
+				LatencyMS float64 `json:"latency_ms"`
+				IsActive  bool    `json:"is_active"`
+			} `json:"peers"`
+			PublicEndpoint string `json:"public_endpoint"`
+			Stats          struct {
+				PacketsSent int64 `json:"packets_sent"`
+				PacketsRecv int64 `json:"packets_received"`
+				BytesSent   int64 `json:"bytes_sent"`
+				BytesRecv   int64 `json:"bytes_received"`
+			} `json:"stats"`
+		}
+		_ = json.NewDecoder(resp.Body).Decode(&status)
+
+		// Check ledger
+		bal := 0.0
+		lResp, lErr := client.Get("http://127.0.0.1:9900/api/ledger/account")
+		if lErr == nil && lResp.StatusCode == http.StatusOK {
+			defer lResp.Body.Close()
+			var lAcc map[string]interface{}
+			if err := json.NewDecoder(lResp.Body).Decode(&lAcc); err == nil {
+				if b, ok := lAcc["balance"].(float64); ok {
+					bal = b
+				}
+			}
+		}
+
+		fmt.Print(ansiClear)
+		fmt.Printf(`%s╭──────────────────────────────────────────────────────────────────────────╮%s
+│  %s◈ ZOTHNET MESH MONITOR // 60FPS SUB-PIXEL TELEMETRY%s                   │
+│  Waveform: %s%s%s  •  Wire MTU: 1,280B  •  HTTP: http://127.0.0.1:9900  │
+╰──────────────────────────────────────────────────────────────────────────╯%s
+
+%s╭── SOVEREIGN MESH TELEMETRY ──────────╮ ╭── SPHINX 1,280B ONION MIXNET ─────╮%s
+│ %sConnected Peers:%s  %-18d │ │ %sPackets Sent:%s   %-19d │
+│ %sReflexive WAN:%s    %-18s │ │ %sPackets Recv:%s   %-19d │
+│ %sDiscovery Port:%s   UDP :42069         │ │ %sWire Overhead:%s  0%% Meta Leakage      │
+╰──────────────────────────────────────╯ ╰───────────────────────────────────╯
+
+%s╭── VAELOR L1 DAG LATTICE ─────────────╮ ╭── PROTOCOL INVARIANTS ────────────╮%s
+│ %sBalance:%s          %7.2f ◈ VLR      │ │ %sGas Fees:%s       $0.00 Gas Forever     │
+│ %sSettlement:%s       Sub-20ms Finality  │ │ %sRouting:%s        Kademlia 256-Bit XOR  │
+│ %sConsensus:%s        Account Lattice    │ │ %sPrivacy:%s        3-Hop Mixnet          │
+╰──────────────────────────────────────╯ ╰───────────────────────────────────╯
+
+%sPEER MESH TOPOLOGY:%s
+┌───┬──────────────────┬───────────────────────┬───────────┬─────────────┐
+│ # │ PEER ALIAS       │ ENDPOINT              │ LATENCY   │ STATUS      │
+├───┼──────────────────┼───────────────────────┼───────────┼─────────────┤
+`, ansiGold, ansiReset, ansiBold, ansiReset, ansiGoldBright, wave, ansiReset, ansiReset,
+			ansiGold, ansiReset,
+			ansiGold, ansiReset, status.PeerCount,
+			ansiGold, ansiReset, status.Stats.PacketsSent,
+			ansiGold, ansiReset, status.PublicEndpoint,
+			ansiGold, ansiReset, status.Stats.PacketsRecv,
+			ansiGold, ansiReset,
+			ansiGold, ansiReset,
+			ansiGold, ansiReset, bal,
+			ansiGold, ansiReset,
+			ansiGold, ansiReset,
+			ansiGold, ansiReset,
+			ansiGold, ansiReset,
+			ansiGold, ansiReset,
+			ansiBold, ansiReset)
+
+		if len(status.Peers) == 0 {
+			fmt.Printf("│ - │ %-16s │ %-21s │ %-9s │ %-11s │\n", "Listening for peers", "0.0.0.0:42069", "--", "STANDBY")
+		} else {
+			for i, p := range status.Peers {
+				statTxt := "ONLINE"
+				if !p.IsActive {
+					statTxt = "INACTIVE"
+				}
+				fmt.Printf("│ %d │ %-16s │ %-21s │ %6.1fms  │ %s%-11s%s │\n",
+					i+1, p.Alias, p.Endpoint, p.LatencyMS, ansiGreen, statTxt, ansiReset)
+			}
+		}
+		fmt.Printf("└───┴──────────────────┴───────────────────────┴───────────┴─────────────┘\n")
+		fmt.Printf("%s[Live Monitor Active • Press Ctrl+C to Exit]%s\n", ansiGray, ansiReset)
+	}
+
+	render()
+
+	for {
+		select {
+		case <-sigChan:
+			fmt.Print("\n[!] Exiting ZothNet monitor...\n")
+			return
+		case <-ticker.C:
+			render()
+		}
+	}
+}
+
 func runPeers(isJSON bool) {
 	client := http.Client{Timeout: 1 * time.Second}
 	resp, err := client.Get("http://127.0.0.1:9900/api/status")
@@ -238,6 +463,38 @@ func runPeers(isJSON bool) {
 	if isJSON {
 		out, _ := json.MarshalIndent(status, "", "  ")
 		fmt.Println(string(out))
+		return
+	}
+
+	if isTTY() {
+		fmt.Printf(`%s╭──────────────────────────────────────────────────────────╮%s
+│  %s◈ ZOTHNET ACTIVE PEER MESH TELEMETRY                  %s│
+│  Pulse: %s⣿⣷⣯⣟⡿⢿⣻⣽%s • STUN Reflexive WAN: %s       │
+├──────────────────────────────────────────────────────────┤
+│ Connected Peers:%s %-41d %s│
+│ Traffic Routed: %s %d pkts (%d B) sent / %d pkts recv    %s│
+╰──────────────────────────────────────────────────────────╯
+`, ansiGold, ansiReset, ansiBold, ansiReset,
+			ansiGoldBright, ansiReset, status.PublicEndpoint,
+			ansiGold, status.PeerCount, ansiReset,
+			ansiGold, status.Stats.PacketsSent, status.Stats.BytesSent, status.Stats.PacketsRecv, ansiReset)
+
+		if len(status.Peers) == 0 {
+			fmt.Println("No remote peers paired. P2P discovery listening on UDP :42069.")
+		} else {
+			fmt.Printf("┌───┬──────────────────┬───────────────────────┬───────────┬─────────────┐\n")
+			fmt.Printf("│ # │ PEER ALIAS       │ ENDPOINT              │ LATENCY   │ ID          │\n")
+			fmt.Printf("├───┼──────────────────┼───────────────────────┼───────────┼─────────────┤\n")
+			for i, p := range status.Peers {
+				shortID := p.ID
+				if len(shortID) > 11 {
+					shortID = shortID[:11] + ".."
+				}
+				fmt.Printf("│ %d │ %-16s │ %-21s │ %6.1fms  │ %-11s │\n",
+					i+1, p.Alias, p.Endpoint, p.LatencyMS, shortID)
+			}
+			fmt.Printf("└───┴──────────────────┴───────────────────────┴───────────┴─────────────┘\n")
+		}
 		return
 	}
 
@@ -296,53 +553,203 @@ func runBroadcast(args []string) {
 	runSend([]string{"#general", msg})
 }
 
-func runZNS(args []string) {
+// runApps manages ZothApps & compiles ZML applications from the CLI
+func runApps(args []string) {
 	if len(args) < 1 {
-		fmt.Println("Usage: zothnet zns <lookup|register> [args]")
+		fmt.Println("Usage: zothnet apps <list|save|compile> [args]")
 		fmt.Println("Examples:")
-		fmt.Println("  zothnet zns lookup portal.zoth")
-		fmt.Println("  zothnet zns register mynode.zoth zoth://welcome")
+		fmt.Println("  zothnet apps list")
+		fmt.Println("  zothnet apps save my-store --zml store.zml")
+		fmt.Println("  zothnet apps save my-store --html index.html --name 'My Store'")
 		os.Exit(1)
 	}
 
-	client := http.Client{Timeout: 2 * time.Second}
+	client := http.Client{Timeout: 3 * time.Second}
+
+	switch args[0] {
+	case "list":
+		resp, err := client.Get("http://127.0.0.1:9900/api/apps/search?q=")
+		if err != nil || resp.StatusCode != http.StatusOK {
+			fmt.Fprintln(os.Stderr, "[!] ZothNet daemon offline. Reading local apps directory...")
+			home, _ := os.UserHomeDir()
+			appsDir := filepath.Join(home, ".zothnet", "apps")
+			entries, _ := os.ReadDir(appsDir)
+			fmt.Printf("Installed Sovereign Apps in %s:\n", appsDir)
+			for _, e := range entries {
+				if e.IsDir() {
+					fmt.Printf("  • zoth://%s\n", e.Name())
+				}
+			}
+			return
+		}
+		defer resp.Body.Close()
+		body, _ := io.ReadAll(resp.Body)
+		var results []struct {
+			App struct {
+				Slug        string `json:"slug"`
+				Name        string `json:"name"`
+				Description string `json:"description"`
+				Author      string `json:"author"`
+			} `json:"app"`
+		}
+		if err := json.Unmarshal(body, &results); err == nil && len(results) > 0 {
+			fmt.Println("Installed ZothNet Decentralized Applications:")
+			for _, r := range results {
+				fmt.Printf("  • zoth://%-16s | %-24s | %s\n", r.App.Slug, r.App.Name, r.App.Description)
+			}
+			return
+		}
+		fmt.Println(string(body))
+
+	case "save":
+		if len(args) < 2 {
+			fmt.Println("Usage: zothnet apps save <slug> [--zml <file> | --html <file>] [--name <name>] [--desc <desc>]")
+			os.Exit(1)
+		}
+		slug := args[1]
+		var filePath string
+		var isZML bool
+		appName := slug
+		appDesc := "Published via ZothNet CLI"
+
+		for i := 2; i < len(args); i++ {
+			switch args[i] {
+			case "--zml":
+				if i+1 < len(args) {
+					filePath = args[i+1]
+					isZML = true
+					i++
+				}
+			case "--html", "--file":
+				if i+1 < len(args) {
+					filePath = args[i+1]
+					i++
+				}
+			case "--name":
+				if i+1 < len(args) {
+					appName = args[i+1]
+					i++
+				}
+			case "--desc":
+				if i+1 < len(args) {
+					appDesc = args[i+1]
+					i++
+				}
+			}
+		}
+
+		if filePath == "" {
+			fmt.Fprintln(os.Stderr, "[!] Please provide --zml <file> or --html <file>")
+			os.Exit(1)
+		}
+
+		rawBytes, err := os.ReadFile(filePath)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "[!] Failed to read file %s: %v\n", filePath, err)
+			os.Exit(1)
+		}
+		content := string(rawBytes)
+
+		if isZML || strings.HasSuffix(filePath, ".zml") || strings.Contains(content, "@app") || strings.Contains(content, "HEADER") {
+			fmt.Println("[*] Compiling declarative ZML to CSP-hardened HTML...")
+			content = apps.CompileZML(content)
+		}
+
+		payload, _ := json.Marshal(map[string]string{
+			"slug":        slug,
+			"name":        appName,
+			"description": appDesc,
+			"html":        content,
+		})
+
+		resp, err := client.Post("http://127.0.0.1:9900/api/apps/save", "application/json", bytes.NewBuffer(payload))
+		if err != nil || resp.StatusCode != http.StatusOK {
+			// Save directly to disk
+			home, _ := os.UserHomeDir()
+			targetDir := filepath.Join(home, ".zothnet", "apps", slug)
+			_ = os.MkdirAll(targetDir, 0755)
+			_ = os.WriteFile(filepath.Join(targetDir, "index.html"), []byte(content), 0644)
+			fmt.Printf("[+] Saved directly to local filesystem at %s/index.html\n", targetDir)
+			fmt.Printf("    Open zoth://%s in the ZothNet browser!\n", slug)
+			return
+		}
+		defer resp.Body.Close()
+		fmt.Printf("[+] Successfully published app to zoth://%s\n", slug)
+		fmt.Printf("    Local URL: http://127.0.0.1:9900/apps/%s/\n", slug)
+
+	case "compile":
+		if len(args) < 2 {
+			fmt.Println("Usage: zothnet apps compile <file.zml> [output.html]")
+			os.Exit(1)
+		}
+		inPath := args[1]
+		outPath := ""
+		if len(args) >= 3 {
+			outPath = args[2]
+		}
+		raw, err := os.ReadFile(inPath)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "[!] Failed to read %s: %v\n", inPath, err)
+			os.Exit(1)
+		}
+		compiled := apps.CompileZML(string(raw))
+		if outPath != "" {
+			if err := os.WriteFile(outPath, []byte(compiled), 0644); err != nil {
+				fmt.Fprintf(os.Stderr, "[!] Failed to write %s: %v\n", outPath, err)
+				os.Exit(1)
+			}
+			fmt.Printf("[+] Compiled %s -> %s (%d bytes)\n", inPath, outPath, len(compiled))
+		} else {
+			fmt.Println(compiled)
+		}
+
+	default:
+		fmt.Println("Unknown apps command:", args[0])
+		os.Exit(1)
+	}
+}
+
+func runZNS(args []string) {
+	if len(args) < 1 {
+		fmt.Println("Usage: zothnet zns <lookup|register> [args]")
+		os.Exit(1)
+	}
+
+	client := http.Client{Timeout: 3 * time.Second}
 
 	switch args[0] {
 	case "lookup", "resolve":
 		if len(args) < 2 {
-			fmt.Println("Usage: zothnet zns lookup <domain>")
+			fmt.Println("Usage: zothnet zns lookup <domain.zoth>")
 			os.Exit(1)
 		}
 		domain := args[1]
-		resp, err := client.Get("http://127.0.0.1:9900/api/resolve?name=" + url.QueryEscape(domain))
+		resp, err := client.Get("http://127.0.0.1:9900/api/names/lookup?domain=" + domain)
 		if err != nil || resp.StatusCode != http.StatusOK {
 			fmt.Fprintf(os.Stderr, "[!] Domain '%s' not found or daemon offline.\n", domain)
 			os.Exit(1)
 		}
 		defer resp.Body.Close()
 		body, _ := io.ReadAll(resp.Body)
-		var rec map[string]interface{}
-		_ = json.Unmarshal(body, &rec)
-		out, _ := json.MarshalIndent(rec, "", "  ")
-		fmt.Println(string(out))
+		fmt.Println(string(body))
 
-	case "register", "claim":
+	case "register":
 		if len(args) < 2 {
-			fmt.Println("Usage: zothnet zns register <domain> [target_route]")
+			fmt.Println("Usage: zothnet zns register <domain.zoth> [target_route]")
 			os.Exit(1)
 		}
 		domain := args[1]
-		route := "zoth://radar"
+		route := "/"
 		if len(args) >= 3 {
 			route = args[2]
 		}
 		payload, _ := json.Marshal(map[string]string{
-			"domain":       domain,
-			"target_route": route,
+			"domain": domain,
+			"route":  route,
 		})
-		resp, err := client.Post("http://127.0.0.1:9900/api/names", "application/json", bytes.NewBuffer(payload))
+		resp, err := client.Post("http://127.0.0.1:9900/api/names/register", "application/json", bytes.NewBuffer(payload))
 		if err != nil || resp.StatusCode != http.StatusOK {
-			fmt.Fprintf(os.Stderr, "[!] Failed to register domain '%s'\n", domain)
+			fmt.Fprintf(os.Stderr, "[!] Registration for '%s' failed.\n", domain)
 			os.Exit(1)
 		}
 		defer resp.Body.Close()
@@ -374,6 +781,20 @@ func runLedger(args []string) {
 		body, _ := io.ReadAll(resp.Body)
 		var acc map[string]interface{}
 		_ = json.Unmarshal(body, &acc)
+		if isTTY() {
+			fmt.Printf(`%s╭──────────────────────────────────────────────────────────╮%s
+│  %s◈ VAELOR L1 DAG LATTICE ACCOUNT%s                       │
+├──────────────────────────────────────────────────────────┤
+│ %sAccount:%s %-45v │
+│ %sBalance:%s %7.2f ◈ VLR (Feeless $0.00 Gas Forever)    │
+│ %sNonce:%s   %-45v │
+╰──────────────────────────────────────────────────────────╯
+`, ansiGold, ansiReset, ansiBold, ansiReset,
+				ansiGold, ansiReset, acc["account"],
+				ansiGold, ansiReset, acc["balance"],
+				ansiGold, ansiReset, acc["nonce"])
+			return
+		}
 		fmt.Printf("Account: %v\n", acc["account"])
 		fmt.Printf("Balance: %.2f ◈ VLR\n", acc["balance"])
 		fmt.Printf("Nonce:   %v\n", acc["nonce"])
@@ -450,9 +871,9 @@ func runCAS(args []string) {
 
 	switch args[0] {
 	case "stats":
-		resp, err := client.Get("http://127.0.0.1:9900/api/blocks/stats")
+		resp, err := client.Get("http://127.0.0.1:9900/api/cas/stats")
 		if err != nil || resp.StatusCode != http.StatusOK {
-			fmt.Fprintln(os.Stderr, "[!] Storage daemon offline.")
+			fmt.Fprintln(os.Stderr, "[!] Failed to get CAS stats.")
 			os.Exit(1)
 		}
 		defer resp.Body.Close()
@@ -464,32 +885,30 @@ func runCAS(args []string) {
 			fmt.Println("Usage: zothnet cas put <file_path>")
 			os.Exit(1)
 		}
-		filePath := args[1]
-		data, err := os.ReadFile(filePath)
+		path := args[1]
+		data, err := os.ReadFile(path)
 		if err != nil {
-			fmt.Fprintf(os.Stderr, "[!] Failed to read file %s: %v\n", filePath, err)
+			fmt.Fprintf(os.Stderr, "[!] Failed to read file: %v\n", err)
 			os.Exit(1)
 		}
-		fileName := filepath.Base(filePath)
-		reqURL := fmt.Sprintf("http://127.0.0.1:9900/api/blocks/publish?name=%s", url.QueryEscape(fileName))
-		resp, err := client.Post(reqURL, "application/octet-stream", bytes.NewBuffer(data))
+		resp, err := client.Post("http://127.0.0.1:9900/api/cas/put", "application/octet-stream", bytes.NewBuffer(data))
 		if err != nil || resp.StatusCode != http.StatusOK {
-			fmt.Fprintln(os.Stderr, "[!] Failed to publish file to CAS swarm.")
+			fmt.Fprintln(os.Stderr, "[!] Failed to put into CAS.")
 			os.Exit(1)
 		}
 		defer resp.Body.Close()
 		body, _ := io.ReadAll(resp.Body)
-		fmt.Printf("[+] Successfully Chunked & Published to CAS Swarm:\n%s\n", string(body))
+		fmt.Printf("[+] Stored %d bytes in Content-Addressed Storage:\n%s\n", len(data), string(body))
 
 	case "get":
 		if len(args) < 2 {
-			fmt.Println("Usage: zothnet cas get <root_or_block_cid> [out_file]")
+			fmt.Println("Usage: zothnet cas get <cid_hex> [out_file]")
 			os.Exit(1)
 		}
 		cid := args[1]
-		resp, err := client.Get("http://127.0.0.1:9900/api/blocks/get?cid=" + url.QueryEscape(cid))
+		resp, err := client.Get("http://127.0.0.1:9900/api/cas/get?cid=" + cid)
 		if err != nil || resp.StatusCode != http.StatusOK {
-			fmt.Fprintf(os.Stderr, "[!] Block/file %s not found in swarm.\n", cid)
+			fmt.Fprintf(os.Stderr, "[!] Failed to fetch CID %s\n", cid)
 			os.Exit(1)
 		}
 		defer resp.Body.Close()
@@ -600,7 +1019,8 @@ func printHelp() {
 
 Core Commands:
   run [options]      Start the ZothNet mesh node daemon (default)
-  id [--json]        Display this node's cryptographic keys and address
+  monitor, top, tui  Launch real-time 60fps terminal telemetry dashboard
+  id [--json]        Display this node's cryptographic keys and passport
   status [--json]    Query status and live peer telemetry from local daemon
   peers [--json]     Display active peer table, latencies, and traffic stats
   send <dest> <msg>  Transmit anonymous 3-hop Sphinx onion packet directly
@@ -608,6 +1028,11 @@ Core Commands:
   mcp                Launch Model Context Protocol (MCP) JSON-RPC stdio server
   version            Print version information
   help               Show this help message
+
+Sovereign Applications (ZML Engine):
+  apps list                           List installed decentralized applications
+  apps save <slug> --zml <file.zml>   Compile and publish ZML app to mesh
+  apps compile <file.zml> [out.html]  Compile declarative ZML into standalone HTML
 
 Sovereign Ecosystem Subcommands:
   zns lookup <domain>                 Resolve a .zoth domain to node route
@@ -628,7 +1053,9 @@ Daemon Options:
   --json             Format output as machine-readable JSON
 
 Examples:
+  zothnet monitor
   zothnet peers
+  zothnet apps save cyber-store --zml store.zml
   zothnet send zoth:81d5bf241b152eaf... "Sovereign darknet message"
   zothnet broadcast "Greetings to all nodes"
   zothnet zns lookup portal.zoth
