@@ -216,7 +216,7 @@ Static, zero-dependency release binaries with SHA-256 verification digests hoste
 | **Windows (x64)** | [`zothnet-windows-amd64.exe`](https://zothnet.nullai.tech/downloads/zothnet-windows-amd64.exe) | 8.3 MB | `20362e9e2df9559c99ec9838fb9ca1fa8331fb355c76ec7cff75ff387aa25ee9` |
 | **macOS (Apple Silicon)** | [`zothnet-darwin-arm64`](https://zothnet.nullai.tech/downloads/zothnet-darwin-arm64) | 7.7 MB | `f9361c9f91bd670c3c2f94b1509b5523a1a457492c307221d6006097e06a59b5` |
 | **macOS (Intel x86_64)** | [`zothnet-darwin-amd64`](https://zothnet.nullai.tech/downloads/zothnet-darwin-amd64) | 8.3 MB | `9cc763e152f95b5420d418197c36a4b12aa38a5d4825920364d27e997f7fa089` |
-| **Android (APK Signed)** | [`zothnet-arm64.apk`](https://zothnet.nullai.tech/downloads/zothnet-arm64.apk) | 2.9 MB | `7f4f004399fc0d1767117df87cb50cb058e5c5f46bbfa78c0091ff7ea9df5c8d` |
+| **Android (APK Signed)** | [`zothnet-arm64.apk`](https://zothnet.nullai.tech/downloads/zothnet-arm64.apk) | 9.0 MB | `34e1d64b5cef8ba0ecd39030afb108a0b0bbe27aa34d503a1e3be9be6a764d4a` |
 
 ### ⚡ 1-Liner Automated Installers
 
