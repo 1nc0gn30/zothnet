@@ -391,6 +391,7 @@ Press Ctrl+C to exit monitor.
 			ansiGold, ansiReset, status.Stats.PacketsRecv,
 			ansiGold, ansiReset,
 			ansiGold, ansiReset,
+			ansiGold, ansiReset,
 			ansiGold, ansiReset, bal,
 			ansiGold, ansiReset,
 			ansiGold, ansiReset,

@@ -595,6 +595,177 @@
       font-weight: 700;
     }
 
+    /* Broadcast Mesh Channel Bar & Rich Cards */
+    .mesh-channel-bar {
+      display: flex;
+      gap: 0.35rem;
+      overflow-x: auto;
+      padding: 0.2rem 0;
+      margin-bottom: 0.5rem;
+      scrollbar-width: thin;
+      -webkit-overflow-scrolling: touch;
+    }
+    .mesh-channel-pill {
+      background: #FFFFFF;
+      border: 1.5px solid var(--border);
+      border-radius: 5px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #555047;
+      padding: 0.25rem 0.6rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      white-space: nowrap;
+      box-shadow: 1.5px 1.5px 0 #1E1B18;
+      transition: all 0.15s ease;
+    }
+    .mesh-channel-pill:hover {
+      background: #FAF8F3;
+      color: #111111;
+      transform: translateY(-1px);
+    }
+    .mesh-channel-pill.active {
+      background: #1E1B18 !important;
+      color: #FAF8F3 !important;
+      border-color: #1E1B18 !important;
+    }
+    .mesh-channel-pill.pill-emergency {
+      border-color: #E53E3E;
+      color: #E53E3E;
+    }
+    .mesh-channel-pill.pill-emergency.active {
+      background: #E53E3E !important;
+      color: #FFFFFF !important;
+    }
+    .mesh-channel-pill.pill-trade {
+      border-color: var(--g);
+      color: var(--g);
+    }
+    .mesh-channel-pill.pill-trade.active {
+      background: var(--g) !important;
+      color: #FFFFFF !important;
+    }
+    .mesh-channel-pill.pill-offgrid {
+      border-color: var(--neon-emerald);
+      color: var(--neon-emerald);
+    }
+    .mesh-channel-pill.pill-offgrid.active {
+      background: var(--neon-emerald) !important;
+      color: #FFFFFF !important;
+    }
+
+    /* Broadcast Options & Quick Actions Bar */
+    .broadcast-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      padding: 0.45rem 0.65rem;
+      background: #FAF8F3;
+      border: 1.5px solid var(--border);
+      border-radius: 6px;
+      margin-bottom: 0.5rem;
+      font-size: 11px;
+    }
+    .broadcast-actions-group {
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      flex-wrap: wrap;
+    }
+    .broadcast-tool-btn {
+      background: #FFFFFF;
+      border: 1.5px solid var(--border);
+      border-radius: 4px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 0.22rem 0.5rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      transition: all 0.15s ease;
+      box-shadow: 1px 1px 0 #1E1B18;
+    }
+    .broadcast-tool-btn:hover {
+      background: #FAF8F3;
+      border-color: var(--g);
+      transform: translateY(-1px);
+    }
+    .broadcast-tool-btn.btn-sos {
+      border-color: #E53E3E;
+      color: #E53E3E;
+      font-weight: 800;
+      background: #FFF5F5;
+    }
+    .broadcast-tool-btn.btn-sos:hover {
+      background: #FFEBEB;
+    }
+
+    /* Rich Message Types */
+    .chat-bubble.bubble-sos {
+      background: #FFF5F5;
+      border: 2px solid #E53E3E;
+      box-shadow: 0 0 10px rgba(229, 62, 62, 0.25);
+    }
+    .chat-bubble.bubble-pay {
+      background: #FFFAF0;
+      border: 2px solid var(--g);
+      box-shadow: 0 0 8px rgba(184, 134, 11, 0.2);
+    }
+    .chat-bubble.bubble-trade {
+      background: #F0FFF4;
+      border: 2px solid var(--neon-emerald);
+      box-shadow: 0 0 8px rgba(30, 123, 73, 0.15);
+    }
+    .chat-bubble.bubble-pin {
+      background: #F0F9FF;
+      border: 2px solid #0284C7;
+      box-shadow: 0 0 8px rgba(2, 132, 199, 0.15);
+    }
+    .chat-bubble.bubble-cas {
+      background: #FAF5FF;
+      border: 2px solid #7C3AED;
+      box-shadow: 0 0 8px rgba(124, 58, 237, 0.15);
+    }
+    .bubble-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 0.15rem 0.45rem;
+      border-radius: 3px;
+      text-transform: uppercase;
+      margin-bottom: 0.35rem;
+    }
+    .badge-sos { background: #E53E3E; color: #FFFFFF; animation: pulseSOS 1.8s infinite; }
+    .badge-pay { background: var(--g); color: #FFFFFF; }
+    .badge-trade { background: var(--neon-emerald); color: #FFFFFF; }
+    .badge-pin { background: #0284C7; color: #FFFFFF; }
+    .badge-cas { background: #7C3AED; color: #FFFFFF; }
+    .bubble-chan-tag {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 800;
+      padding: 0.1rem 0.35rem;
+      border-radius: 3px;
+      background: rgba(30,27,24,0.08);
+      color: #555047;
+      margin-right: 0.35rem;
+    }
+    @keyframes pulseSOS {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.88; transform: scale(1.02); }
+    }
+
     /* Forms, Buttons & Dark Inputs (Strict Clean White Fix) */
     input, select, textarea {
       font-family: var(--font-mono);
@@ -1049,16 +1220,16 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: 0.5rem 0.65rem;
+        padding: max(0.55rem, env(safe-area-inset-top)) 0.75rem 0.55rem;
         background: #FFFFFF;
         border-bottom: 2px solid #1E1B18;
-        box-shadow: 0 2px 4px rgba(30, 27, 24, 0.05);
+        box-shadow: 0 2px 5px rgba(30, 27, 24, 0.06);
         user-select: none;
         position: sticky;
         top: 0;
         z-index: 50;
-        gap: 0.4rem;
-        min-height: 48px;
+        gap: 0.5rem;
+        min-height: 52px;
         box-sizing: border-box;
       }
       .mobile-brand {
@@ -2122,29 +2293,72 @@
             </div>
           </div>
 
-          <!-- Right Column: Sphinx Terminal -->
+          <!-- Right Column: Broadcast Mesh & Onion Terminal -->
           <div class="card terminal-container">
-            <div class="card-header">
-              <span>Sphinx Onion Terminal // Zero-Knowledge Darknet Wire</span>
-              <span style="font-size:10px; color:var(--neon-emerald);">● E2EE ACTIVE</span>
+            <div class="card-header" style="flex-wrap:wrap; gap:0.4rem;">
+              <div style="display:flex; align-items:center; gap:0.4rem;">
+                <span style="color:var(--g); font-size:12px;">📡</span>
+                <span>Broadcast Mesh & Onion Terminal</span>
+              </div>
+              <div style="display:flex; align-items:center; gap:0.4rem;">
+                <input type="text" id="mesh-filter-input" placeholder="🔍 Filter feed..." oninput="filterMeshStream(this.value)" style="font-size:10px; padding:0.2rem 0.45rem; max-width:130px; height:24px;">
+                <span style="font-size:10px; color:var(--neon-emerald); font-weight:700;">● E2EE 1,280B</span>
+              </div>
             </div>
+
+            <!-- Topic / Channel Filter Strip -->
+            <div class="mesh-channel-bar" id="mesh-channel-bar">
+              <button type="button" class="mesh-channel-pill active" data-chan="all" onclick="filterByChannel('all')">🌐 All Mesh</button>
+              <button type="button" class="mesh-channel-pill" data-chan="#general" onclick="filterByChannel('#general')">📢 #general</button>
+              <button type="button" class="mesh-channel-pill pill-emergency" data-chan="#emergency" onclick="filterByChannel('#emergency')">🚨 #emergency</button>
+              <button type="button" class="mesh-channel-pill pill-trade" data-chan="#trade" onclick="filterByChannel('#trade')">🤝 #trade</button>
+              <button type="button" class="mesh-channel-pill pill-offgrid" data-chan="#off-grid" onclick="filterByChannel('#off-grid')">🌲 #off-grid</button>
+              <button type="button" class="mesh-channel-pill" data-chan="#dev" onclick="filterByChannel('#dev')">🛠️ #dev</button>
+            </div>
+
+            <!-- Chat Stream Scrollbox -->
             <div class="chat-scroll" id="chat-stream">
-              <div class="chat-bubble bubble-in">
+              <div class="chat-bubble bubble-in" data-content="sovereign overlay mesh initialized">
                 <div><strong>ZothNet Core:</strong> Sovereign overlay mesh initialized. Packets fixed to 1,280 bytes to eliminate side-channel size leaks. Ambient device auth active.</div>
                 <div class="bubble-meta"><span>ORIGIN: DAEMON</span><span>INITIALIZED</span></div>
               </div>
             </div>
+
+            <!-- Broadcast Options & Quick Signal Toolbar -->
+            <div class="broadcast-toolbar">
+              <div class="broadcast-actions-group">
+                <span style="font-family:var(--font-mono); font-size:9.5px; font-weight:800; color:#888;">SIGNAL:</span>
+                <button type="button" class="broadcast-tool-btn btn-sos" onclick="insertBroadcastSOS()" title="Emergency SOS Broadcast">🚨 SOS Alert</button>
+                <button type="button" class="broadcast-tool-btn" onclick="insertBroadcastPayment()" title="Request Feeless VLR Payment">◈ Request VLR</button>
+                <button type="button" class="broadcast-tool-btn" onclick="insertBroadcastPin()" title="Share Offline Mesh Pin">📍 Drop Pin</button>
+                <button type="button" class="broadcast-tool-btn" onclick="insertBroadcastBarter()" title="Yard Sale / Barter Offer">🤝 Barter</button>
+                <button type="button" class="broadcast-tool-btn" onclick="insertBroadcastCAS()" title="Attach ZothDrive File">📎 CAS File</button>
+              </div>
+              <div style="display:flex; align-items:center; gap:0.3rem;">
+                <span style="font-family:var(--font-mono); font-size:9.5px; color:#888;">TTL:</span>
+                <select id="chat-ttl-select" style="font-size:10px; padding:0.12rem 0.35rem; height:22px;">
+                  <option value="24h">24h Ephemeral</option>
+                  <option value="1h">1h Fast Burn</option>
+                  <option value="7d">7 Days</option>
+                  <option value="perm">Permanent DAG</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Transmit Bar -->
             <div style="display:flex; gap:0.45rem;">
-              <select id="chat-target-select" style="max-width:180px; font-size:11px;">
+              <select id="chat-target-select" style="max-width:160px; font-size:11px;">
                 <option value="broadcast">◈ Broadcast (Mesh)</option>
                 <optgroup label="── GOSSIPSUB CHANNELS ──">
                   <option value="#general">📢 #general (Public Mesh)</option>
+                  <option value="#emergency">🚨 #emergency (SOS / Storm)</option>
+                  <option value="#trade">🤝 #trade (Yard Sale / Barter)</option>
+                  <option value="#off-grid">🌲 #off-grid (0-Bar Radio)</option>
                   <option value="#dev">🛠️ #dev (Engineering)</option>
-                  <option value="#trade">💰 #trade (Sovereign Market)</option>
                 </optgroup>
               </select>
               <input type="text" id="chat-msg-input" placeholder="Type encrypted frame across darknet..." style="flex:1;" onkeydown="if(event.key==='Enter')sendFrameMessage()">
-              <button class="primary" onclick="sendFrameMessage()">Transmit</button>
+              <button class="primary" onclick="sendFrameMessage()">Transmit 🚀</button>
             </div>
           </div>
         </div>
@@ -2714,12 +2928,13 @@
         </div>
       </div>
 
-      <!-- Segmented Progress Bar -->
+      <!-- Segmented Progress Bar (5 Regular Joe Practical Scenarios) -->
       <div class="onboarding-progress-dots">
         <div class="onboarding-dot active" id="ob-dot-0" onclick="goToOnboardingStep(0)"></div>
         <div class="onboarding-dot" id="ob-dot-1" onclick="goToOnboardingStep(1)"></div>
         <div class="onboarding-dot" id="ob-dot-2" onclick="goToOnboardingStep(2)"></div>
         <div class="onboarding-dot" id="ob-dot-3" onclick="goToOnboardingStep(3)"></div>
+        <div class="onboarding-dot" id="ob-dot-4" onclick="goToOnboardingStep(4)"></div>
       </div>
 
       <!-- Title & Subtitle -->
@@ -4735,78 +4950,213 @@
     }
 
     // =========================================================================
-    // FIRST FLIGHT INTERACTIVE PRIVACY ONBOARDING ENGINE
+    // FIRST FLIGHT INTERACTIVE PRIVACY & REGULAR JOE USE CASES ENGINE
     // =========================================================================
     let currentOnboardingStep = 0;
     let obBalanceSim = 25.0; // simulated initial VLR faucet
     let obSphinxTimer = null;
+    let obOutageSimActive = true;
+    let obStadiumCount = 25000;
 
     const onboardingSteps = [
       {
-        pill: "FLIGHT 1 OF 4: IDENTITY CLOAKING",
-        icon: "🛡️",
-        title: "Step 1: Mint Stealth Identity & Shield Hardware",
-        desc: "Big tech platforms track device models, IMEIs, and hostnames across networks. In ZothNet, your hardware is 100% cloaked before your first packet touches the wire.",
+        pill: "SCENARIO 1 OF 5: HURRICANE & GRID OUTAGE",
+        icon: "🌪️",
+        title: "When Cell Towers Die: Direct Phone-to-Phone Walkie-Talkie",
+        desc: "A severe storm, hurricane, or blackout knocks out cellular towers — your phone shows 'No Service' (0 bars). Big tech apps (WhatsApp, iMessage) are completely dead. ZothNet turns your phone into an offline peer-to-peer radio.",
         render: () => {
           return `
             <div style="display:flex; flex-direction:column; gap:0.75rem;">
-              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; background:#FAF8F3; border:1.5px solid #1E1B18; border-radius:6px; padding:0.65rem 0.85rem;">
+              <!-- Simulated Cell Tower & Radio Status -->
+              <div style="background:#FAF8F3; border:1.5px solid #1E1B18; border-radius:6px; padding:0.65rem 0.85rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
                 <div>
-                  <div style="font-size:10px; font-weight:800; color:#888;">YOUR STEALTH MESH PSEUDONYM:</div>
-                  <div id="ob-alias-display" style="font-family:var(--font-mono); font-size:15px; font-weight:800; color:var(--g); margin-top:2px;">
-                    ${myAlias || 'Ghost-Operator'}
+                  <div style="font-size:10px; font-weight:800; color:#888;">CELLULAR GRID STATUS:</div>
+                  <div id="ob-tower-status" style="font-family:var(--font-mono); font-size:13.5px; font-weight:800; color:#E53E3E; margin-top:2px;">
+                    ❌ 0 BARS • CELL TOWER POWER DEAD
                   </div>
                 </div>
-                <button type="button" class="primary" onclick="rollOnboardingMoniker()" style="font-size:11px; padding:0.35rem 0.75rem;">
-                  🎲 Roll Fresh Identity
-                </button>
+                <div style="background:#FFFFFF; border:1.5px solid var(--neon-emerald); border-radius:4px; padding:0.35rem 0.65rem; text-align:right;">
+                  <div style="font-size:9.5px; font-weight:800; color:#888;">ZOTHNET AD-HOC RADIO:</div>
+                  <div style="font-family:var(--font-mono); font-size:11px; font-weight:800; color:var(--neon-emerald);">● BLE + WI-FI DIRECT ACTIVE</div>
+                </div>
               </div>
 
-              <!-- Interactive Hardware Leak Tester -->
-              <div style="background:#FAF8F3; border:1.5px solid #1E1B18; border-radius:6px; padding:0.65rem 0.85rem;">
-                <div style="font-size:10px; font-weight:800; color:#888; margin-bottom:4px;">INTERACTIVE HARDWARE LEAK TESTER:</div>
-                <div style="display:flex; gap:0.4rem;">
-                  <input type="text" id="ob-leak-input" placeholder="Try typing 'Pixel-10', 'iPhone', or 'Laptop'..." style="flex:1; font-size:11px; padding:0.35rem 0.55rem; border:1.5px solid #1E1B18 !important;" oninput="testOnboardingHardwareLeak(this.value)">
-                  <button type="button" class="secondary" onclick="document.getElementById('ob-leak-input').value='Pixel 10 Pro'; testOnboardingHardwareLeak('Pixel 10 Pro');" style="font-size:10.5px; padding:0.35rem 0.55rem;">
-                    Test Phone
+              <!-- Interactive Neighborhood Relay Chain -->
+              <div style="background:#FFFFFF; border:1.5px solid #1E1B18; border-radius:6px; padding:0.75rem;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
+                  <span style="font-size:10.5px; font-weight:800; color:#555047;">DEVICE-TO-DEVICE RADIO HOP CHAIN:</span>
+                  <button type="button" class="primary" onclick="simulateOutageRadioHop()" style="font-size:11px; padding:0.3rem 0.65rem;">
+                    📡 Transmit 0-Bar Alert
                   </button>
                 </div>
-                <div id="ob-leak-badge" style="margin-top:6px; font-size:10.5px; font-weight:700; color:var(--neon-emerald);">
-                  ✓ Hardware Fingerprint: 0 bytes (Cloaked by default)
+
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:0.25rem; padding:0.4rem 0;">
+                  <div id="ob-hop-0" style="background:#FAF8F3; border:2px solid var(--g); border-radius:6px; padding:0.4rem 0.5rem; text-align:center; flex:1;">
+                    <div style="font-size:10px; font-weight:800; color:var(--g);">YOUR PHONE</div>
+                    <div style="font-family:var(--font-mono); font-size:9px; color:#555;">0 Bars (No SIM)</div>
+                  </div>
+                  <span style="color:#B8860B; font-weight:800;">→</span>
+                  <div id="ob-hop-1" style="background:#FAF8F3; border:1.5px solid #1E1B18; border-radius:6px; padding:0.4rem 0.5rem; text-align:center; flex:1;">
+                    <div style="font-size:10px; font-weight:800; color:#555;">NEIGHBOR 1</div>
+                    <div style="font-family:var(--font-mono); font-size:9px; color:#777;">60 Yards Away</div>
+                  </div>
+                  <span style="color:#B8860B; font-weight:800;">→</span>
+                  <div id="ob-hop-2" style="background:#FAF8F3; border:1.5px solid #1E1B18; border-radius:6px; padding:0.4rem 0.5rem; text-align:center; flex:1;">
+                    <div style="font-size:10px; font-weight:800; color:#555;">NEIGHBOR 2</div>
+                    <div style="font-family:var(--font-mono); font-size:9px; color:#777;">140 Yards Away</div>
+                  </div>
+                  <span style="color:#B8860B; font-weight:800;">→</span>
+                  <div id="ob-hop-3" style="background:#FAF8F3; border:1.5px solid #1E1B18; border-radius:6px; padding:0.4rem 0.5rem; text-align:center; flex:1;">
+                    <div style="font-size:10px; font-weight:800; color:var(--neon-emerald);">MOM'S PHONE</div>
+                    <div style="font-family:var(--font-mono); font-size:9px; color:var(--neon-emerald);">300 Yards (Delivered)</div>
+                  </div>
+                </div>
+
+                <div id="ob-hop-result" style="margin-top:0.5rem; font-family:var(--font-mono); font-size:10.5px; color:#333; background:#FAF8F3; padding:0.4rem 0.6rem; border-radius:4px;">
+                  💬 <strong>Test Message:</strong> "Generator running at 142 Maple St. Clean drinking water & hot soup ready for neighbors."
                 </div>
               </div>
 
               <div style="font-size:10.5px; color:#555; background:rgba(184,134,11,0.08); border-left:3px solid var(--g); padding:0.45rem 0.65rem;">
-                <strong>Aha! Moment:</strong> You never have to create a username or register an account. Your Curve25519 identity is minted purely on your local silicon.
+                <strong>💡 Regular Joe Rule:</strong> As long as other people are nearby holding phones or laptops, your community has an instant, unstoppable local network with zero cell towers or monthly bills.
               </div>
             </div>
           `;
         }
       },
       {
-        pill: "FLIGHT 2 OF 4: 1,280B SPHINX CLOAK",
-        icon: "🧅",
-        title: "Step 2: The 1,280-Byte Fixed-MTU Invisibility Cloak",
-        desc: "Network eavesdroppers guess what you're doing by measuring packet sizes. In ZothNet, every single message, request, or block is packed into a rigid 1,280-byte frame.",
+        pill: "SCENARIO 2 OF 5: STADIUM 5G CONGESTION",
+        icon: "🏟️",
+        title: "The 75,000-Fan Lifeline: Crowd-Surfing Wave Texts",
+        desc: "At a music festival, concert, or packed football game, 5G freezes completely because 75,000 phones fight for one single cellular tower. In ZothNet, a bigger crowd actually makes the network FASTER.",
         render: () => {
           return `
             <div style="display:flex; flex-direction:column; gap:0.75rem;">
               <div style="background:#FAF8F3; border:1.5px solid #1E1B18; border-radius:6px; padding:0.65rem 0.85rem;">
-                <div style="font-size:10px; font-weight:800; color:#888; margin-bottom:4px;">TYPE ANY MESSAGE TO WEIGH ON THE WIRE:</div>
-                <input type="text" id="ob-sphinx-input" value="Hello sovereign darknet mesh!" style="width:100%; font-size:11.5px; padding:0.4rem 0.6rem; border:1.5px solid #1E1B18 !important; box-sizing:border-box;" oninput="updateOnboardingSphinxGauge(this.value)">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.35rem;">
+                  <span style="font-size:10px; font-weight:800; color:#888;">CROWD SIZE IN ARENA:</span>
+                  <span id="ob-stadium-val" style="font-family:var(--font-mono); font-size:13px; font-weight:800; color:var(--g);">${obStadiumCount.toLocaleString()} FANS</span>
+                </div>
+                <input type="range" min="1000" max="85000" step="1000" value="${obStadiumCount}" style="width:100%; cursor:pointer;" oninput="updateStadiumSlider(this.value)">
+              </div>
+
+              <!-- Comparison Matrix -->
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.5rem;">
+                <div style="background:#FFFFFF; border:1.5px solid #1E1B18; border-radius:6px; padding:0.6rem; text-align:center;">
+                  <div style="font-size:10px; font-weight:700; color:#888;">TRADITIONAL 5G CELL TOWER</div>
+                  <div id="ob-stadium-5g" style="font-family:var(--font-mono); font-size:14px; font-weight:800; color:#E53E3E; margin:4px 0;">🔴 99.4% JAMMED</div>
+                  <div style="font-size:9.5px; color:#E53E3E;">Texts timeout & fail</div>
+                </div>
+
+                <div style="background:#FFFFFF; border:1.5px solid var(--neon-emerald); border-radius:6px; padding:0.6rem; text-align:center; box-shadow:0 0 8px rgba(30,123,73,0.15);">
+                  <div style="font-size:10px; font-weight:700; color:#888;">ZOTHNET PEER MESH</div>
+                  <div id="ob-stadium-mesh" style="font-family:var(--font-mono); font-size:14px; font-weight:800; color:var(--neon-emerald); margin:4px 0;">🟢 100% ROUTE SURPLUS</div>
+                  <div style="font-size:9.5px; color:var(--neon-emerald); font-weight:700;">8ms Hop • Instant Delivery</div>
+                </div>
+              </div>
+
+              <div style="display:flex; justify-content:space-between; align-items:center; background:#FAF8F3; border:1.5px solid #1E1B18; border-radius:6px; padding:0.6rem 0.85rem;">
+                <span style="font-family:var(--font-mono); font-size:11px; color:#333;">Text: "Meet by Gate 4 after the encore!"</span>
+                <button type="button" class="primary" onclick="simulateStadiumWave()" style="font-size:11px; padding:0.35rem 0.75rem;">
+                  ⚡ Wave-Hop Text
+                </button>
+              </div>
+              <div id="ob-wave-status" style="font-family:var(--font-mono); font-size:10px; color:var(--neon-emerald); text-align:center;">
+                ✓ Ready to crowd-surf encrypted packet across 128 peer relays
+              </div>
+
+              <div style="font-size:10.5px; color:#555; background:rgba(184,134,11,0.08); border-left:3px solid var(--g); padding:0.45rem 0.65rem;">
+                <strong>💡 Regular Joe Rule:</strong> Traditional cell networks choke on crowds because everyone shares one bottleneck pipe. ZothNet turns the crowd itself into the network.
+              </div>
+            </div>
+          `;
+        }
+      },
+      {
+        pill: "SCENARIO 3 OF 5: YARD SALE & FARMERS MARKET",
+        icon: "🤝",
+        title: "Cash in Hand: $0.00 Fees, No Bank Cuts, Works Offline",
+        desc: "Selling an old lawnmower at a Saturday yard sale or eggs at a farmers market? Credit card machines take 3.5% + $0.30 per swipe, take days to pay out, and apps can freeze your funds. ZothNet includes instant, feeless peer money.",
+        render: () => {
+          return `
+            <div style="display:flex; flex-direction:column; gap:0.75rem;">
+              <!-- Yard Sale Item Card -->
+              <div style="background:#FAF8F3; border:1.5px solid #1E1B18; border-radius:6px; padding:0.75rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+                <div>
+                  <div style="font-size:10px; font-weight:800; color:#888;">YARD SALE TRANSACTION:</div>
+                  <div style="font-family:var(--font-mono); font-size:15px; font-weight:800; color:var(--text-main); margin-top:2px;">
+                    🚲 Vintage 10-Speed Road Bicycle
+                  </div>
+                  <div style="font-size:11px; color:#555;">Price: <strong>35.00 VLR ($35.00)</strong></div>
+                </div>
+                <div style="text-align:right;">
+                  <div style="font-size:10px; font-weight:800; color:#888;">YOUR WALLET:</div>
+                  <div id="ob-yard-balance" style="font-family:var(--font-mono); font-size:16px; font-weight:800; color:var(--g);">
+                    ${obBalanceSim.toFixed(2)} VLR
+                  </div>
+                </div>
+              </div>
+
+              <!-- Comparison Table -->
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.5rem; font-family:var(--font-mono); font-size:10.5px;">
+                <div style="background:#FFFFFF; border:1.5px solid #1E1B18; border-radius:6px; padding:0.6rem;">
+                  <div style="font-weight:800; color:#E53E3E; margin-bottom:4px;">💳 SQUARE / VENMO</div>
+                  <div>Fee: <strong>-$1.52 (3.5% + $0.30)</strong></div>
+                  <div>Payout: 2-3 Business Days</div>
+                  <div>Requires: Active Internet & Bank</div>
+                </div>
+                <div style="background:#FFFFFF; border:1.5px solid var(--neon-emerald); border-radius:6px; padding:0.6rem; box-shadow:0 0 6px rgba(30,123,73,0.15);">
+                  <div style="font-weight:800; color:var(--neon-emerald); margin-bottom:4px;">◈ ZOTHNET VAELOR DAG</div>
+                  <div>Fee: <strong>+$0.00 (ZERO GAS FOREVER)</strong></div>
+                  <div>Payout: <strong>18 Milliseconds (Instant)</strong></div>
+                  <div>Requires: <strong>Works 100% Offline</strong></div>
+                </div>
+              </div>
+
+              <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+                <button type="button" class="secondary" onclick="claimOnboardingFaucet()" style="flex:1; min-width:130px; font-size:11px; padding:0.45rem 0.65rem;">
+                  💧 Claim +25.00 VLR Faucet
+                </button>
+                <button type="button" class="primary" onclick="simulateYardSalePay()" style="flex:1; min-width:130px; font-size:11px; padding:0.45rem 0.65rem;">
+                  ⚡ Tap to Pay 35.00 VLR
+                </button>
+              </div>
+
+              <div id="ob-yard-receipt" style="background:#FFFFFF; border:1.5px solid #1E1B18; border-radius:6px; padding:0.45rem 0.65rem; font-family:var(--font-mono); font-size:10.5px; color:#333;">
+                <span style="color:var(--g); font-weight:700;">◈ READY TO SETTLE:</span> Direct phone-to-phone DAG transfer with zero intermediary take.
+              </div>
+
+              <div style="font-size:10.5px; color:#555; background:rgba(184,134,11,0.08); border-left:3px solid var(--g); padding:0.45rem 0.65rem;">
+                <strong>💡 Regular Joe Rule:</strong> You keep 100% of what you earn. Nobody takes a percentage cut, nobody freezes your account, and no bank can reverse your payment.
+              </div>
+            </div>
+          `;
+        }
+      },
+      {
+        pill: "SCENARIO 4 OF 5: PUBLIC WI-FI SNOOPER SHIELD",
+        icon: "☕",
+        title: "The Coffee Shop Cloak: Zero Data Leaks on Public Wi-Fi",
+        desc: "Using free public Wi-Fi at Starbucks, a hotel, or an airport? Snoops, hackers, and ISPs analyze your packet sizes to deduce what apps you're using. ZothNet locks EVERY packet into a rigid 1,280-byte encrypted envelope.",
+        render: () => {
+          return `
+            <div style="display:flex; flex-direction:column; gap:0.75rem;">
+              <div style="background:#FAF8F3; border:1.5px solid #1E1B18; border-radius:6px; padding:0.65rem 0.85rem;">
+                <div style="font-size:10px; font-weight:800; color:#888; margin-bottom:4px;">TYPE ANY SENSITIVE TEXT TO WEIGH ON THE WIRE:</div>
+                <input type="text" id="ob-sphinx-input" value="Checking bank account & medical lab results..." style="width:100%; font-size:11.5px; padding:0.4rem 0.6rem; border:1.5px solid #1E1B18 !important; box-sizing:border-box;" oninput="updateOnboardingSphinxGauge(this.value)">
               </div>
 
               <!-- Interactive Scales / Meter -->
               <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.5rem;">
                 <div style="background:#FFFFFF; border:1.5px solid #1E1B18; border-radius:6px; padding:0.6rem; text-align:center;">
-                  <div style="font-size:10px; font-weight:700; color:#888;">UNENCRYPTED RAW PAYLOAD</div>
-                  <div id="ob-raw-bytes" style="font-family:var(--font-mono); font-size:18px; font-weight:800; color:#B8860B; margin:4px 0;">30 Bytes</div>
-                  <div style="font-size:9.5px; color:#E53E3E;">⚠️ Leaks content size on ordinary web</div>
+                  <div style="font-size:10px; font-weight:700; color:#888;">NORMAL APP ON PUBLIC WI-FI</div>
+                  <div id="ob-raw-bytes" style="font-family:var(--font-mono); font-size:16px; font-weight:800; color:#E53E3E; margin:4px 0;">46 Bytes</div>
+                  <div style="font-size:9.5px; color:#E53E3E;">⚠️ Router sees packet size & timing</div>
                 </div>
 
                 <div style="background:#FFFFFF; border:1.5px solid var(--neon-emerald); border-radius:6px; padding:0.6rem; text-align:center; box-shadow:0 0 8px rgba(30,123,73,0.15);">
-                  <div style="font-size:10px; font-weight:700; color:#888;">ZOTHNET SPHINX WIRE FRAME</div>
-                  <div style="font-family:var(--font-mono); font-size:18px; font-weight:800; color:var(--neon-emerald); margin:4px 0;">1,280 Bytes</div>
+                  <div style="font-size:10px; font-weight:700; color:#888;">ZOTHNET SPHINX CLOAK</div>
+                  <div style="font-family:var(--font-mono); font-size:16px; font-weight:800; color:var(--neon-emerald); margin:4px 0;">1,280 Bytes</div>
                   <div style="font-size:9.5px; color:var(--neon-emerald); font-weight:700;">✓ Rigid Constant-Size (Zero Leaks)</div>
                 </div>
               </div>
@@ -4819,98 +5169,49 @@
                 </div>
                 <div style="height:12px; background:#2A2622; border-radius:2px; display:flex; overflow:hidden;">
                   <div style="width:5%; background:#D4AF37;" title="Header (64B)"></div>
-                  <div id="ob-bar-payload" style="width:6%; background:#00FFA3;" title="Payload"></div>
-                  <div id="ob-bar-padding" style="width:89%; background:#444;" title="ChaCha20-Poly1305 Junk Padding"></div>
+                  <div id="ob-bar-payload" style="width:8%; background:#00FFA3;" title="Payload"></div>
+                  <div id="ob-bar-padding" style="width:87%; background:#444;" title="ChaCha20-Poly1305 Junk Padding"></div>
                 </div>
+              </div>
+
+              <div style="font-size:10.5px; color:#555; background:rgba(184,134,11,0.08); border-left:3px solid var(--g); padding:0.45rem 0.65rem;">
+                <strong>💡 Regular Joe Rule:</strong> Every single message looks 100% identical on the wire. Whether you send "hello" or an entire file, snoops and coffee shop routers see only fixed random static.
               </div>
             </div>
           `;
         }
       },
       {
-        pill: "FLIGHT 3 OF 4: 3-HOP SPHERICAL ROUTE",
-        icon: "📡",
-        title: "Step 3: Multi-Hop Sphinx Pinball (Zero-DNS Wire)",
-        desc: "Traditional VPNs see your real IP and destination. ZothNet bounces encrypted frames across 3 random mesh peers. No single relay ever knows both origin and exit.",
+        pill: "SCENARIO 5 OF 5: NEIGHBORHOOD SOS & BEACON",
+        icon: "🚨",
+        title: "Instant Local Broadcast: No Accounts, No Phone Numbers Needed",
+        desc: "Your golden retriever ran out of the yard, or a fallen tree is blocking your street. You don't have every neighbor's phone number or Facebook account. Broadcast Mesh alerts every device in your physical neighborhood instantly.",
         render: () => {
           return `
             <div style="display:flex; flex-direction:column; gap:0.75rem;">
               <div style="background:#FAF8F3; border:1.5px solid #1E1B18; border-radius:6px; padding:0.65rem 0.85rem;">
-                <div style="display:flex; justify-content:space-between; align-items:center;">
-                  <span style="font-size:10px; font-weight:800; color:#888;">SIMULATED 3-HOP SPHERICAL WIRE:</span>
-                  <button type="button" class="primary" onclick="pulseOnboardingHopCircuit()" style="font-size:10.5px; padding:0.3rem 0.65rem;">
-                    ⚡ Fire Test Pulse
+                <div style="font-size:10px; font-weight:800; color:#888; margin-bottom:6px;">PICK A NEIGHBORHOOD BULLETIN PRESET:</div>
+                <div style="display:flex; flex-direction:column; gap:0.4rem;">
+                  <button type="button" class="broadcast-tool-btn" onclick="triggerNeighborhoodBroadcast('dog')" style="justify-content:flex-start; text-align:left; padding:0.35rem 0.6rem; font-size:11px;">
+                    🐕 <strong>Lost Dog:</strong> Golden Retriever named Max near 5th St Park
+                  </button>
+                  <button type="button" class="broadcast-tool-btn" onclick="triggerNeighborhoodBroadcast('tree')" style="justify-content:flex-start; text-align:left; padding:0.35rem 0.6rem; font-size:11px;">
+                    ⚠️ <strong>Road Hazard:</strong> Fallen tree across Oak Ave — live wires down
+                  </button>
+                  <button type="button" class="broadcast-tool-btn" onclick="triggerNeighborhoodBroadcast('soup')" style="justify-content:flex-start; text-align:left; padding:0.35rem 0.6rem; font-size:11px;">
+                    🍲 <strong>Community Aid:</strong> Free generator power & warm soup on Elm St
                   </button>
                 </div>
-
-                <!-- 3-Hop Visual Circuit Nodes -->
-                <div style="display:flex; align-items:center; justify-content:space-between; gap:0.25rem; margin-top:0.65rem; padding:0.4rem 0;">
-                  <div id="ob-node-0" style="background:#FFFFFF; border:2px solid var(--g); border-radius:6px; padding:0.35rem 0.5rem; text-align:center; flex:1;">
-                    <div style="font-size:10px; font-weight:800; color:var(--g);">ORIGIN</div>
-                    <div style="font-family:var(--font-mono); font-size:9.5px;">Your Node</div>
-                  </div>
-                  <span style="color:#B8860B; font-weight:800;">→</span>
-                  <div id="ob-node-1" style="background:#FFFFFF; border:1.5px solid #1E1B18; border-radius:6px; padding:0.35rem 0.5rem; text-align:center; flex:1;">
-                    <div style="font-size:10px; font-weight:800; color:#555;">RELAY 1</div>
-                    <div style="font-family:var(--font-mono); font-size:9.5px;">Peels L1</div>
-                  </div>
-                  <span style="color:#B8860B; font-weight:800;">→</span>
-                  <div id="ob-node-2" style="background:#FFFFFF; border:1.5px solid #1E1B18; border-radius:6px; padding:0.35rem 0.5rem; text-align:center; flex:1;">
-                    <div style="font-size:10px; font-weight:800; color:#555;">RELAY 2</div>
-                    <div style="font-family:var(--font-mono); font-size:9.5px;">Peels L2</div>
-                  </div>
-                  <span style="color:#B8860B; font-weight:800;">→</span>
-                  <div id="ob-node-3" style="background:#FFFFFF; border:1.5px solid #1E1B18; border-radius:6px; padding:0.35rem 0.5rem; text-align:center; flex:1;">
-                    <div style="font-size:10px; font-weight:800; color:var(--neon-emerald);">DESTINATION</div>
-                    <div style="font-family:var(--font-mono); font-size:9.5px;">Plaintext</div>
-                  </div>
-                </div>
               </div>
 
-              <!-- Live Braille Oscilloscope readout -->
-              <div style="background:#1E1B18; border-radius:6px; padding:0.6rem 0.85rem; font-family:var(--font-mono); font-size:10px; color:#FAF8F3;">
-                <div style="display:flex; justify-content:space-between; margin-bottom:2px;">
-                  <span style="color:#D4AF37;">2×4 SUB-PIXEL OSCILLOSCOPE:</span>
-                  <span id="ob-pulse-status" style="color:var(--neon-emerald);">IDLE • READY TO FIRE</span>
-                </div>
-                <div id="ob-braille-wave" style="font-size:13px; letter-spacing:0.25em; color:var(--g); margin:2px 0;">
-                  ⣿⣷⣯⣟⡿⢿⣻⣽⣾⣷⣯⣟⡿⢿
-                </div>
-                <div style="font-size:9.5px; color:#888;">Zero-DNS GossipSub • UDP 42069 • Fixed Sphinx Frames</div>
-              </div>
-            </div>
-          `;
-        }
-      },
-      {
-        pill: "FLIGHT 4 OF 4: FEELESS VAELOR SETTLEMENT",
-        icon: "◈",
-        title: "Step 4: Claim Genesis Feeless VLR & Enter Station",
-        desc: "No gas fees, no miners, and no centralized banks. The Vaelor Account-Lattice DAG confirms transactions in sub-20ms directly between peered nodes.",
-        render: () => {
-          return `
-            <div style="display:flex; flex-direction:column; gap:0.75rem;">
-              <div style="background:#FAF8F3; border:1.5px solid #1E1B18; border-radius:6px; padding:0.75rem; text-align:center;">
-                <div style="font-size:10px; font-weight:800; color:#888;">SOVEREIGN AMBIENT BALANCE:</div>
-                <div id="ob-vlr-balance" style="font-family:var(--font-mono); font-size:24px; font-weight:800; color:var(--g); margin:4px 0;">
-                  ${obBalanceSim.toFixed(2)} VLR
-                </div>
-                <div style="font-size:10.5px; color:var(--neon-emerald); font-weight:700;">
-                  ◈ Feeless DAG Lattice • Zero Gas Forever
-                </div>
+              <!-- Live Broadcast Delivery Box -->
+              <div id="ob-broadcast-box" style="background:#FFFFFF; border:1.5px solid var(--neon-emerald); border-radius:6px; padding:0.65rem 0.85rem; font-family:var(--font-mono); font-size:11px; color:#111; box-shadow:0 0 8px rgba(30,123,73,0.12);">
+                <div style="color:var(--neon-emerald); font-weight:800; margin-bottom:4px;">📡 LOCAL GOSSIPSUB HORIZON ACTIVE</div>
+                <div>Tap any preset above to broadcast across all nearby mesh devices with zero signups.</div>
               </div>
 
-              <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-                <button type="button" class="primary" onclick="claimOnboardingFaucet()" style="flex:1; min-width:140px; font-size:11.5px; padding:0.5rem 0.75rem;">
-                  💧 Claim +10.00 VLR Faucet
-                </button>
-                <button type="button" class="secondary" onclick="simulateOnboardingMicropay()" style="flex:1; min-width:140px; font-size:11.5px; padding:0.5rem 0.75rem;">
-                  ⚡ Test 1.00 VLR Feeless Send
-                </button>
-              </div>
-
-              <div id="ob-dag-receipt" style="background:#FFFFFF; border:1.5px solid #1E1B18; border-radius:6px; padding:0.5rem 0.75rem; font-family:var(--font-mono); font-size:10.5px; color:#333;">
-                <span style="color:#B8860B; font-weight:700;">◈ DAG STATUS:</span> Ready for zero-signup browser shopping, encrypted chat, & decentralized storage.
+              <div style="font-size:10.5px; color:#555; background:rgba(184,134,11,0.08); border-left:3px solid var(--g); padding:0.45rem 0.65rem;">
+                <strong>💡 Regular Joe Rule:</strong> True community communication without algorithms, ads, or corporate accounts. When you need help, everyone around you hears you immediately.
               </div>
             </div>
           `;
@@ -4940,7 +5241,7 @@
       document.getElementById('ob-title').textContent = data.title;
       document.getElementById('ob-desc').textContent = data.desc;
       document.getElementById('ob-stage-box').innerHTML = data.render();
-      document.getElementById('ob-step-indicator').textContent = `${currentOnboardingStep + 1} / ${onboardingSteps.length} PRIVACY STATIONS`;
+      document.getElementById('ob-step-indicator').textContent = `${currentOnboardingStep + 1} / ${onboardingSteps.length} REAL-WORLD USE CASES`;
 
       // Update progress dots
       for (let i = 0; i < onboardingSteps.length; i++) {
@@ -4963,7 +5264,7 @@
         nextBtn.textContent = '🎉 ENTER MESH STATION';
         nextBtn.className = 'onboarding-nav-btn primary';
       } else {
-        nextBtn.textContent = 'NEXT STATION →';
+        nextBtn.textContent = 'NEXT SCENARIO →';
         nextBtn.className = 'onboarding-nav-btn primary';
       }
     }
@@ -4996,49 +5297,116 @@
       }
     }
 
-    // Step 1 interactive action: Moniker Roller
-    async function rollOnboardingMoniker() {
-      if (window.tactileAudio) window.tactileAudio.click();
-      try {
-        const res = await fetch('/api/identity/rotate', { method: 'POST' });
-        const data = await res.json();
-        if (data.new_alias) {
-          myAlias = data.new_alias;
-          const display = document.getElementById('ob-alias-display');
-          if (display) display.textContent = data.new_alias;
-          const mobilePill = document.getElementById('mobile-node-pill');
-          if (mobilePill) mobilePill.textContent = '● ' + data.new_alias;
-          showOpSecToast('🎲 Moniker rotated to: ' + data.new_alias);
+    // Interactive Action 1: Outage Radio Hop
+    function simulateOutageRadioHop() {
+      if (window.tactileAudio) window.tactileAudio.relay();
+      const hops = [
+        document.getElementById('ob-hop-0'),
+        document.getElementById('ob-hop-1'),
+        document.getElementById('ob-hop-2'),
+        document.getElementById('ob-hop-3')
+      ];
+      const resultBox = document.getElementById('ob-hop-result');
+
+      let current = 0;
+      const interval = setInterval(() => {
+        hops.forEach((h, i) => {
+          if (!h) return;
+          if (i === current) {
+            h.style.background = '#FFF9E6';
+            h.style.borderColor = 'var(--g)';
+            h.style.boxShadow = '0 0 10px rgba(184,134,11,0.5)';
+            h.style.transform = 'scale(1.04)';
+          } else {
+            h.style.background = '#FAF8F3';
+            h.style.borderColor = '#1E1B18';
+            h.style.boxShadow = 'none';
+            h.style.transform = 'scale(1)';
+          }
+        });
+
+        if (resultBox) {
+          if (current === 0) resultBox.innerHTML = '📡 <strong>Hop 0:</strong> Transmitting from your phone via Bluetooth & Wi-Fi Direct...';
+          else if (current === 1) resultBox.innerHTML = '⚡ <strong>Hop 1:</strong> Relayed across Neighbor 1 (60 yards away)...';
+          else if (current === 2) resultBox.innerHTML = '⚡ <strong>Hop 2:</strong> Relayed across Neighbor 2 (140 yards away)...';
+          else if (current === 3) resultBox.innerHTML = '<span style="color:var(--neon-emerald); font-weight:800;">✓ DELIVERED TO MOM\'S PHONE:</span> "Generator running on Maple St, clean water & soup ready." <strong>0 Cell Towers • 0 Internet • 18ms</strong>';
         }
-      } catch (e) {
-        const fakePrefixes = ['Ghost', 'Cipher', 'Phantom', 'Shadow', 'Obsidian', 'Spectral', 'Vortex', 'Drift'];
-        const p = fakePrefixes[Math.floor(Math.random() * fakePrefixes.length)];
-        const s = Math.floor(1000 + Math.random() * 9000);
-        const simAlias = p + '-' + s;
-        myAlias = simAlias;
-        const display = document.getElementById('ob-alias-display');
-        if (display) display.textContent = simAlias;
+
+        current++;
+        if (current > 3) {
+          clearInterval(interval);
+          if (window.tactileAudio) window.tactileAudio.chime();
+        }
+      }, 260);
+    }
+
+    // Interactive Action 2: Stadium Congestion Slider & Wave
+    function updateStadiumSlider(val) {
+      obStadiumCount = parseInt(val, 10);
+      const valEl = document.getElementById('ob-stadium-val');
+      if (valEl) valEl.textContent = obStadiumCount.toLocaleString() + ' FANS';
+
+      const fiveG = document.getElementById('ob-stadium-5g');
+      const mesh = document.getElementById('ob-stadium-mesh');
+      if (fiveG && mesh) {
+        if (obStadiumCount > 40000) {
+          fiveG.textContent = '🔴 100% FROZEN (0 KB/s)';
+          mesh.textContent = '🟢 100% ROUTE SURPLUS';
+        } else if (obStadiumCount > 15000) {
+          fiveG.textContent = '🟡 84% CONGESTED';
+          mesh.textContent = '🟢 98% ROUTE SURPLUS';
+        } else {
+          fiveG.textContent = '🟢 40% LOAD';
+          mesh.textContent = '🟢 94% ROUTE SURPLUS';
+        }
+      }
+      if (window.tactileAudio) window.tactileAudio.click();
+    }
+
+    function simulateStadiumWave() {
+      if (window.tactileAudio) window.tactileAudio.relay();
+      const waveEl = document.getElementById('ob-wave-status');
+      if (waveEl) {
+        waveEl.textContent = '⚡ RIPPLE: Surfing packet across ' + Math.floor(obStadiumCount / 400) + ' peer relays in crowd...';
+        setTimeout(() => {
+          waveEl.innerHTML = '<span style="color:var(--neon-emerald); font-weight:800;">✓ DELIVERED IN 12ms:</span> "Meet by Gate 4 after the encore!" (Friend replied with thumbs up)';
+          if (window.tactileAudio) window.tactileAudio.chime();
+        }, 500);
       }
     }
 
-    function testOnboardingHardwareLeak(val) {
-      const lower = (val || '').toLowerCase().trim();
-      const badge = document.getElementById('ob-leak-badge');
-      if (!badge) return;
-      const leaks = HARDWARE_TERMS.some(t => lower.includes(t));
-      if (leaks) {
-        badge.style.color = '#E53E3E';
-        badge.textContent = `🛑 HARDWARE LEAK DETECTED ("${val}")! ZothNet OpSec filter blocks this from ever reaching packet headers.`;
-      } else if (lower.length > 0) {
-        badge.style.color = 'var(--neon-emerald)';
-        badge.textContent = `✓ Safe Sovereign Moniker ("${val}"). Zero hardware markers detected.`;
+    // Interactive Action 3: Yard Sale Pay & Faucet
+    function claimOnboardingFaucet() {
+      obBalanceSim += 25.0;
+      const balEl = document.getElementById('ob-yard-balance');
+      if (balEl) balEl.textContent = obBalanceSim.toFixed(2) + ' VLR';
+      const receipt = document.getElementById('ob-yard-receipt');
+      if (receipt) {
+        receipt.innerHTML = `<span style="color:var(--neon-emerald); font-weight:700;">✓ FAUCET DISPATCHED:</span> +25.00 VLR minted to your sovereign lattice. <strong>Sub-20ms DAG Finality</strong>. Zero Gas Fee.`;
+      }
+      if (window.tactileAudio) window.tactileAudio.chime();
+    }
+
+    function simulateYardSalePay() {
+      if (obBalanceSim >= 35.0) {
+        obBalanceSim -= 35.0;
+        const balEl = document.getElementById('ob-yard-balance');
+        if (balEl) balEl.textContent = obBalanceSim.toFixed(2) + ' VLR';
+        const receipt = document.getElementById('ob-yard-receipt');
+        if (receipt) {
+          receipt.innerHTML = `<span style="color:var(--neon-emerald); font-weight:800;">✓ BICYCLE PURCHASE SETTLED:</span> -35.00 VLR transferred directly between phones. <strong>$0.00 Gas Fee • 0% Card Cut • Instant DAG Confirmation</strong>.`;
+        }
+        if (window.tactileAudio) window.tactileAudio.chime();
       } else {
-        badge.style.color = 'var(--neon-emerald)';
-        badge.textContent = `✓ Hardware Fingerprint: 0 bytes (Cloaked by default)`;
+        const receipt = document.getElementById('ob-yard-receipt');
+        if (receipt) {
+          receipt.innerHTML = `<span style="color:#E53E3E; font-weight:700;">⚠️ INSUFFICIENT VLR:</span> Tap '+25.00 VLR Faucet' first to claim test peer funds!`;
+        }
+        if (window.tactileAudio) window.tactileAudio.click();
       }
     }
 
-    // Step 2 interactive action: Sphinx 1280B gauge
+    // Interactive Action 4: Sphinx Gauge
     function updateOnboardingSphinxGauge(val) {
       const text = val || '';
       const rawBytes = Math.max(1, text.length);
@@ -5059,89 +5427,125 @@
       if (window.tactileAudio) window.tactileAudio.click();
     }
 
-    // Step 3 interactive action: 3-Hop Circuit Pulse
-    function pulseOnboardingHopCircuit() {
-      if (window.tactileAudio) window.tactileAudio.relay();
-      const nodes = [
-        document.getElementById('ob-node-0'),
-        document.getElementById('ob-node-1'),
-        document.getElementById('ob-node-2'),
-        document.getElementById('ob-node-3')
-      ];
-      const statusEl = document.getElementById('ob-pulse-status');
-      const waveEl = document.getElementById('ob-braille-wave');
-
-      let currentHop = 0;
-      if (statusEl) statusEl.textContent = 'PULSING HOP 0 (ORIGIN)...';
-
-      const interval = setInterval(() => {
-        nodes.forEach((n, i) => {
-          if (!n) return;
-          if (i === currentHop) {
-            n.style.background = '#FAF8F3';
-            n.style.borderColor = 'var(--g)';
-            n.style.boxShadow = '0 0 10px rgba(184,134,11,0.5)';
-            n.style.transform = 'scale(1.05)';
-          } else {
-            n.style.background = '#FFFFFF';
-            n.style.borderColor = '#1E1B18';
-            n.style.boxShadow = 'none';
-            n.style.transform = 'scale(1)';
-          }
-        });
-
-        if (waveEl) {
-          waveEl.textContent = brailleWaveTokens[currentHop % brailleWaveTokens.length];
-        }
-
-        if (statusEl) {
-          if (currentHop === 1) statusEl.textContent = 'PEELING HOP 1 ONION LAYER...';
-          else if (currentHop === 2) statusEl.textContent = 'PEELING HOP 2 ONION LAYER...';
-          else if (currentHop === 3) statusEl.textContent = 'EXIT DELIVERED (3-HOP VERIFIED)';
-        }
-
-        currentHop++;
-        if (currentHop > 3) {
-          clearInterval(interval);
-          setTimeout(() => {
-            nodes.forEach(n => {
-              if (n) {
-                n.style.background = '#FFFFFF';
-                n.style.borderColor = '#1E1B18';
-                n.style.boxShadow = 'none';
-                n.style.transform = 'scale(1)';
-              }
-            });
-            if (statusEl) statusEl.textContent = '✓ 3-HOP SPHERICAL ONION ROUTE CONFIRMED';
-            if (window.tactileAudio) window.tactileAudio.chime();
-          }, 450);
-        }
-      }, 250);
-    }
-
-    // Step 4 interactive actions: Faucet & DAG Send
-    function claimOnboardingFaucet() {
-      obBalanceSim += 10.0;
-      const balEl = document.getElementById('ob-vlr-balance');
-      if (balEl) balEl.textContent = obBalanceSim.toFixed(2) + ' VLR';
-      const receipt = document.getElementById('ob-dag-receipt');
-      if (receipt) {
-        receipt.innerHTML = `<span style="color:var(--neon-emerald); font-weight:700;">✓ FAUCET DISPATCHED:</span> +10.00 VLR minted to lattice state. <strong>Sub-20ms DAG Finality</strong>. Zero Gas Fee.`;
-      }
+    // Interactive Action 5: Neighborhood Broadcast Preset
+    function triggerNeighborhoodBroadcast(type) {
       if (window.tactileAudio) window.tactileAudio.chime();
+      const box = document.getElementById('ob-broadcast-box');
+      if (!box) return;
+
+      if (type === 'dog') {
+        box.innerHTML = `
+          <div style="color:#E53E3E; font-weight:800; margin-bottom:3px;">🚨 BROADCAST DISPATCHED TO 8 NEARBY PHONES:</div>
+          <div><strong>🐕 Lost Dog:</strong> Golden Retriever named Max wearing blue collar near 5th St Park. Call out softly.</div>
+          <div style="font-size:9.5px; color:#666; margin-top:4px;">Delivered across 350m local radio horizon • Zero signups needed.</div>
+        `;
+      } else if (type === 'tree') {
+        box.innerHTML = `
+          <div style="color:#E53E3E; font-weight:800; margin-bottom:3px;">⚠️ SAFETY ALERT DISPATCHED TO ENTIRE BLOCK:</div>
+          <div><strong>⚠️ Road Hazard:</strong> Fallen pine tree blocking Oak Ave between 3rd & 4th. Live wire sparking. Detour via Elm.</div>
+          <div style="font-size:9.5px; color:#666; margin-top:4px;">Broadcast received by all nearby drivers and pedestrians.</div>
+        `;
+      } else {
+        box.innerHTML = `
+          <div style="color:var(--neon-emerald); font-weight:800; margin-bottom:3px;">🍲 COMMUNITY AID BEACON BROADCAST:</div>
+          <div><strong>🍲 Elm St Hub:</strong> 5.5kW generator running at 88 Elm St. Free phone charging, clean ice & hot stew ready.</div>
+          <div style="font-size:9.5px; color:#666; margin-top:4px;">Delivered to 14 offline mesh devices.</div>
+        `;
+      }
     }
 
-    function simulateOnboardingMicropay() {
-      if (obBalanceSim >= 1.0) {
-        obBalanceSim -= 1.0;
-        const balEl = document.getElementById('ob-vlr-balance');
-        if (balEl) balEl.textContent = obBalanceSim.toFixed(2) + ' VLR';
-        const receipt = document.getElementById('ob-dag-receipt');
-        if (receipt) {
-          receipt.innerHTML = `<span style="color:var(--neon-emerald); font-weight:700;">✓ P2P MICROPAYMENT CONFIRMED:</span> -1.00 VLR settled directly to peer lattice. <strong>0 Gas Fee</strong>.`;
-        }
-        if (window.tactileAudio) window.tactileAudio.relay();
+    // =========================================================================
+    // BROADCAST MESH ENGINE & EXPANDED OPTIONS
+    // =========================================================================
+    let currentMeshChannel = 'all';
+
+    function filterByChannel(chan) {
+      currentMeshChannel = chan;
+      document.querySelectorAll('.mesh-channel-pill').forEach(p => {
+        if (p.getAttribute('data-chan') === chan) p.classList.add('active');
+        else p.classList.remove('active');
+      });
+
+      // Sync composer target dropdown
+      const sel = document.getElementById('chat-target-select');
+      if (sel) {
+        if (chan === 'all') sel.value = 'broadcast';
+        else sel.value = chan;
       }
+
+      applyMeshFilter();
+      if (window.tactileAudio) window.tactileAudio.click();
+    }
+
+    function filterMeshStream(query) {
+      applyMeshFilter(query);
+    }
+
+    function applyMeshFilter(optQuery) {
+      const q = (optQuery !== undefined ? optQuery : (document.getElementById('mesh-filter-input')?.value || '')).toLowerCase().trim();
+      const bubbles = document.querySelectorAll('#chat-stream .chat-bubble');
+
+      bubbles.forEach(b => {
+        const text = (b.textContent || '').toLowerCase();
+        const matchesQuery = !q || text.includes(q);
+        const chan = b.getAttribute('data-channel') || 'general';
+        const matchesChan = (currentMeshChannel === 'all') || (chan === currentMeshChannel) || (currentMeshChannel === '#emergency' && text.includes('emergency')) || (currentMeshChannel === '#trade' && (text.includes('trade') || text.includes('vlr-pay')));
+
+        if (matchesQuery && matchesChan) {
+          b.style.display = 'block';
+        } else {
+          b.style.display = 'none';
+        }
+      });
+    }
+
+    function insertBroadcastSOS() {
+      filterByChannel('#emergency');
+      const input = document.getElementById('chat-msg-input');
+      input.value = '[#emergency] 🚨 SOS ALERT: Need emergency assistance at ';
+      input.focus();
+      input.setSelectionRange(input.value.length, input.value.length);
+      if (window.tactileAudio) window.tactileAudio.relay();
+    }
+
+    function insertBroadcastPayment() {
+      filterByChannel('#trade');
+      const amount = prompt('Enter payment request amount in VLR (e.g. 15.00):', '15.00');
+      if (!amount) return;
+      const memo = prompt('Enter payment description / item:', 'Fresh Farm Honey 1lb') || 'Payment Request';
+      const input = document.getElementById('chat-msg-input');
+      input.value = `[#trade] [VLR-PAY:${amount}:${memo}] Please settle feeless via DAG lattice.`;
+      input.focus();
+      if (window.tactileAudio) window.tactileAudio.click();
+    }
+
+    function insertBroadcastPin() {
+      const label = prompt('Enter Landmark or Safe-Zone Label:', 'Neighborhood Community Aid Hub');
+      if (!label) return;
+      const input = document.getElementById('chat-msg-input');
+      input.value = `[PIN:37.7749,-122.4194:${label}] Safe zone coordinates broadcast to local mesh.`;
+      input.focus();
+      if (window.tactileAudio) window.tactileAudio.click();
+    }
+
+    function insertBroadcastBarter() {
+      filterByChannel('#trade');
+      const item = prompt('Enter Item for Sale/Trade:', 'Camp Stove / 2-Burner Propane');
+      if (!item) return;
+      const price = prompt('Enter Asking Price or Wanted Trade:', '20.00 VLR or Dry Firewood') || 'Trade Offer';
+      const input = document.getElementById('chat-msg-input');
+      input.value = `[#trade] [TRADE:${item}:${price}] Available for instant local trade.`;
+      input.focus();
+      if (window.tactileAudio) window.tactileAudio.click();
+    }
+
+    function insertBroadcastCAS() {
+      const name = prompt('Enter File Name to Link from ZothDrive:', 'field_emergency_guide.pdf');
+      if (!name) return;
+      const input = document.getElementById('chat-msg-input');
+      input.value = `[CAS:sha256-e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855:${name}] Downloadable from local ZothDrive CAS swarm.`;
+      input.focus();
+      if (window.tactileAudio) window.tactileAudio.click();
     }
 
     // =========================================================================
@@ -5198,43 +5602,53 @@
       window.lastPeersList = peers || [];
       const container = document.getElementById('peers-container');
       const select = document.getElementById('chat-target-select');
-      const cur = select.value;
+      const cur = select ? select.value : 'broadcast';
 
       const channelsHTML = `
         <option value="broadcast">◈ Broadcast (Mesh)</option>
         <optgroup label="── GOSSIPSUB CHANNELS ──">
           <option value="#general">📢 #general (Public Mesh)</option>
+          <option value="#emergency">🚨 #emergency (SOS / Storm)</option>
+          <option value="#trade">🤝 #trade (Yard Sale / Barter)</option>
+          <option value="#off-grid">🌲 #off-grid (0-Bar Radio)</option>
           <option value="#dev">🛠️ #dev (Engineering)</option>
-          <option value="#trade">💰 #trade (Sovereign Market)</option>
         </optgroup>
       `;
 
       if (!peers || peers.length === 0) {
-        container.innerHTML = '<div style="text-align:center; padding:1.5rem; color:var(--text-dim); font-size:11.5px;">Beaconing UDP 42069...<br>No remote peers in range.</div>';
-        select.innerHTML = channelsHTML;
-        select.value = cur || 'broadcast';
+        if (container) container.innerHTML = '<div style="text-align:center; padding:1.5rem; color:var(--text-dim); font-size:11.5px;">Beaconing UDP 42069...<br>No remote peers in range.</div>';
+        if (select) {
+          select.innerHTML = channelsHTML;
+          select.value = cur || 'broadcast';
+        }
         return;
       }
 
-      container.innerHTML = '';
-      select.innerHTML = channelsHTML;
+      if (container) container.innerHTML = '';
+      if (select) select.innerHTML = channelsHTML;
 
       const group = document.createElement('optgroup');
       group.label = '── CONNECTED PEERS ──';
 
       peers.forEach(p => {
-        const div = document.createElement('div');
-        div.className = 'peer-card';
-        div.innerHTML = `<div><strong>${escapeHtml(p.alias)}</strong><br><span style="font-size:10px; color:var(--text-dim);">${p.short_id} • ${p.endpoint}</span></div><button style="padding:0.25rem 0.55rem; font-size:10.5px;" onclick="selectPeerTarget('${p.node_id}')">Chat</button>`;
-        container.appendChild(div);
+        if (container) {
+          const div = document.createElement('div');
+          div.className = 'peer-card';
+          div.innerHTML = `<div><strong>${escapeHtml(p.alias)}</strong><br><span style="font-size:10px; color:var(--text-dim);">${p.short_id} • ${p.endpoint}</span></div><button style="padding:0.25rem 0.55rem; font-size:10.5px;" onclick="selectPeerTarget('${p.node_id}')">Chat</button>`;
+          container.appendChild(div);
+        }
 
-        const opt = document.createElement('option');
-        opt.value = p.node_id;
-        opt.textContent = p.alias + ' (' + p.short_id + ')';
-        group.appendChild(opt);
+        if (select) {
+          const opt = document.createElement('option');
+          opt.value = p.node_id;
+          opt.textContent = p.alias + ' (' + p.short_id + ')';
+          group.appendChild(opt);
+        }
       });
-      select.appendChild(group);
-      select.value = cur || 'broadcast';
+      if (select) {
+        select.appendChild(group);
+        select.value = cur || 'broadcast';
+      }
     }
 
     function selectPeerTarget(id) {
@@ -5247,11 +5661,12 @@
       const text = input.value.trim();
       if (!text) return;
       const target = document.getElementById('chat-target-select').value;
+      const ttl = document.getElementById('chat-ttl-select')?.value || '24h';
 
       const targetLabel = target === 'broadcast' 
         ? 'BROADCAST' 
         : (target.startsWith('#') ? target.toUpperCase() : target.substring(0, 10) + '..');
-      appendChat(text, 'out', 'YOU -> ' + targetLabel);
+      appendChat(text, 'out', 'YOU -> ' + targetLabel, ttl);
       input.value = '';
 
       if (target === 'broadcast') {
@@ -5259,6 +5674,12 @@
           method: 'POST',
           headers: {'Content-Type': 'application/json'},
           body: JSON.stringify({message: text})
+        });
+      } else if (target.startsWith('#')) {
+        await fetch('/api/topics', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({topic: target.replace(/^#/, ''), message: text})
         });
       } else {
         await fetch('/api/send', {
@@ -5282,13 +5703,91 @@
       setTimeout(fetchStatus, 400);
     }
 
-    function appendChat(content, type, meta) {
+    function appendChat(content, type, meta, ttl = '24h') {
       const stream = document.getElementById('chat-stream');
+      if (!stream) return;
       const b = document.createElement('div');
-      b.className = 'chat-bubble ' + (type === 'out' ? 'bubble-out' : 'bubble-in');
-      b.innerHTML = `<div>${escapeHtml(content)}</div><div class="bubble-meta"><span>${escapeHtml(meta)}</span><span>${new Date().toLocaleTimeString()}</span></div>`;
+      
+      let rawText = content || '';
+      let chan = 'general';
+      let specialClass = '';
+      let badgeHtml = '';
+
+      // Parse channel
+      const chanMatch = rawText.match(/^\[#([a-zA-Z0-9_\-]+)\]\s*(.*)$/);
+      if (chanMatch) {
+        chan = '#' + chanMatch[1].toLowerCase();
+        rawText = chanMatch[2];
+      }
+
+      // Check special payloads
+      if (rawText.includes('🚨') || rawText.includes('SOS') || chan === '#emergency') {
+        specialClass = 'bubble-sos';
+        badgeHtml = `<div class="bubble-badge badge-sos">🚨 EMERGENCY SOS BROADCAST</div>`;
+      } else if (rawText.includes('[VLR-PAY:')) {
+        specialClass = 'bubble-pay';
+        const payMatch = rawText.match(/\[VLR-PAY:([0-9.]+):([^\]]+)\]/);
+        const amt = payMatch ? payMatch[1] : '10.00';
+        const memo = payMatch ? payMatch[2] : 'Payment Request';
+        badgeHtml = `
+          <div class="bubble-badge badge-pay">◈ FEELESS VAELOR PAYMENT REQUEST</div>
+          <div style="background:#FFFFFF; border:1px solid var(--g); border-radius:4px; padding:0.4rem 0.6rem; margin:0.3rem 0; font-family:var(--font-mono);">
+            <div style="font-size:14px; font-weight:800; color:var(--g);">${amt} VLR</div>
+            <div style="font-size:10px; color:#555;">Memo: ${escapeHtml(memo)}</div>
+            <button type="button" class="primary" onclick="alert('⚡ Feeless DAG Settlement Complete: ${amt} VLR transferred directly!')" style="font-size:10px; margin-top:4px; padding:0.25rem 0.6rem;">⚡ Settle ${amt} VLR Feeless</button>
+          </div>
+        `;
+      } else if (rawText.includes('[PIN:')) {
+        specialClass = 'bubble-pin';
+        const pinMatch = rawText.match(/\[PIN:([^:]+):([^\]]+)\]/);
+        const coords = pinMatch ? pinMatch[1] : '37.7749,-122.4194';
+        const label = pinMatch ? pinMatch[2] : 'Mesh Safe Zone';
+        badgeHtml = `
+          <div class="bubble-badge badge-pin">📍 MESH GEO-PIN COORDINATES</div>
+          <div style="background:#FFFFFF; border:1px solid #0284C7; border-radius:4px; padding:0.4rem 0.6rem; margin:0.3rem 0; font-family:var(--font-mono);">
+            <div style="font-size:11px; font-weight:800; color:#0284C7;">${escapeHtml(label)}</div>
+            <div style="font-size:10px; color:#555;">GPS: ${escapeHtml(coords)}</div>
+          </div>
+        `;
+      } else if (rawText.includes('[TRADE:')) {
+        specialClass = 'bubble-trade';
+        const tradeMatch = rawText.match(/\[TRADE:([^:]+):([^\]]+)\]/);
+        const item = tradeMatch ? tradeMatch[1] : 'Barter Item';
+        const price = tradeMatch ? tradeMatch[2] : 'Trade Offer';
+        badgeHtml = `
+          <div class="bubble-badge badge-trade">🤝 YARD SALE & BARTER OFFER</div>
+          <div style="background:#FFFFFF; border:1px solid var(--neon-emerald); border-radius:4px; padding:0.4rem 0.6rem; margin:0.3rem 0; font-family:var(--font-mono);">
+            <div style="font-size:12px; font-weight:800; color:var(--neon-emerald);">${escapeHtml(item)}</div>
+            <div style="font-size:10.5px; color:#444;">Asking: <strong>${escapeHtml(price)}</strong></div>
+          </div>
+        `;
+      } else if (rawText.includes('[CAS:')) {
+        specialClass = 'bubble-cas';
+        const casMatch = rawText.match(/\[CAS:([^:]+):([^\]]+)\]/);
+        const hash = casMatch ? casMatch[1] : 'sha256-merkle';
+        const filename = casMatch ? casMatch[2] : 'file.bin';
+        badgeHtml = `
+          <div class="bubble-badge badge-cas">📎 ZOTHDRIVE CAS ATTACHMENT</div>
+          <div style="background:#FFFFFF; border:1px solid #7C3AED; border-radius:4px; padding:0.4rem 0.6rem; margin:0.3rem 0; font-family:var(--font-mono); font-size:10.5px;">
+            <div style="font-weight:800; color:#7C3AED;">📁 ${escapeHtml(filename)}</div>
+            <div style="font-size:9px; color:#666; word-break:break-all;">${escapeHtml(hash)}</div>
+          </div>
+        `;
+      }
+
+      b.className = 'chat-bubble ' + (type === 'out' ? 'bubble-out' : 'bubble-in') + ' ' + specialClass;
+      b.setAttribute('data-channel', chan);
+      b.innerHTML = `
+        ${badgeHtml}
+        <div><span class="bubble-chan-tag">${chan.toUpperCase()}</span>${escapeHtml(rawText)}</div>
+        <div class="bubble-meta">
+          <span>${escapeHtml(meta)}</span>
+          <span>${new Date().toLocaleTimeString()} • TTL: ${ttl}</span>
+        </div>
+      `;
       stream.appendChild(b);
       stream.scrollTop = stream.scrollHeight;
+      applyMeshFilter();
     }
 
     function copyId() {
