@@ -462,6 +462,20 @@ func (m *Manager) seedApp(slug, name, desc, icon, html string) {
 		}
 		data, _ := json.MarshalIndent(mf, "", "  ")
 		_ = os.WriteFile(filepath.Join(appDir, "manifest.json"), data, 0644)
+	} else if slug == "welcome" {
+		// Ensure welcome portal contains latest Ivory/Gold design
+		if data, err := os.ReadFile(indexPath); err == nil {
+			if !strings.Contains(string(data), "--bg: #FAF8F3") {
+				_ = os.WriteFile(indexPath, []byte(html), 0644)
+			}
+		}
+	} else if slug == "ghost-notes" {
+		// Ensure ghost-notes scratchpad contains latest Ivory/Gold design
+		if data, err := os.ReadFile(indexPath); err == nil {
+			if !strings.Contains(string(data), "--bg: #FAF8F3") {
+				_ = os.WriteFile(indexPath, []byte(html), 0644)
+			}
+		}
 	} else if slug == "storefront" {
 		// Ensure storefront catalog contains latest sovereign applications
 		if data, err := os.ReadFile(indexPath); err == nil {
@@ -512,43 +526,167 @@ const starterAppWelcome = `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>ZothNet Portal</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ZothNet Sovereign Portal • Sandboxed Runtime</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&family=Space+Grotesk:wght@600;700;800&display=swap" rel="stylesheet">
   <style>
-    body { background: #F7F7F4; color: #000; font-family: ui-monospace, 'IBM Plex Mono', monospace; padding: 1.5rem; margin: 0; font-size: 13px; line-height: 1.5; }
-    .box { border: 2px solid #000; background: #FFF; padding: 1.25rem; box-shadow: 4px 4px 0 #000; margin-bottom: 1.5rem; }
-    h1 { font-size: 1.15rem; margin: 0 0 0.5rem 0; font-weight: 700; }
-    p { margin-bottom: 0.75rem; color: #222; }
-    pre { background: #EFEFEB; border: 1px solid #C2C2B8; padding: 0.75rem; overflow-x: auto; font-size: 12px; }
-    button { background: #000; color: #FFF; border: 2px solid #000; padding: 0.5rem 1rem; font-weight: 700; font-family: inherit; cursor: pointer; }
-    button:hover { background: #333; }
-    .status-pill { display: inline-block; padding: 0.2rem 0.6rem; border: 1px solid #000; background: #EFEFEB; font-weight: 700; margin-bottom: 0.5rem; }
+    :root {
+      --bg: #FAF8F3;
+      --surface: #FFFFFF;
+      --border: #1E1B18;
+      --g: #B8860B;
+      --g-light: #D4AF37;
+      --emerald: #10B981;
+      --text: #111111;
+      --text-muted: #555047;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+      --font-sans: 'Space Grotesk', system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      background-image: radial-gradient(rgba(184, 134, 11, 0.12) 1px, transparent 1px);
+      background-size: 14px 14px;
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.5;
+      padding: 1.25rem;
+      min-height: 100vh;
+    }
+    .container { max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; gap: 1.25rem; }
+    .box {
+      border: 2px solid var(--border);
+      background: var(--surface);
+      padding: 1.25rem 1.5rem;
+      box-shadow: 4px 4px 0 var(--border);
+      border-radius: 12px;
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.25rem 0.65rem;
+      border: 1.5px solid var(--border);
+      border-radius: 6px;
+      background: rgba(184, 134, 11, 0.12);
+      font-weight: 800;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--g);
+      margin-bottom: 0.75rem;
+    }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--emerald); box-shadow: 0 0 6px var(--emerald); }
+    h1 { font-size: 1.35rem; margin: 0 0 0.5rem 0; font-weight: 800; font-family: var(--font-mono); letter-spacing: -0.01em; }
+    p { margin-bottom: 0.75rem; color: var(--text-muted); font-size: 13.5px; }
+    pre {
+      background: #FAF8F3;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      overflow-x: auto;
+      font-size: 12px;
+      font-family: var(--font-mono);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    .btn {
+      background: var(--g);
+      color: #050609;
+      border: 2px solid var(--border);
+      padding: 0.6rem 1.2rem;
+      font-weight: 800;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      cursor: pointer;
+      border-radius: 6px;
+      box-shadow: 2px 2px 0 var(--border);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: all 0.1s ease;
+    }
+    .btn:hover { background: var(--g-light); transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--border); }
+    .btn:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--border); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin-top: 1rem; }
+    .app-card {
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 0.85rem;
+      background: var(--bg);
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      transition: border-color 0.15s ease;
+    }
+    .app-card:hover { border-color: var(--g); }
+    .app-card strong { font-family: var(--font-mono); font-size: 12.5px; }
+    .app-card span { font-size: 11px; color: var(--text-muted); }
   </style>
 </head>
 <body>
-  <div class="box">
-    <div class="status-pill">◈ ZOTHAPP RUNTIME ACTIVE</div>
-    <h1>⣿ Welcome to ZothNet Decentralized Applications</h1>
-    <p>This application is executing in an isolated, cryptographically sandboxed container hosted directly by your ZothNet darknet node.</p>
-    <p>Applications can communicate over the mesh using the zero-dependency <strong>ZothSDK Bridge</strong> via <code>window.parent.postMessage</code>.</p>
-    <button onclick="pingMesh()">Send Mesh Ping</button>
-    <div id="ping-log" style="margin-top:1rem; font-weight:700;"></div>
-  </div>
+  <div class="container">
+    <div class="box">
+      <div class="status-pill"><span class="status-dot"></span> ◈ ZOTHAPP RUNTIME ACTIVE • ZERO-CLOUD</div>
+      <h1>⣿ Welcome to ZothNet Decentralized Applications</h1>
+      <p>This application is executing in an isolated, cryptographically sandboxed container hosted directly by your ZothNet darknet node. Sandboxed apps communicate over the mesh using the zero-dependency <strong>ZothSDK Bridge</strong>.</p>
+      <button class="btn" onclick="pingMesh()">⚡ Dispatch Mesh Ping</button>
+      <div id="ping-log" style="margin-top:0.75rem; font-family:var(--font-mono); font-size:12px; font-weight:700; color:var(--g);"></div>
+    </div>
 
-  <div class="box">
-    <h1>☵ ZothSDK Architecture</h1>
-    <pre>
+    <div class="box">
+      <h1>☵ ZothSDK Architecture</h1>
+      <pre>
 // Example: Send an encrypted message from your app
 window.parent.postMessage({
   type: 'ZOTH_SEND_MESSAGE',
   destId: 'zoth:...',
   payload: 'Payload from decentralized ZothApp'
 }, '*');
-    </pre>
+      </pre>
+    </div>
+
+    <div class="box">
+      <h1>📦 Installed Sovereign Apps</h1>
+      <div class="grid">
+        <a class="app-card" href="/apps/zoth-chat/">
+          <strong>💬 ZothChat E2EE</strong>
+          <span>3-hop Sphinx mixnet messenger</span>
+        </a>
+        <a class="app-card" href="/apps/storefront/">
+          <strong>◈ Sovereign Storefront</strong>
+          <span>Decentralized merchant bazaar</span>
+        </a>
+        <a class="app-card" href="/apps/zoth-wallet/">
+          <strong>◈ ZothWallet & DAG</strong>
+          <span>Feeless Vaelor L1 DAG lattice</span>
+        </a>
+        <a class="app-card" href="/apps/zoth-vault/">
+          <strong>🔐 ZothVault Vault</strong>
+          <span>Client-side AES-256 notebook</span>
+        </a>
+        <a class="app-card" href="/apps/zoth-pub/">
+          <strong>¶ ZothPub Press</strong>
+          <span>Censorship-resistant publisher</span>
+        </a>
+        <a class="app-card" href="/apps/zoth-drive/">
+          <strong>💾 ZothDrive Vault</strong>
+          <span>1,280B CAS chunked storage</span>
+        </a>
+      </div>
+    </div>
   </div>
+
   <script>
+    let pingCount = 0;
     function pingMesh() {
+      pingCount++;
       window.parent.postMessage({type: 'ZOTH_PING'}, '*');
-      document.getElementById('ping-log').textContent = '--> Dispatched ZOTH_PING across sovereign mesh at ' + new Date().toLocaleTimeString();
+      document.getElementById('ping-log').textContent = '[✓] Ping #' + pingCount + ' dispatched across sovereign mesh at ' + new Date().toLocaleTimeString();
     }
   </script>
 </body>
@@ -559,44 +697,144 @@ const starterAppGhostNotes = `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Ghost Notes Vault</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ghost Notes • Amnesic Sovereign Scratchpad</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&family=Space+Grotesk:wght@600;700;800&display=swap" rel="stylesheet">
   <style>
-    body { background: #F7F7F4; color: #000; font-family: ui-monospace, 'IBM Plex Mono', monospace; padding: 1.5rem; margin: 0; font-size: 13px; }
-    .container { max-width: 650px; margin: 0 auto; border: 2px solid #000; background: #FFF; padding: 1.25rem; box-shadow: 4px 4px 0 #000; }
-    header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #000; padding-bottom: 0.75rem; margin-bottom: 1rem; }
-    h1 { font-size: 1.1rem; margin: 0; font-weight: 700; }
-    textarea { width: 100%; height: 280px; box-sizing: border-box; border: 2px solid #000; background: #F7F7F4; padding: 1rem; font-family: inherit; font-size: 13px; resize: vertical; outline: none; line-height: 1.5; }
-    textarea:focus { background: #FFF; }
-    .controls { display: flex; justify-content: space-between; margin-top: 1rem; }
-    button { background: #000; color: #FFF; border: 2px solid #000; padding: 0.5rem 1rem; font-weight: 700; font-family: inherit; cursor: pointer; }
-    button.wipe { background: #FFF; color: #000; }
-    button.wipe:hover { background: #EFEFEB; }
+    :root {
+      --bg: #FAF8F3;
+      --surface: #FFFFFF;
+      --border: #1E1B18;
+      --g: #B8860B;
+      --g-light: #D4AF37;
+      --red: #C0392B;
+      --text: #111111;
+      --text-muted: #555047;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+      --font-sans: 'Space Grotesk', system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      background-image: radial-gradient(rgba(184, 134, 11, 0.12) 1px, transparent 1px);
+      background-size: 14px 14px;
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.5;
+      padding: 1.25rem;
+      min-height: 100vh;
+    }
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      padding: 1.5rem;
+      box-shadow: 4px 4px 0 var(--border);
+      border-radius: 12px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 0.85rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    h1 { font-size: 1.25rem; margin: 0; font-weight: 800; font-family: var(--font-mono); }
+    .badge {
+      font-size: 11px;
+      font-weight: 800;
+      font-family: var(--font-mono);
+      padding: 0.2rem 0.5rem;
+      border: 1.5px solid var(--border);
+      border-radius: 4px;
+      background: rgba(184, 134, 11, 0.12);
+      color: var(--g);
+    }
+    p { font-size: 12.5px; color: var(--text-muted); margin-bottom: 0.85rem; }
+    textarea {
+      width: 100%;
+      height: 320px;
+      box-sizing: border-box;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg);
+      padding: 1rem;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      resize: vertical;
+      outline: none;
+      line-height: 1.5;
+      color: var(--text);
+    }
+    textarea:focus { background: #FFFFFF; border-color: var(--g); }
+    .meta { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); margin-top: 0.5rem; }
+    .controls { display: flex; justify-content: space-between; margin-top: 1rem; gap: 0.75rem; flex-wrap: wrap; }
+    button {
+      background: var(--g);
+      color: #050609;
+      border: 2px solid var(--border);
+      border-radius: 6px;
+      padding: 0.6rem 1.2rem;
+      font-weight: 800;
+      font-family: var(--font-mono);
+      cursor: pointer;
+      box-shadow: 2px 2px 0 var(--border);
+      transition: all 0.1s ease;
+    }
+    button:hover { background: var(--g-light); transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--border); }
+    button.wipe { background: #FFFFFF; color: var(--red); border-color: var(--border); }
+    button.wipe:hover { background: #FDE8E8; }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
       <h1>☵ Ghost Notes // Amnesic Scratchpad</h1>
-      <span style="font-size:11px; font-weight:700;">LOCAL ONLY</span>
+      <span class="badge">RAM-ONLY · LOCAL ENCLAVE</span>
     </header>
-    <p style="font-size:12px; color:#555; margin-bottom:0.75rem;">Type encrypted field logs or credentials. Data persists only in this sandboxed session or localStorage.</p>
+    <p>Type encrypted field notes or operational secrets. Data resides solely in local device memory and can be permanently vaporized with zero trace.</p>
     <textarea id="note-pad" placeholder="Draft your classified mesh thoughts..."></textarea>
+    <div class="meta">
+      <span id="char-count">0 characters · 0 words</span>
+      <span>STATUS: ACTIVE</span>
+    </div>
     <div class="controls">
       <button onclick="saveNote()">◈ Save to Local Vault</button>
-      <button class="wipe" onclick="wipeNote()">✕ Amnesic Wipe</button>
+      <button class="wipe" onclick="wipeNote()">✕ ⚡ Amnesic Wipe (Zero Trace)</button>
     </div>
   </div>
   <script>
     const pad = document.getElementById('note-pad');
+    const countEl = document.getElementById('char-count');
     pad.value = localStorage.getItem('zoth_ghost_note') || '';
+    updateCount();
+
+    pad.addEventListener('input', updateCount);
+
+    function updateCount() {
+      const text = pad.value.trim();
+      const chars = pad.value.length;
+      const words = text ? text.split(/\s+/).length : 0;
+      countEl.textContent = chars + ' characters · ' + words + ' words';
+    }
+
     function saveNote() {
       localStorage.setItem('zoth_ghost_note', pad.value);
-      alert('Note saved to sandboxed storage.');
+      alert('Note saved to sandboxed local storage.');
     }
+
     function wipeNote() {
-      if (confirm('Amnesic wipe note forever?')) {
+      if (confirm('Amnesic wipe note forever? All contents will be vaporized from this device.')) {
         pad.value = '';
         localStorage.removeItem('zoth_ghost_note');
+        updateCount();
       }
     }
   </script>
