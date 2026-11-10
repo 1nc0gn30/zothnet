@@ -268,7 +268,7 @@ If you value sovereign open-source engineering and want to support continued dev
 
 ## 📜 Attribution
 
-- **Engineered by**: Neal Frazier Tech ([@1nc0gn30](https://github.com/1nc0gn30)) • NullAI Platform
+- **Engineered by**: 1nc0gn30 ([@1nc0gn30](https://github.com/1nc0gn30)) • NullAI Platform
 - **Repository**: [github.com/1nc0gn30/zothnet](https://github.com/1nc0gn30/zothnet)
 - **Web Hub**: [https://zothnet.nullai.tech](https://zothnet.nullai.tech)
 - **ZML Specification**: [https://zothnet.nullai.tech/zml/](https://zothnet.nullai.tech/zml/)

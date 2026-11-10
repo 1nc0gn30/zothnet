@@ -1,7 +1,7 @@
 # ZothNet: Formal Cryptographic Specification and Provable Security Guarantees
 ## Sovereign Constant-MTU Onion Mesh, Swarm Storage & Dual-Lattice Directed Acyclic Graph (DAG)
 
-**Author:** Neal Frazier Tech (`@1nc0gn30`)  
+**Author:** 1nc0gn30 (`@1nc0gn30`)  
 **Affiliation:** NullAI Platform & Research  
 **Date:** November 2026  
 **Document Classification:** Publication-Grade Academic Whitepaper (Standard Track)  
@@ -227,4 +227,4 @@ Empirical performance measured on Intel Xeon E-2176M @ 2.70GHz (Linux 6.8.0-49-g
 ZothNet achieves an unprecedented balance of theoretical security, cryptographic rigor, and in-browser execution simplicity. By combining 1,280-byte constant MTU Sphinx onion routing, feeless Vaelor L1 DAG wealth conservation, and zero-allocation rotational Bloom filters, ZothNet provides a provably sound infrastructure for human communication and economic freedom that operates independently of centralized servers, certificate authorities, and telecommunication monopolies.
 
 ---
-*End of Cryptographic Whitepaper — Neal Frazier Tech (@1nc0gn30) • NullAI Platform*
+*End of Cryptographic Whitepaper — 1nc0gn30 (@1nc0gn30) • NullAI Platform*

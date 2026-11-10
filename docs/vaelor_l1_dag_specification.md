@@ -3,7 +3,7 @@
 > **Version**: 1.2.0  
 > **Status**: Production / Live  
 > **Package**: `github.com/1nc0gn30/zothnet/pkg/ledger`  
-> **Engineered by**: Neal Frazier Tech (@1nc0gn30) • NullAI Platform
+> **Engineered by**: 1nc0gn30 (@1nc0gn30) • NullAI Platform
 
 ---
 

@@ -3,7 +3,7 @@
 **Document Version:** 1.0.0-PROD  
 **Author:** Chief Product Officer & Darknet Ecosystem Strategist  
 **Target Repositories:** `~/NullAITech/zothnet` & `~/NullAITech/zothnet-android`  
-**Ecosystem Authority:** Neal Frazier Tech (@1nc0gn30) • NullAI Platform  
+**Ecosystem Authority:** 1nc0gn30 (@1nc0gn30) • NullAI Platform  
 
 ---
 

@@ -3,7 +3,7 @@
 > **Version**: 1.2.0  
 > **Status**: Production / Live  
 > **Packages**: `github.com/1nc0gn30/zothnet/pkg/discovery`, `github.com/1nc0gn30/zothnet/pkg/mesh`  
-> **Engineered by**: Neal Frazier Tech (@1nc0gn30) • NullAI Platform
+> **Engineered by**: 1nc0gn30 (@1nc0gn30) • NullAI Platform
 
 ---
 

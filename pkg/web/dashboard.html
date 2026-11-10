@@ -4,6 +4,72 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ZothNet Sovereign Browser • Darknet Mesh & App Engine</title>
+  
+  <!-- SEO Metadata -->
+  <meta name="description" content="ZothNet is a sovereign darknet mesh browser. Access P2P messaging, feeless Vaelor L1 DAG settlements, encrypted file sharing, and 3-hop Sphinx mixnet onion routing with zero-cloud architecture.">
+  
+  <!-- OpenGraph Metadata -->
+  <meta property="og:title" content="ZothNet • Sovereign Darknet Mesh & Mobile App Engine">
+  <meta property="og:description" content="Blackout-proof peer-to-peer mesh networking, 3-hop Sphinx mixnet onion routing, and feeless Vaelor L1 DAG settlement. Standalone binaries for Linux, Windows, macOS, and Android APK.">
+  <meta property="og:url" content="https://zothnet.nullai.tech/">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://zothnet.nullai.tech/og-banner.jpg">
+  <meta property="og:image:alt" content="ZothNet Sovereign Darknet Mesh Architecture Overview">
+  
+  <!-- Twitter Card Metadata -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@1nc0gn30">
+  <meta name="twitter:creator" content="@1nc0gn30">
+  <meta name="twitter:title" content="ZothNet • Sovereign Darknet Mesh & Mobile App Engine">
+  <meta name="twitter:description" content="When cellular networks drop, ZothNet keeps you connected. 3-hop Sphinx mixnet, feeless Vaelor L1 DAG, zero cloud servers.">
+  <meta name="twitter:image" content="https://zothnet.nullai.tech/og-banner.jpg">
+  
+  <!-- Schema.org JSON-LD @graph (WebApplication + FAQPage) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "ZothNet Sovereign Darknet Mesh",
+        "url": "https://zothnet.nullai.tech/",
+        "description": "Zero-dependency decentralized peer-to-peer darknet mesh workstation, 3-hop Sphinx mixnet, 1,280-byte constant MTU frames, and feeless Vaelor L1 account lattice DAG.",
+        "creator": {
+          "@type": "Person",
+          "name": "1nc0gn30",
+          "url": "https://1nc0gn30.si"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "1nc0gn30",
+          "url": "https://nullai.tech"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What is ZothNet?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "ZothNet is an air-gapped, zero-cloud peer-to-peer darknet mesh that provides blackout-proof messaging, feeless Vaelor L1 DAG settlements, and encrypted file sharing over local Wi-Fi, UDP, and ad-hoc networks without internet dependency."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Which platforms are supported?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "ZothNet provides standalone zero-dependency binaries for Linux (x86_64, ARM64), Windows (x64), macOS (Apple Silicon M1-M4, Intel), and a native Android APK."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -1706,6 +1772,55 @@
     .browser-status-bar a:hover {
       text-decoration: underline;
     }
+    
+    /* Support / Donation Bar */
+    .support-bar {
+      background: #FFFDF8;
+      border: 1.5px solid var(--g);
+      border-radius: 6px;
+      padding: 0.5rem 0.75rem;
+      margin-top: 0.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+    .support-text {
+      font-size: 12px;
+      color: #1E1B18;
+      font-weight: 700;
+    }
+    .support-btn-group {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+    }
+    .btn-support {
+      background: var(--g);
+      color: #FFFFFF;
+      border: 1.5px solid #1E1B18;
+      padding: 0.4rem 0.8rem;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      transition: all 0.15s;
+    }
+    .btn-support:hover {
+      background: var(--g-bright);
+    }
+    .btn-solana {
+      background: #FAF8F3;
+      color: #1E1B18;
+      border: 1.5px solid var(--g);
+    }
+    .btn-solana:hover {
+      background: #FFFFFF;
+    }
 
     /* =========================================================================
        UNCOMMON WEB COMMODITIES (webdev.teknium.io)
@@ -2688,6 +2803,19 @@
       <div class="status-item">
         <span>ENGINEERED BY:</span>
         <a href="https://github.com/1nc0gn30/zothnet" target="_blank">NullAI Platform (@1nc0gn30)</a>
+      </div>
+    </div>
+    
+    <!-- Support / Donation Bar -->
+    <div class="support-bar">
+      <div class="support-text">☕ Support Sovereign Open-Access Research</div>
+      <div class="support-btn-group">
+        <a href="https://buy.stripe.com/3cIfZg27PdKo2D64Ocfw40X" target="_blank" rel="noopener" class="btn-support">
+          <span>☕ Buy Us a Coffee</span>
+        </a>
+        <button class="btn-support btn-solana" onclick="navigator.clipboard.writeText('GG2eQbVh8ut1BK6j1A2tz7pSySdLpD38BgyEhGcxdXoK'); alert('Copied Solana tip address: GG2eQbVh8ut1BK6j1A2tz7pSySdLpD38BgyEhGcxdXoK');">
+          <span>◎ Solana Tip</span>
+        </button>
       </div>
     </div>
 

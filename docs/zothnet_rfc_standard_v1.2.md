@@ -1,7 +1,7 @@
 # RFC-ZOTH-0102: ZothNet Sovereign Darknet Overlay Protocol Specification v1.2
 
 > **Document Status**: Standard Track / Production RFC  
-> **Authors**: Neal Frazier ([@1nc0gn30](https://github.com/1nc0gn30)), NullAI Platform  
+> **Authors**: 1nc0gn30 ([@1nc0gn30](https://github.com/1nc0gn30)), NullAI Platform  
 > **Published**: November 2026  
 > **Version**: `v1.2.0`  
 > **Repository**: [`https://github.com/1nc0gn30/zothnet`](https://github.com/1nc0gn30/zothnet)  

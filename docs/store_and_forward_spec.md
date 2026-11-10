@@ -3,7 +3,7 @@
 **Version:** 1.0.0-PROD  
 **Status:** Approved / Production Blueprint  
 **Target Systems:** ZothNet Mobile Nodes (Android ARM64 / Google Pixel 10 Pro) & Intermediate Relay Nodes  
-**Author:** Neal Frazier Tech (`@1nc0gn30`) • NullAI Platform Architecture Group  
+**Author:** 1nc0gn30 (`@1nc0gn30`) • NullAI Platform Architecture Group  
 **Repository:** `github.com/1nc0gn30/zothnet`  
 
 ---
