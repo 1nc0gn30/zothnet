@@ -6666,11 +6666,7 @@
       navigateTo(fullUrl, false);
     }
 
-    if (!localStorage.getItem('zothnet_first_flight_done') && urlParams.get('skip_intro') !== '1' && !initialRoute) {
-      setTimeout(() => {
-        openOnboardingModal(0);
-      }, 700);
-    }
+    // Auto-launch disabled so ZothNet opens directly into the station (Tour button remains available).
   </script>
 </body>
 </html>
