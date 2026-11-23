@@ -272,3 +272,24 @@ If you value sovereign open-source engineering and want to support continued dev
 - **Repository**: [github.com/1nc0gn30/zothnet](https://github.com/1nc0gn30/zothnet)
 - **Web Hub**: [https://zothnet.nullai.tech](https://zothnet.nullai.tech)
 - **ZML Specification**: [https://zothnet.nullai.tech/zml/](https://zothnet.nullai.tech/zml/)
+
+## Sovereign Surfaces
+
+_Machine-generated surface inventory (docs/tools/layerD_probe.py). Do not hand-edit; re-run the probe instead.
+
+**What it does.** ZothNet (Sovereign Darknet Mesh) — Autonomous, Zero-DNS, Cryptographically Sovereign P2P Mesh with Sphinx 1,280B Onion Routing & Feeless Vaelor L1 DAG
+
+**Category.** Swarm & Core  ·  **Version.** 1.2.0  ·  **Execution type.** `local_cli`
+
+**Architecture & port.** Canonical source: `~/NullAITech/zothnet`. Assigned `localPort` **9900** (`http://127.0.0.1:9900`).
+
+**ZothOS CLI usage.**
+
+```bash
+zothnet --help     # exit 0
+zothnet --json     # exit 0
+```
+
+**Zoth Studio route.** https://zoth.nullai.tech/tools/zothnet
+
+_Verified 2026-11-15 across the three install surfaces (`/usr/local/bin`, `~/.local/bin`, `zoth-os/config/includes.chroot/usr/local/bin`)._
