@@ -2181,12 +2181,12 @@
     <div class="mobile-top-bar">
       <div class="mobile-brand">
         <span class="mobile-logo">⌬ ZOTHNET</span>
-        <span class="mobile-node-pill" id="mobile-node-pill" onclick="navigateTo('zoth://keys')">● CLOAKED</span>
+        <span class="mobile-node-pill" id="mobile-node-pill" data-action="navigateTo" data-arg="zoth://keys">● CLOAKED</span>
       </div>
       <div class="mobile-header-actions">
-        <button type="button" class="mobile-action-pill" onclick="openPairModal()" title="Instant Mesh Peer Pairing" style="background:var(--surface); color:var(--g); border-color:var(--g); font-weight:800;">🔗 Pair</button>
-        <button type="button" class="mobile-action-pill" onclick="openAcademyCourse(0)" title="Cadet Academy Guide">📖 Guide</button>
-        <button type="button" class="mobile-action-pill" onclick="openOnboardingModal(0)" title="First Flight Privacy Tour" style="background:var(--g); color:#FFFFFF; border-color:#1E1B18;">🚀 Tour</button>
+        <button type="button" class="mobile-action-pill" data-action="openPairModal" title="Instant Mesh Peer Pairing" style="background:var(--surface); color:var(--g); border-color:var(--g); font-weight:800;">🔗 Pair</button>
+        <button type="button" class="mobile-action-pill" data-action="openAcademyCourse" data-arg="0" title="Cadet Academy Guide">📖 Guide</button>
+        <button type="button" class="mobile-action-pill" data-action="openOnboardingModal" data-arg="0" title="First Flight Privacy Tour" style="background:var(--g); color:#FFFFFF; border-color:#1E1B18;">🚀 Tour</button>
         <a href="https://buy.stripe.com/3cIfZg27PdKo2D64Ocfw40X" target="_blank" class="mobile-action-icon" title="Buy Us a Coffee">☕</a>
       </div>
     </div>
@@ -2194,9 +2194,9 @@
     <!-- MOBILE COMPACT OMNIBAR -->
     <div class="mobile-omnibar-row">
       <div class="mobile-address-box">
-        <span class="mobile-security-icon" onclick="openCircuitModal()" title="View Sphinx Circuit">🛡️</span>
+        <span class="mobile-security-icon" data-action="openCircuitModal" title="View Sphinx Circuit">🛡️</span>
         <input type="text" id="mobile-omnibar-input" class="mobile-address-input" value="zoth://radar" onkeydown="handleMobileOmnibarKeyDown(event)" onfocus="this.select()" spellcheck="false" autocomplete="off">
-        <button type="button" class="mobile-omnibar-btn" onclick="reloadCurrentPage()" title="Reload Page">↻</button>
+        <button type="button" class="mobile-omnibar-btn" data-action="reloadCurrentPage" title="Reload Page">↻</button>
       </div>
     </div>
 
@@ -2211,61 +2211,61 @@
 
       <!-- Tab Strip -->
       <div class="browser-tab-bar" id="tab-strip">
-        <div class="browser-tab active" data-url="zoth://radar" onclick="navigateTo('zoth://radar')">
+        <div class="browser-tab active" data-url="zoth://radar" data-action="navigateTo" data-arg="zoth://radar">
           <span class="tab-icon">⣿</span>
           <span>Mesh Wire & Radar</span>
-          <span class="tab-close" onclick="event.stopPropagation(); closeTab('zoth://radar')">✕</span>
+          <span class="tab-close" data-action="closeTab" data-arg="zoth://radar" data-sp="1">✕</span>
         </div>
-        <div class="browser-tab" data-url="zoth://storefront" onclick="navigateTo('zoth://storefront')">
+        <div class="browser-tab" data-url="zoth://storefront" data-action="navigateTo" data-arg="zoth://storefront">
           <span class="tab-icon">◈</span>
           <span>Sovereign Store</span>
-          <span class="tab-close" onclick="event.stopPropagation(); closeTab('zoth://storefront')">✕</span>
+          <span class="tab-close" data-action="closeTab" data-arg="zoth://storefront" data-sp="1">✕</span>
         </div>
-        <div class="browser-tab" data-url="zoth://studio" onclick="navigateTo('zoth://studio')">
+        <div class="browser-tab" data-url="zoth://studio" data-action="navigateTo" data-arg="zoth://studio">
           <span class="tab-icon">✎</span>
           <span>App Studio & ZML</span>
-          <span class="tab-close" onclick="event.stopPropagation(); closeTab('zoth://studio')">✕</span>
+          <span class="tab-close" data-action="closeTab" data-arg="zoth://studio" data-sp="1">✕</span>
         </div>
-        <div class="browser-tab" data-url="zoth://apps" onclick="navigateTo('zoth://apps')">
+        <div class="browser-tab" data-url="zoth://apps" data-action="navigateTo" data-arg="zoth://apps">
           <span class="tab-icon">☵</span>
           <span>App Directory</span>
-          <span class="tab-close" onclick="event.stopPropagation(); closeTab('zoth://apps')">✕</span>
+          <span class="tab-close" data-action="closeTab" data-arg="zoth://apps" data-sp="1">✕</span>
         </div>
-        <div class="browser-tab" data-url="zoth://keys" onclick="navigateTo('zoth://keys')">
+        <div class="browser-tab" data-url="zoth://keys" data-action="navigateTo" data-arg="zoth://keys">
           <span class="tab-icon">⌬</span>
           <span>Keys & Vaelor DAG</span>
-          <span class="tab-close" onclick="event.stopPropagation(); closeTab('zoth://keys')">✕</span>
+          <span class="tab-close" data-action="closeTab" data-arg="zoth://keys" data-sp="1">✕</span>
         </div>
-        <div class="browser-tab" data-url="zoth://search" onclick="navigateTo('zoth://search')">
+        <div class="browser-tab" data-url="zoth://search" data-action="navigateTo" data-arg="zoth://search">
           <span class="tab-icon">🔍</span>
           <span>ZothSearch</span>
-          <span class="tab-close" onclick="event.stopPropagation(); closeTab('zoth://search')">✕</span>
+          <span class="tab-close" data-action="closeTab" data-arg="zoth://search" data-sp="1">✕</span>
         </div>
-        <div class="browser-tab" data-url="zoth://dht" onclick="navigateTo('zoth://dht')">
+        <div class="browser-tab" data-url="zoth://dht" data-action="navigateTo" data-arg="zoth://dht">
           <span class="tab-icon">📡</span>
           <span>Network Inspector</span>
-          <span class="tab-close" onclick="event.stopPropagation(); closeTab('zoth://dht')">✕</span>
+          <span class="tab-close" data-action="closeTab" data-arg="zoth://dht" data-sp="1">✕</span>
         </div>
-        <div class="browser-tab" data-url="zoth://academy" onclick="openAcademyCourse()" style="border-color:#FFE600; color:#FFE600;">
+        <div class="browser-tab" data-url="zoth://academy" data-action="openAcademyCourse" style="border-color:#FFE600; color:#FFE600;">
           <span class="tab-icon">📖</span>
           <span>Mesh Academy</span>
         </div>
-        <button class="btn-new-tab" onclick="navigateTo('zoth://apps')" title="New Mesh App Tab">+</button>
+        <button class="btn-new-tab" data-action="navigateTo" data-arg="zoth://apps" title="New Mesh App Tab">+</button>
       </div>
     </div>
 
     <!-- Browser Omnibar (Navigation & Security Toolbar) -->
     <div class="browser-omnibar-row">
       <div class="nav-controls">
-        <button class="nav-btn" onclick="historyBack()" title="Back">←</button>
-        <button class="nav-btn" onclick="historyForward()" title="Forward">→</button>
-        <button class="nav-btn" onclick="reloadCurrentPage()" title="Reload">↻</button>
-        <button class="nav-btn" onclick="navigateTo('zoth://radar')" title="Home">⌂</button>
+        <button class="nav-btn" data-action="historyBack" title="Back">←</button>
+        <button class="nav-btn" data-action="historyForward" title="Forward">→</button>
+        <button class="nav-btn" data-action="reloadCurrentPage" title="Reload">↻</button>
+        <button class="nav-btn" data-action="navigateTo" data-arg="zoth://radar" title="Home">⌂</button>
       </div>
 
       <!-- Address Input Box -->
       <div class="address-bar-container" style="position:relative;">
-        <div class="security-badge" id="security-pill" onclick="openCircuitModal()" style="cursor:pointer;" title="View Active 3-Hop Sphinx Mixnet Circuit">
+        <div class="security-badge" id="security-pill" data-action="openCircuitModal" style="cursor:pointer;" title="View Active 3-Hop Sphinx Mixnet Circuit">
           <span>🛡️</span>
           <span>ZOTH:// E2EE · SPHINX-1280B</span>
         </div>
@@ -2275,15 +2275,15 @@
 
       <!-- Avant-Garde Commodities Toolbar -->
       <div style="display:flex; align-items:center; gap:0.4rem;">
-        <button id="pair-btn" class="nav-btn-action" onclick="openPairModal()" title="Instant Mesh Peer Pairing & WAN Bridge (QR Code / Deep Link)" style="color:var(--g); font-weight:800; border-color:var(--g);">🔗 Pair</button>
-        <button id="crt-toggle-btn" class="nav-btn-action" onclick="cycleCrtMode()" title="Cycle Retro CRT Phosphor Mode">📺 CRT: OFF</button>
-        <button id="sfx-toggle-btn" class="nav-btn-action" onclick="toggleSfx()" title="Toggle Tactile Mechanical Relay Audio">🔊 SFX: ON</button>
-        <button class="nav-btn-action" onclick="openHistoryModal()" title="Amnesic Browsing History (Ctrl+H)">📜 History</button>
-        <button class="nav-btn-action" onclick="openTransfersModal()" title="CAS Swarm Transfers (Ctrl+J)">📦 Swarm</button>
+        <button id="pair-btn" class="nav-btn-action" data-action="openPairModal" title="Instant Mesh Peer Pairing & WAN Bridge (QR Code / Deep Link)" style="color:var(--g); font-weight:800; border-color:var(--g);">🔗 Pair</button>
+        <button id="crt-toggle-btn" class="nav-btn-action" data-action="cycleCrtMode" title="Cycle Retro CRT Phosphor Mode">📺 CRT: OFF</button>
+        <button id="sfx-toggle-btn" class="nav-btn-action" data-action="toggleSfx" title="Toggle Tactile Mechanical Relay Audio">🔊 SFX: ON</button>
+        <button class="nav-btn-action" data-action="openHistoryModal" title="Amnesic Browsing History (Ctrl+H)">📜 History</button>
+        <button class="nav-btn-action" data-action="openTransfersModal" title="CAS Swarm Transfers (Ctrl+J)">📦 Swarm</button>
       </div>
 
       <!-- Ambient Verified Identity Badge -->
-      <div class="ambient-identity-badge" onclick="navigateTo('zoth://keys')" title="Physical Device Ed25519 Key: Ambient zero-signup session active on ZothNet">
+      <div class="ambient-identity-badge" data-action="navigateTo" data-arg="zoth://keys" title="Physical Device Ed25519 Key: Ambient zero-signup session active on ZothNet">
         <span class="pulse-dot"></span>
         <span id="ambient-device-label">zoth:authenticating...</span>
       </div>
@@ -2292,23 +2292,23 @@
     <!-- Quick Jump Bookmark Ribbon -->
     <div class="browser-bookmark-ribbon">
       <span class="bookmark-label">FAVORITES:</span>
-      <div class="bookmark-item" style="color:var(--neon-emerald); font-weight:800;" onclick="navigateTo('zoth://search')">🔍 ZothSearch</div>
-      <div class="bookmark-item" style="color:var(--neon-purple); font-weight:800;" onclick="navigateTo('zoth://dht')">📡 Network Inspector</div>
-      <div class="bookmark-item" style="background:var(--g); border:1px solid #1E1B18; color:#FFFFFF; font-weight:800;" onclick="openOnboardingModal(0)">🚀 First Flight Tour</div>
-      <div class="bookmark-item" style="background:rgba(255, 230, 0, 0.15); border:1px solid #FFE600; color:#FFE600; font-weight:800;" onclick="openAcademyCourse()">📖 Mesh Academy (How to Use)</div>
-      <div class="bookmark-item" onclick="navigateTo('zoth://storefront')">◈ Sovereign Store</div>
-      <div class="bookmark-item" onclick="navigateTo('zoth://zoth-drive')">💾 ZothDrive</div>
-      <div class="bookmark-item" onclick="navigateTo('zoth://zoth-radio')">📻 ZothRadio</div>
-      <div class="bookmark-item" onclick="navigateTo('zoth://apps/ghost-notes')">⚡ Ghost Notes</div>
-      <div class="bookmark-item" onclick="navigateTo('zoth://apps/mesh-board')">📡 Mesh Board</div>
-      <div class="bookmark-item" style="color:var(--neon-cyan); font-weight:700;" onclick="navigateTo('zoth://zoth-chat')">💬 ZothChat E2EE</div>
-      <div class="bookmark-item" style="color:var(--neon-emerald); font-weight:700;" onclick="navigateTo('zoth://zoth-wallet')">◈ ZothWallet</div>
-      <div class="bookmark-item" style="color:var(--neon-cyan); font-weight:700;" onclick="navigateTo('zoth://names')">🏷️ ZNS Names</div>
-      <div class="bookmark-item" style="color:var(--g); font-weight:700;" onclick="navigateTo('zoth://zoth-vault')">🔐 ZothVault</div>
-      <div class="bookmark-item" style="color:var(--g); font-weight:700;" onclick="navigateTo('zoth://zoth-pub')">¶ ZothPub</div>
-      <div class="bookmark-item" onclick="navigateTo('zoth://studio')">🛠️ ZML Studio</div>
-      <div class="bookmark-item" onclick="openStrictMerchantModal()">💰 Strict Pay Builder</div>
-      <div class="bookmark-item" onclick="window.open('https://buy.stripe.com/3cIfZg27PdKo2D64Ocfw40X', '_blank')">☕ Buy Us a Coffee</div>
+      <div class="bookmark-item" style="color:var(--neon-emerald); font-weight:800;" data-action="navigateTo" data-arg="zoth://search">🔍 ZothSearch</div>
+      <div class="bookmark-item" style="color:var(--neon-purple); font-weight:800;" data-action="navigateTo" data-arg="zoth://dht">📡 Network Inspector</div>
+      <div class="bookmark-item" style="background:var(--g); border:1px solid #1E1B18; color:#FFFFFF; font-weight:800;" data-action="openOnboardingModal" data-arg="0">🚀 First Flight Tour</div>
+      <div class="bookmark-item" style="background:rgba(255, 230, 0, 0.15); border:1px solid #FFE600; color:#FFE600; font-weight:800;" data-action="openAcademyCourse">📖 Mesh Academy (How to Use)</div>
+      <div class="bookmark-item" data-action="navigateTo" data-arg="zoth://storefront">◈ Sovereign Store</div>
+      <div class="bookmark-item" data-action="navigateTo" data-arg="zoth://zoth-drive">💾 ZothDrive</div>
+      <div class="bookmark-item" data-action="navigateTo" data-arg="zoth://zoth-radio">📻 ZothRadio</div>
+      <div class="bookmark-item" data-action="navigateTo" data-arg="zoth://apps/ghost-notes">⚡ Ghost Notes</div>
+      <div class="bookmark-item" data-action="navigateTo" data-arg="zoth://apps/mesh-board">📡 Mesh Board</div>
+      <div class="bookmark-item" style="color:var(--neon-cyan); font-weight:700;" data-action="navigateTo" data-arg="zoth://zoth-chat">💬 ZothChat E2EE</div>
+      <div class="bookmark-item" style="color:var(--neon-emerald); font-weight:700;" data-action="navigateTo" data-arg="zoth://zoth-wallet">◈ ZothWallet</div>
+      <div class="bookmark-item" style="color:var(--neon-cyan); font-weight:700;" data-action="navigateTo" data-arg="zoth://names">🏷️ ZNS Names</div>
+      <div class="bookmark-item" style="color:var(--g); font-weight:700;" data-action="navigateTo" data-arg="zoth://zoth-vault">🔐 ZothVault</div>
+      <div class="bookmark-item" style="color:var(--g); font-weight:700;" data-action="navigateTo" data-arg="zoth://zoth-pub">¶ ZothPub</div>
+      <div class="bookmark-item" data-action="navigateTo" data-arg="zoth://studio">🛠️ ZML Studio</div>
+      <div class="bookmark-item" data-action="openStrictMerchantModal">💰 Strict Pay Builder</div>
+      <div class="bookmark-item" data-action="external" data-url="https://buy.stripe.com/3cIfZg27PdKo2D64Ocfw40X">☕ Buy Us a Coffee</div>
     </div>
 
     <!-- Browser Viewport (Body Pages) -->
@@ -2329,9 +2329,9 @@
                   <span style="letter-spacing:0.06em; color:var(--text-main);">CYBERNETIC MESH RADAR SCOPE</span>
                 </div>
                 <div style="display:flex; gap:0.25rem;">
-                  <button class="radar-mode-btn active" id="radar-mode-sweep" onclick="setRadarMode('sweep')" title="2D Vector Phosphor Sweep">☵ Vector</button>
-                  <button class="radar-mode-btn" id="radar-mode-braille" onclick="setRadarMode('braille')" title="2×4 Sub-Pixel Unicode Braille Matrix">⣿ Braille</button>
-                  <button class="radar-mode-btn" id="radar-mode-fft" onclick="setRadarMode('fft')" title="Wire Telemetry Oscilloscope">∿ Wire FFT</button>
+                  <button class="radar-mode-btn active" id="radar-mode-sweep" data-action="setRadarMode" data-arg="sweep" title="2D Vector Phosphor Sweep">☵ Vector</button>
+                  <button class="radar-mode-btn" id="radar-mode-braille" data-action="setRadarMode" data-arg="braille" title="2×4 Sub-Pixel Unicode Braille Matrix">⣿ Braille</button>
+                  <button class="radar-mode-btn" id="radar-mode-fft" data-action="setRadarMode" data-arg="fft" title="Wire Telemetry Oscilloscope">∿ Wire FFT</button>
                 </div>
               </div>
 
@@ -2363,9 +2363,9 @@
             <div class="card">
               <div class="card-header">
                 <span>Node Identity</span>
-                <span style="font-size:10px; color:var(--g); cursor:pointer; font-weight:700;" onclick="copyId()">[COPY PUBKEY]</span>
+                <span style="font-size:10px; color:var(--g); cursor:pointer; font-weight:700;" data-action="copyId">[COPY PUBKEY]</span>
               </div>
-              <div style="background:#FAF8F3; border:1.5px solid #1E1B18; border-radius:6px; padding:0.6rem; font-family:var(--font-mono); font-size:11px; word-break:break-all; cursor:pointer; color:var(--text-main);" onclick="copyId()" id="my-node-id">
+              <div style="background:#FAF8F3; border:1.5px solid #1E1B18; border-radius:6px; padding:0.6rem; font-family:var(--font-mono); font-size:11px; word-break:break-all; cursor:pointer; color:var(--text-main);" data-action="copyId" id="my-node-id">
                 Loading...
               </div>
 
@@ -2403,7 +2403,7 @@
               </div>
               <div style="display:flex; gap:0.4rem; margin-top:0.25rem;">
                 <input type="text" id="manual-ip-input" placeholder="Remote IP:Port (e.g. 192.168.1.50:42069)" style="flex:1; font-size:11.5px;">
-                <button onclick="linkManualPeer()" style="font-size:11px; padding:0.45rem 0.75rem;">Link</button>
+                <button data-action="linkManualPeer" style="font-size:11px; padding:0.45rem 0.75rem;">Link</button>
               </div>
             </div>
           </div>
@@ -2423,12 +2423,12 @@
 
             <!-- Topic / Channel Filter Strip -->
             <div class="mesh-channel-bar" id="mesh-channel-bar">
-              <button type="button" class="mesh-channel-pill active" data-chan="all" onclick="filterByChannel('all')">🌐 All Mesh</button>
-              <button type="button" class="mesh-channel-pill" data-chan="#general" onclick="filterByChannel('#general')">📢 #general</button>
-              <button type="button" class="mesh-channel-pill pill-emergency" data-chan="#emergency" onclick="filterByChannel('#emergency')">🚨 #emergency</button>
-              <button type="button" class="mesh-channel-pill pill-trade" data-chan="#trade" onclick="filterByChannel('#trade')">🤝 #trade</button>
-              <button type="button" class="mesh-channel-pill pill-offgrid" data-chan="#off-grid" onclick="filterByChannel('#off-grid')">🌲 #off-grid</button>
-              <button type="button" class="mesh-channel-pill" data-chan="#dev" onclick="filterByChannel('#dev')">🛠️ #dev</button>
+              <button type="button" class="mesh-channel-pill active" data-chan="all" data-action="filterByChannel" data-arg="all">🌐 All Mesh</button>
+              <button type="button" class="mesh-channel-pill" data-chan="#general" data-action="filterByChannel" data-arg="#general">📢 #general</button>
+              <button type="button" class="mesh-channel-pill pill-emergency" data-chan="#emergency" data-action="filterByChannel" data-arg="#emergency">🚨 #emergency</button>
+              <button type="button" class="mesh-channel-pill pill-trade" data-chan="#trade" data-action="filterByChannel" data-arg="#trade">🤝 #trade</button>
+              <button type="button" class="mesh-channel-pill pill-offgrid" data-chan="#off-grid" data-action="filterByChannel" data-arg="#off-grid">🌲 #off-grid</button>
+              <button type="button" class="mesh-channel-pill" data-chan="#dev" data-action="filterByChannel" data-arg="#dev">🛠️ #dev</button>
             </div>
 
             <!-- Chat Stream Scrollbox -->
@@ -2443,11 +2443,11 @@
             <div class="broadcast-toolbar">
               <div class="broadcast-actions-group">
                 <span style="font-family:var(--font-mono); font-size:9.5px; font-weight:800; color:#888;">SIGNAL:</span>
-                <button type="button" class="broadcast-tool-btn btn-sos" onclick="insertBroadcastSOS()" title="Emergency SOS Broadcast">🚨 SOS Alert</button>
-                <button type="button" class="broadcast-tool-btn" onclick="insertBroadcastPayment()" title="Request Feeless VLR Payment">◈ Request VLR</button>
-                <button type="button" class="broadcast-tool-btn" onclick="insertBroadcastPin()" title="Share Offline Mesh Pin">📍 Drop Pin</button>
-                <button type="button" class="broadcast-tool-btn" onclick="insertBroadcastBarter()" title="Yard Sale / Barter Offer">🤝 Barter</button>
-                <button type="button" class="broadcast-tool-btn" onclick="insertBroadcastCAS()" title="Attach ZothDrive File">📎 CAS File</button>
+                <button type="button" class="broadcast-tool-btn btn-sos" data-action="insertBroadcastSOS" title="Emergency SOS Broadcast">🚨 SOS Alert</button>
+                <button type="button" class="broadcast-tool-btn" data-action="insertBroadcastPayment" title="Request Feeless VLR Payment">◈ Request VLR</button>
+                <button type="button" class="broadcast-tool-btn" data-action="insertBroadcastPin" title="Share Offline Mesh Pin">📍 Drop Pin</button>
+                <button type="button" class="broadcast-tool-btn" data-action="insertBroadcastBarter" title="Yard Sale / Barter Offer">🤝 Barter</button>
+                <button type="button" class="broadcast-tool-btn" data-action="insertBroadcastCAS" title="Attach ZothDrive File">📎 CAS File</button>
               </div>
               <div style="display:flex; align-items:center; gap:0.3rem;">
                 <span style="font-family:var(--font-mono); font-size:9.5px; color:#888;">TTL:</span>
@@ -2473,7 +2473,7 @@
                 </optgroup>
               </select>
               <input type="text" id="chat-msg-input" placeholder="Type encrypted frame across darknet..." style="flex:1;" onkeydown="if(event.key==='Enter')sendFrameMessage()">
-              <button class="primary" onclick="sendFrameMessage()">Transmit 🚀</button>
+              <button class="primary" data-action="sendFrameMessage">Transmit 🚀</button>
             </div>
           </div>
         </div>
@@ -2498,10 +2498,10 @@
               <span>◈ ZothApp Studio // ZML Declarative Compiler & Web IDE</span>
             </div>
             <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
-              <button class="secondary" onclick="openStrictMerchantModal()" style="font-size:11px;">💰 Strict Store Builder</button>
-              <button class="secondary" onclick="loadZMLTemplate()" style="font-size:11px;">◈ Storefront (ZML)</button>
-              <button class="secondary" onclick="loadCalcTemplate()" style="font-size:11px;">✎ Calc (HTML)</button>
-              <button class="primary" onclick="publishStudioApp()" style="font-size:11px;">◈ Publish to Darknet</button>
+              <button class="secondary" data-action="openStrictMerchantModal" style="font-size:11px;">💰 Strict Store Builder</button>
+              <button class="secondary" data-action="loadZMLTemplate" style="font-size:11px;">◈ Storefront (ZML)</button>
+              <button class="secondary" data-action="loadCalcTemplate" style="font-size:11px;">✎ Calc (HTML)</button>
+              <button class="primary" data-action="publishStudioApp" style="font-size:11px;">◈ Publish to Darknet</button>
             </div>
           </div>
 
@@ -2514,14 +2514,14 @@
           <!-- Component Palette -->
           <div class="palette-container">
             <span style="font-size:10px; font-weight:800; color:var(--text-dim); margin-right:0.25rem;">[+ INSERT COMMODITY]:</span>
-            <button type="button" class="secondary" style="font-size:10px; padding:0.25rem 0.55rem;" onclick="insertAsset('BRAILLE_TITLE')">⣿ Braille Hero</button>
-            <button type="button" class="secondary" style="font-size:10px; padding:0.25rem 0.55rem;" onclick="insertAsset('BAYER_DITHER')">░ Bayer Dither</button>
-            <button type="button" class="secondary" style="font-size:10px; padding:0.25rem 0.55rem;" onclick="insertAsset('LOCKED_PAY_LINK')">◈ Locked VLR Pay</button>
-            <button type="button" class="secondary" style="font-size:10px; padding:0.25rem 0.55rem;" onclick="insertAsset('AMBIENT_AUTH_CARD')">☵ Ambient Auth Pass</button>
-            <button type="button" class="secondary" style="font-size:10px; padding:0.25rem 0.55rem;" onclick="insertAsset('PRODUCT_GRID')">⚑ Product Grid</button>
-            <button type="button" class="secondary" style="font-size:10px; padding:0.25rem 0.55rem;" onclick="insertAsset('BRAILLE_OSCILLOSCOPE')">⌬ Braille Oscilloscope</button>
-            <button type="button" class="secondary" style="font-size:10px; padding:0.25rem 0.55rem;" onclick="insertAsset('ASCII_DIVIDER')">⎋ ASCII Divider</button>
-            <button type="button" class="secondary" style="font-size:10px; padding:0.25rem 0.55rem;" onclick="insertAsset('COFFEE_FALLBACK')">☕ Coffee Fallback</button>
+            <button type="button" class="secondary" style="font-size:10px; padding:0.25rem 0.55rem;" data-action="insertAsset" data-arg="BRAILLE_TITLE">⣿ Braille Hero</button>
+            <button type="button" class="secondary" style="font-size:10px; padding:0.25rem 0.55rem;" data-action="insertAsset" data-arg="BAYER_DITHER">░ Bayer Dither</button>
+            <button type="button" class="secondary" style="font-size:10px; padding:0.25rem 0.55rem;" data-action="insertAsset" data-arg="LOCKED_PAY_LINK">◈ Locked VLR Pay</button>
+            <button type="button" class="secondary" style="font-size:10px; padding:0.25rem 0.55rem;" data-action="insertAsset" data-arg="AMBIENT_AUTH_CARD">☵ Ambient Auth Pass</button>
+            <button type="button" class="secondary" style="font-size:10px; padding:0.25rem 0.55rem;" data-action="insertAsset" data-arg="PRODUCT_GRID">⚑ Product Grid</button>
+            <button type="button" class="secondary" style="font-size:10px; padding:0.25rem 0.55rem;" data-action="insertAsset" data-arg="BRAILLE_OSCILLOSCOPE">⌬ Braille Oscilloscope</button>
+            <button type="button" class="secondary" style="font-size:10px; padding:0.25rem 0.55rem;" data-action="insertAsset" data-arg="ASCII_DIVIDER">⎋ ASCII Divider</button>
+            <button type="button" class="secondary" style="font-size:10px; padding:0.25rem 0.55rem;" data-action="insertAsset" data-arg="COFFEE_FALLBACK">☕ Coffee Fallback</button>
           </div>
 
           <div class="editor-grid">
@@ -2549,7 +2549,7 @@
         <div class="card">
           <div class="card-header">
             <span>Decentralized ZothApps // Local & Mesh Hosted</span>
-            <button class="primary" onclick="navigateTo('zoth://studio')" style="font-size:11px; padding:0.35rem 0.65rem;">+ Create New App</button>
+            <button class="primary" data-action="navigateTo" data-arg="zoth://studio" style="font-size:11px; padding:0.35rem 0.65rem;">+ Create New App</button>
           </div>
           <p style="font-size:12px; color:var(--text-muted);">
             Apps hosted over ZothNet are served peer-to-peer without central DNS or cloud intermediaries. Every visitor is automatically identified by their physical device key with zero passwords or signups.
@@ -2583,7 +2583,7 @@
               <div style="font-size:10.5px; font-weight:700; color:var(--text-dim); margin-bottom:4px;">ACTIVE STEALTH PSEUDONYM:</div>
               <div style="display:flex; align-items:center; justify-content:space-between; gap:0.5rem;">
                 <span id="keys-stealth-alias" style="font-family:var(--font-mono); font-size:15px; font-weight:800; color:var(--g);">Loading...</span>
-                <button type="button" class="primary" onclick="rotateStealthAlias()" style="font-size:11px; padding:0.35rem 0.65rem;">🎲 Rotate Now</button>
+                <button type="button" class="primary" data-action="rotateStealthAlias" style="font-size:11px; padding:0.35rem 0.65rem;">🎲 Rotate Now</button>
               </div>
               <div style="font-size:10.5px; color:var(--text-dim); margin-top:4px;">Cryptographically randomized across 20 sovereign stealth prefixes.</div>
             </div>
@@ -2592,7 +2592,7 @@
               <div style="font-size:10.5px; font-weight:700; color:var(--text-dim); margin-bottom:4px;">CUSTOM MONIKER:</div>
               <div style="display:flex; gap:0.4rem;">
                 <input type="text" id="custom-alias-input" placeholder="e.g. Ghost-Operator" style="flex:1; font-size:12px; padding:0.4rem 0.6rem; border:1.5px solid #1E1B18 !important;" oninput="validateAliasInput(this.value)">
-                <button type="button" class="secondary" id="save-alias-btn" onclick="saveCustomAlias()" style="font-size:11px; padding:0.4rem 0.75rem;">Save</button>
+                <button type="button" class="secondary" id="save-alias-btn" data-action="saveCustomAlias" style="font-size:11px; padding:0.4rem 0.75rem;">Save</button>
               </div>
               <div id="alias-warning-text" style="font-size:10px; color:var(--accent-red); margin-top:4px; display:none;">⚠️ Hardware models/brands are blocked to prevent deanonymization.</div>
             </div>
@@ -2660,8 +2660,8 @@
           <div style="display:flex; gap:0.5rem; margin-top:0.25rem; flex-wrap:wrap;">
             <input type="text" id="zoth-search-input" placeholder="Search darknet apps, storefronts, products, or peer nodes..." style="flex:1; min-width:200px; font-size:13px; padding:0.65rem 0.85rem; border:1.5px solid #1E1B18 !important;" onkeydown="if(event.key==='Enter')triggerSearch()">
             <div style="display:flex; gap:0.4rem;">
-              <button class="primary" onclick="triggerSearch()" style="font-size:12px; padding:0.65rem 1.1rem;">Search Mesh</button>
-              <button class="secondary" onclick="clearSearch()" style="font-size:12px; padding:0.65rem 0.85rem;">Clear</button>
+              <button class="primary" data-action="triggerSearch" style="font-size:12px; padding:0.65rem 1.1rem;">Search Mesh</button>
+              <button class="secondary" data-action="clearSearch" style="font-size:12px; padding:0.65rem 0.85rem;">Clear</button>
             </div>
           </div>
 
@@ -2669,21 +2669,21 @@
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; font-size:11px; margin-top:0.25rem;">
             <div style="display:flex; gap:0.35rem; align-items:center; flex-wrap:wrap;">
               <span style="color:var(--text-dim); font-weight:700;">FILTER:</span>
-              <button type="button" class="search-filter-pill primary" data-filter="all" onclick="setSearchFilter('all', this)" style="padding:0.25rem 0.55rem; font-size:10.5px;">All Results</button>
-              <button type="button" class="search-filter-pill secondary" data-filter="product" onclick="setSearchFilter('product', this)" style="padding:0.25rem 0.55rem; font-size:10.5px;">🛒 Products</button>
-              <button type="button" class="search-filter-pill secondary" data-filter="app" onclick="setSearchFilter('app', this)" style="padding:0.25rem 0.55rem; font-size:10.5px;">⚡ Apps & Tools</button>
-              <button type="button" class="search-filter-pill secondary" data-filter="domain" onclick="setSearchFilter('domain', this)" style="padding:0.25rem 0.55rem; font-size:10.5px;">🌐 Names (.zoth)</button>
-              <button type="button" class="search-filter-pill secondary" data-filter="file" onclick="setSearchFilter('file', this)" style="padding:0.25rem 0.55rem; font-size:10.5px;">📦 Files (CAS)</button>
-              <button type="button" class="search-filter-pill secondary" data-filter="node" onclick="setSearchFilter('node', this)" style="padding:0.25rem 0.55rem; font-size:10.5px;">📡 Peers & Nodes</button>
+              <button type="button" class="search-filter-pill primary" data-filter="all" data-action="setSearchFilter" data-arg="all" data-arg2="this" style="padding:0.25rem 0.55rem; font-size:10.5px;">All Results</button>
+              <button type="button" class="search-filter-pill secondary" data-filter="product" data-action="setSearchFilter" data-arg="product" data-arg2="this" style="padding:0.25rem 0.55rem; font-size:10.5px;">🛒 Products</button>
+              <button type="button" class="search-filter-pill secondary" data-filter="app" data-action="setSearchFilter" data-arg="app" data-arg2="this" style="padding:0.25rem 0.55rem; font-size:10.5px;">⚡ Apps & Tools</button>
+              <button type="button" class="search-filter-pill secondary" data-filter="domain" data-action="setSearchFilter" data-arg="domain" data-arg2="this" style="padding:0.25rem 0.55rem; font-size:10.5px;">🌐 Names (.zoth)</button>
+              <button type="button" class="search-filter-pill secondary" data-filter="file" data-action="setSearchFilter" data-arg="file" data-arg2="this" style="padding:0.25rem 0.55rem; font-size:10.5px;">📦 Files (CAS)</button>
+              <button type="button" class="search-filter-pill secondary" data-filter="node" data-action="setSearchFilter" data-arg="node" data-arg2="this" style="padding:0.25rem 0.55rem; font-size:10.5px;">📡 Peers & Nodes</button>
             </div>
             <div style="display:flex; gap:0.4rem; align-items:center; flex-wrap:wrap;">
               <span style="color:var(--text-dim); font-weight:700;">POPULAR:</span>
-              <span style="color:var(--neon-cyan); cursor:pointer; text-decoration:underline;" onclick="quickSearch('storefront')">Store</span>
-              <span style="color:var(--neon-cyan); cursor:pointer; text-decoration:underline;" onclick="quickSearch('portal.zoth')">portal.zoth</span>
-              <span style="color:var(--neon-cyan); cursor:pointer; text-decoration:underline;" onclick="quickSearch('drive')">Drive</span>
-              <span style="color:var(--neon-cyan); cursor:pointer; text-decoration:underline;" onclick="quickSearch('chat')">Chat</span>
-              <span style="color:var(--neon-cyan); cursor:pointer; text-decoration:underline;" onclick="quickSearch('wallet')">Wallet</span>
-              <span style="color:var(--neon-cyan); cursor:pointer; text-decoration:underline;" onclick="quickSearch('radio')">Radio</span>
+              <span style="color:var(--neon-cyan); cursor:pointer; text-decoration:underline;" data-action="quickSearch" data-arg="storefront">Store</span>
+              <span style="color:var(--neon-cyan); cursor:pointer; text-decoration:underline;" data-action="quickSearch" data-arg="portal.zoth">portal.zoth</span>
+              <span style="color:var(--neon-cyan); cursor:pointer; text-decoration:underline;" data-action="quickSearch" data-arg="drive">Drive</span>
+              <span style="color:var(--neon-cyan); cursor:pointer; text-decoration:underline;" data-action="quickSearch" data-arg="chat">Chat</span>
+              <span style="color:var(--neon-cyan); cursor:pointer; text-decoration:underline;" data-action="quickSearch" data-arg="wallet">Wallet</span>
+              <span style="color:var(--neon-cyan); cursor:pointer; text-decoration:underline;" data-action="quickSearch" data-arg="radio">Radio</span>
             </div>
           </div>
         </div>
@@ -2711,7 +2711,7 @@
             </div>
             <div style="display:flex; gap:0.5rem; align-items:center;">
               <span id="dht-node-short" class="badge" style="background:rgba(184,41,247,0.15); border:1px solid var(--neon-purple); color:var(--neon-purple);">ID: ---</span>
-              <button class="secondary" onclick="fetchDHTData()" style="padding:0.25rem 0.6rem; font-size:11px;">↻ Refresh</button>
+              <button class="secondary" data-action="fetchDHTData" style="padding:0.25rem 0.6rem; font-size:11px;">↻ Refresh</button>
             </div>
           </div>
 
@@ -2788,15 +2788,15 @@
 
     <!-- Browser Status Bar -->
     <div class="browser-status-bar">
-      <div class="status-item" onclick="openCircuitModal()" style="cursor:pointer;" title="Click to inspect live 3-Hop Sphinx Mixnet Circuit">
+      <div class="status-item" data-action="openCircuitModal" style="cursor:pointer;" title="Click to inspect live 3-Hop Sphinx Mixnet Circuit">
         <span>SPHINX MIXNET:</span>
         <span class="status-highlight">3-HOP ONION ROUTING</span>
       </div>
-      <div class="status-item" onclick="openCircuitModal()" style="cursor:pointer;" title="Constant 1,280B MTU zero-metadata frames">
+      <div class="status-item" data-action="openCircuitModal" style="cursor:pointer;" title="Constant 1,280B MTU zero-metadata frames">
         <span>WIRE FRAMES:</span>
         <span class="status-highlight">1,280 BYTES CONSTANT</span>
       </div>
-      <div class="status-item" onclick="navigateTo('zoth://zoth-wallet')" style="cursor:pointer;" title="Feeless Vaelor L1 DAG instant settlement">
+      <div class="status-item" data-action="navigateTo" data-arg="zoth://zoth-wallet" style="cursor:pointer;" title="Feeless Vaelor L1 DAG instant settlement">
         <span>SETTLEMENT:</span>
         <span class="status-highlight">◈ VAELOR $0.00 GAS</span>
       </div>
@@ -2813,7 +2813,7 @@
         <a href="https://buy.stripe.com/3cIfZg27PdKo2D64Ocfw40X" target="_blank" rel="noopener" class="btn-support">
           <span>☕ Buy Us a Coffee</span>
         </a>
-        <button class="btn-support btn-solana" onclick="navigator.clipboard.writeText('GG2eQbVh8ut1BK6j1A2tz7pSySdLpD38BgyEhGcxdXoK'); alert('Copied Solana tip address: GG2eQbVh8ut1BK6j1A2tz7pSySdLpD38BgyEhGcxdXoK');">
+        <button class="btn-support btn-solana" data-action="copy-sol">
           <span>◎ Solana Tip</span>
         </button>
       </div>
@@ -2821,23 +2821,23 @@
 
     <!-- MOBILE BOTTOM NAVIGATION DOCK (Native App Feel, Fixed at Bottom) -->
     <nav class="mobile-bottom-dock" id="mobile-bottom-dock">
-      <button type="button" class="mobile-dock-btn active" data-target="zoth://radar" onclick="navigateTo('zoth://radar')">
+      <button type="button" class="mobile-dock-btn active" data-target="zoth://radar" data-action="navigateTo" data-arg="zoth://radar">
         <span class="dock-icon">⌬</span>
         <span class="dock-label">Radar</span>
       </button>
-      <button type="button" class="mobile-dock-btn" data-target="zoth://zoth-chat" onclick="navigateTo('zoth://zoth-chat')">
+      <button type="button" class="mobile-dock-btn" data-target="zoth://zoth-chat" data-action="navigateTo" data-arg="zoth://zoth-chat">
         <span class="dock-icon">💬</span>
         <span class="dock-label">Chat</span>
       </button>
-      <button type="button" class="mobile-dock-btn" data-target="zoth://zoth-wallet" onclick="navigateTo('zoth://zoth-wallet')">
+      <button type="button" class="mobile-dock-btn" data-target="zoth://zoth-wallet" data-action="navigateTo" data-arg="zoth://zoth-wallet">
         <span class="dock-icon">◈</span>
         <span class="dock-label">Vaelor</span>
       </button>
-      <button type="button" class="mobile-dock-btn" data-target="zoth://storefront" onclick="navigateTo('zoth://storefront')">
+      <button type="button" class="mobile-dock-btn" data-target="zoth://storefront" data-action="navigateTo" data-arg="zoth://storefront">
         <span class="dock-icon">🏪</span>
         <span class="dock-label">Store</span>
       </button>
-      <button type="button" class="mobile-dock-btn" data-target="zoth://apps" onclick="navigateTo('zoth://apps')">
+      <button type="button" class="mobile-dock-btn" data-target="zoth://apps" data-action="navigateTo" data-arg="zoth://apps">
         <span class="dock-icon">☵</span>
         <span class="dock-label">Apps</span>
       </button>
@@ -2851,7 +2851,7 @@
     <div class="modal-box">
       <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:0.5rem;">
         <h3 style="margin:0; font-size:14px; font-weight:800; color:var(--neon-emerald);">◈ STRICT VAELOR MERCHANT BUILDER</h3>
-        <span style="cursor:pointer; font-size:16px; color:var(--text-dim);" onclick="closeStrictMerchantModal()">✕</span>
+        <span style="cursor:pointer; font-size:16px; color:var(--text-dim);" data-action="closeStrictMerchantModal">✕</span>
       </div>
       <p style="font-size:11.5px; color:var(--text-muted); margin:0;">
         Create an immutable sovereign storefront. All payments are cryptographically locked to your node's Vaelor wallet. No one can ever redirect payment links or alter the settlement DAG address.
@@ -2878,12 +2878,12 @@
         <div id="builder-products-list" style="display:flex; flex-direction:column; gap:0.4rem; max-height:160px; overflow-y:auto;">
           <!-- Product rows -->
         </div>
-        <button type="button" class="secondary" onclick="addBuilderProductRow()" style="font-size:10.5px; margin-top:0.4rem; padding:0.25rem 0.5rem;">+ Add Product</button>
+        <button type="button" class="secondary" data-action="addBuilderProductRow" style="font-size:10.5px; margin-top:0.4rem; padding:0.25rem 0.5rem;">+ Add Product</button>
       </div>
 
       <div style="display:flex; justify-content:flex-end; gap:0.5rem; margin-top:0.5rem;">
-        <button class="secondary" onclick="closeStrictMerchantModal()">Cancel</button>
-        <button class="primary" onclick="compileStrictStoreToStudio()">◈ Generate & Load into Studio</button>
+        <button class="secondary" data-action="closeStrictMerchantModal">Cancel</button>
+        <button class="primary" data-action="compileStrictStoreToStudio">◈ Generate & Load into Studio</button>
       </div>
     </div>
   </div>
@@ -2898,7 +2898,7 @@
           <span style="font-size:18px; color:var(--g);">🔗</span>
           <h3 style="margin:0; font-size:13.5px; font-weight:800; font-family:var(--font-mono); color:var(--text);">INSTANT MESH PAIRING & WAN BRIDGE</h3>
         </div>
-        <span style="cursor:pointer; font-size:16px; color:var(--text-dim);" onclick="closePairModal()">✕</span>
+        <span style="cursor:pointer; font-size:16px; color:var(--text-dim);" data-action="closePairModal">✕</span>
       </div>
 
       <p style="font-size:11.5px; color:var(--text-muted); margin:0;">
@@ -2922,8 +2922,8 @@
         <div style="width:100%;">
           <label style="font-size:10px; font-weight:800; font-family:var(--font-mono); color:var(--text-dim);">YOUR PAIRING URI (Click to copy):</label>
           <div style="display:flex; gap:0.4rem; margin-top:0.2rem;">
-            <input type="text" id="pair-uri-input" readonly style="flex:1; font-size:11px; font-family:var(--font-mono); background:#FAF8F3; cursor:pointer;" onclick="copyPairURI()">
-            <button class="primary" onclick="copyPairURI()" style="font-size:11px; padding:0.35rem 0.75rem;">📋 Copy</button>
+            <input type="text" id="pair-uri-input" readonly style="flex:1; font-size:11px; font-family:var(--font-mono); background:#FAF8F3; cursor:pointer;" data-action="copyPairURI">
+            <button class="primary" data-action="copyPairURI" style="font-size:11px; padding:0.35rem 0.75rem;">📋 Copy</button>
           </div>
         </div>
       </div>
@@ -2933,13 +2933,13 @@
         <label style="font-size:10.5px; font-weight:800; font-family:var(--font-mono); color:var(--g);">LINK REMOTE PEER (Paste IP:Port or zoth://mesh/connect?... URI):</label>
         <div style="display:flex; gap:0.4rem; margin-top:0.4rem;">
           <input type="text" id="manual-connect-input" placeholder="e.g. 198.51.100.24:42069 or zoth://mesh/connect?addr=..." style="flex:1; font-size:11px; font-family:var(--font-mono);">
-          <button class="primary" onclick="executeManualPair()" id="btn-manual-pair" style="font-size:11px; padding:0.35rem 0.85rem;">◈ Connect</button>
+          <button class="primary" data-action="executeManualPair" id="btn-manual-pair" style="font-size:11px; padding:0.35rem 0.85rem;">◈ Connect</button>
         </div>
         <div id="pair-result-status" style="font-size:10.5px; font-family:var(--font-mono); margin-top:0.4rem; color:var(--text-dim);"></div>
       </div>
 
       <div style="display:flex; justify-content:flex-end;">
-        <button class="secondary" onclick="closePairModal()" style="font-size:11px; padding:0.35rem 0.85rem;">Close</button>
+        <button class="secondary" data-action="closePairModal" style="font-size:11px; padding:0.35rem 0.85rem;">Close</button>
       </div>
     </div>
   </div>
@@ -2954,7 +2954,7 @@
           <span style="font-size:18px;">🧅</span>
           <h3 style="margin:0; font-size:14px; font-weight:800; color:#111111;">SPHINX 1,280-BYTE MIXNET CIRCUIT INSPECTOR</h3>
         </div>
-        <span style="cursor:pointer; font-size:16px; color:var(--text-dim);" onclick="closeCircuitModal()">✕</span>
+        <span style="cursor:pointer; font-size:16px; color:var(--text-dim);" data-action="closeCircuitModal">✕</span>
       </div>
       <p style="font-size:11.5px; color:var(--text-muted); margin:0;">
         All mesh traffic is encapsulated inside multi-layer Sphinx onion envelopes. Intermediate relay nodes peel exactly one ephemeral layer and cannot see origin or final destination. Wire frames are padded to constant 1,280 bytes.
@@ -2968,8 +2968,8 @@
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; font-size:11px; color:var(--text-muted);">
         <span style="font-family:var(--font-mono);">CIPHER: <strong style="color:var(--neon-cyan);">ChaCha20-Poly1305 + X25519</strong></span>
         <div style="display:flex; gap:0.4rem;">
-          <button class="secondary" onclick="fetchCircuitData()" style="font-size:11px; padding:0.35rem 0.75rem;">🔄 Rotate Circuit</button>
-          <button class="primary" onclick="closeCircuitModal()" style="font-size:11px; padding:0.35rem 0.75rem;">Done</button>
+          <button class="secondary" data-action="fetchCircuitData" style="font-size:11px; padding:0.35rem 0.75rem;">🔄 Rotate Circuit</button>
+          <button class="primary" data-action="closeCircuitModal" style="font-size:11px; padding:0.35rem 0.75rem;">Done</button>
         </div>
       </div>
     </div>
@@ -2985,18 +2985,18 @@
           <span style="font-size:18px;">📜</span>
           <h3 style="margin:0; font-size:14px; font-weight:800; color:var(--neon-cyan);">AMNESIC BROWSING HISTORY</h3>
         </div>
-        <span style="cursor:pointer; font-size:16px; color:var(--text-dim);" onclick="closeHistoryModal()">✕</span>
+        <span style="cursor:pointer; font-size:16px; color:var(--text-dim);" data-action="closeHistoryModal">✕</span>
       </div>
       <div style="display:flex; gap:0.5rem;">
         <input type="text" id="history-search-input" placeholder="Filter visited darknet routes & domains..." style="flex:1; font-size:12px; padding:0.4rem 0.65rem;" oninput="renderHistoryList()">
-        <button class="secondary" onclick="wipeBrowsingHistory()" style="font-size:11px; padding:0.4rem 0.75rem; color:var(--neon-crimson); border-color:var(--neon-crimson);" title="Zero all history in memory and storage">⚡ Amnesic Wipe</button>
+        <button class="secondary" data-action="wipeBrowsingHistory" style="font-size:11px; padding:0.4rem 0.75rem; color:var(--neon-crimson); border-color:var(--neon-crimson);" title="Zero all history in memory and storage">⚡ Amnesic Wipe</button>
       </div>
       <div id="history-items-list" style="max-height:260px; overflow-y:auto; display:flex; flex-direction:column; gap:0.35rem; font-family:var(--font-mono); font-size:11.5px;">
         <!-- Dynamically rendered -->
       </div>
       <div style="display:flex; justify-content:space-between; align-items:center; font-size:10.5px; color:var(--text-dim);">
         <span>Zero cloud telemetry. Stored strictly in local RAM.</span>
-        <button class="primary" onclick="closeHistoryModal()" style="font-size:11px; padding:0.35rem 0.75rem;">Close</button>
+        <button class="primary" data-action="closeHistoryModal" style="font-size:11px; padding:0.35rem 0.75rem;">Close</button>
       </div>
     </div>
   </div>
@@ -3011,7 +3011,7 @@
           <span style="font-size:18px;">📦</span>
           <h3 style="margin:0; font-size:14px; font-weight:800; color:var(--neon-purple);">CAS SWARM MERKLE TRANSFERS</h3>
         </div>
-        <span style="cursor:pointer; font-size:16px; color:var(--text-dim);" onclick="closeTransfersModal()">✕</span>
+        <span style="cursor:pointer; font-size:16px; color:var(--text-dim);" data-action="closeTransfersModal">✕</span>
       </div>
       <div id="transfers-stats-bar" style="display:grid; grid-template-columns:repeat(3, 1fr); gap:0.5rem; text-align:center; font-family:var(--font-mono); font-size:11px;">
         <div style="background:#080C14; border:1px solid var(--border); border-radius:6px; padding:0.5rem;">
@@ -3033,8 +3033,8 @@
       <div style="display:flex; justify-content:space-between; align-items:center;">
         <span style="font-size:10.5px; color:var(--text-dim);">1,280B Sphinx MTU Chunking • SHA-256 Merkle Roots</span>
         <div style="display:flex; gap:0.4rem;">
-          <button class="primary" onclick="closeTransfersModal(); navigateTo('zoth://zoth-drive')" style="font-size:11px; padding:0.35rem 0.75rem;">📁 Open ZothDrive</button>
-          <button class="secondary" onclick="closeTransfersModal()" style="font-size:11px; padding:0.35rem 0.75rem;">Close</button>
+          <button class="primary" data-action="closeTransfersModal" data-chain-navigate="zoth://zoth-drive" style="font-size:11px; padding:0.35rem 0.75rem;">📁 Open ZothDrive</button>
+          <button class="secondary" data-action="closeTransfersModal" style="font-size:11px; padding:0.35rem 0.75rem;">Close</button>
         </div>
       </div>
     </div>
@@ -3051,18 +3051,18 @@
       <div class="onboarding-header">
         <div class="onboarding-step-pill" id="onboarding-step-pill">FLIGHT 1 OF 4: IDENTITY CLOAKING</div>
         <div style="display:flex; align-items:center; gap:0.4rem;">
-          <button type="button" class="onboarding-skip-btn" onclick="openAcademyCourse(0)" title="Switch to Full Field Guide">📖 Field Guide</button>
-          <button type="button" class="onboarding-skip-btn" onclick="closeOnboardingModal()">✕ SKIP TO STATION</button>
+          <button type="button" class="onboarding-skip-btn" data-action="openAcademyCourse" data-arg="0" title="Switch to Full Field Guide">📖 Field Guide</button>
+          <button type="button" class="onboarding-skip-btn" data-action="closeOnboardingModal">✕ SKIP TO STATION</button>
         </div>
       </div>
 
       <!-- Segmented Progress Bar (5 Regular Joe Practical Scenarios) -->
       <div class="onboarding-progress-dots">
-        <div class="onboarding-dot active" id="ob-dot-0" onclick="goToOnboardingStep(0)"></div>
-        <div class="onboarding-dot" id="ob-dot-1" onclick="goToOnboardingStep(1)"></div>
-        <div class="onboarding-dot" id="ob-dot-2" onclick="goToOnboardingStep(2)"></div>
-        <div class="onboarding-dot" id="ob-dot-3" onclick="goToOnboardingStep(3)"></div>
-        <div class="onboarding-dot" id="ob-dot-4" onclick="goToOnboardingStep(4)"></div>
+        <div class="onboarding-dot active" id="ob-dot-0" data-action="goToOnboardingStep" data-arg="0"></div>
+        <div class="onboarding-dot" id="ob-dot-1" data-action="goToOnboardingStep" data-arg="1"></div>
+        <div class="onboarding-dot" id="ob-dot-2" data-action="goToOnboardingStep" data-arg="2"></div>
+        <div class="onboarding-dot" id="ob-dot-3" data-action="goToOnboardingStep" data-arg="3"></div>
+        <div class="onboarding-dot" id="ob-dot-4" data-action="goToOnboardingStep" data-arg="4"></div>
       </div>
 
       <!-- Title & Subtitle -->
@@ -3081,9 +3081,9 @@
 
       <!-- Navigation Footer -->
       <div class="onboarding-nav">
-        <button type="button" class="onboarding-nav-btn secondary" id="ob-btn-prev" onclick="prevOnboardingStep()" style="visibility:hidden;">← BACK</button>
+        <button type="button" class="onboarding-nav-btn secondary" id="ob-btn-prev" data-action="prevOnboardingStep" style="visibility:hidden;">← BACK</button>
         <span style="font-family:var(--font-mono); font-size:11px; color:#666; font-weight:700;" id="ob-step-indicator">1 / 4 PRIVACY STATIONS</span>
-        <button type="button" class="onboarding-nav-btn primary" id="ob-btn-next" onclick="nextOnboardingStep()">NEXT STATION →</button>
+        <button type="button" class="onboarding-nav-btn primary" id="ob-btn-next" data-action="nextOnboardingStep">NEXT STATION →</button>
       </div>
 
     </div>
@@ -3100,7 +3100,7 @@
       <div class="kids-book-header">
         <div class="kids-header-top-row">
           <div class="kids-badge" id="academy-chapter-badge">⭐ CHAPTER 1 OF 12</div>
-          <button type="button" class="kids-skip-btn" onclick="closeAcademyCourse()">✕ SKIP</button>
+          <button type="button" class="kids-skip-btn" data-action="closeAcademyCourse">✕ SKIP</button>
         </div>
         <div class="chapter-stars-track">
           <div class="chapter-stars" id="academy-star-bar">
@@ -3119,8 +3119,8 @@
 
       <!-- Mobile Dual View Switcher Tabs (Only on small screens) -->
       <div class="mobile-dual-switcher" id="mobile-dual-switcher">
-        <button type="button" class="dual-switch-tab active" id="tab-btn-normal" onclick="switchAcademyView('normal')">📸 1X Normal View</button>
-        <button type="button" class="dual-switch-tab" id="tab-btn-zoom" onclick="switchAcademyView('zoom')">🔍 2.5X Magnifier</button>
+        <button type="button" class="dual-switch-tab active" id="tab-btn-normal" data-action="switchAcademyView" data-arg="normal">📸 1X Normal View</button>
+        <button type="button" class="dual-switch-tab" id="tab-btn-zoom" data-action="switchAcademyView" data-arg="zoom">🔍 2.5X Magnifier</button>
       </div>
 
       <!-- Dual Screenshot Grid (Normal View + Hyperfocused Zoom View with Design Layers) -->
@@ -3152,9 +3152,9 @@
 
       <!-- Bottom Action Row -->
       <div class="kids-nav-row">
-        <button type="button" class="kids-btn kids-btn-prev" id="academy-btn-prev" onclick="prevAcademyChapter()">⬅️ Prev</button>
+        <button type="button" class="kids-btn kids-btn-prev" id="academy-btn-prev" data-action="prevAcademyChapter">⬅️ Prev</button>
         <div style="font-family:var(--font-comic); font-size:13px; font-weight:700; color:#555;" id="academy-step-counter">Page 1 of 12</div>
-        <button type="button" class="kids-btn kids-btn-next" id="academy-btn-next" onclick="nextAcademyChapter()">Next Chapter ➡️</button>
+        <button type="button" class="kids-btn kids-btn-next" id="academy-btn-next" data-action="nextAcademyChapter">Next Chapter ➡️</button>
       </div>
 
     </div>
@@ -3619,11 +3619,11 @@
         tab = document.createElement('div');
         tab.className = 'browser-tab';
         tab.setAttribute('data-url', url);
-        tab.onclick = () => navigateTo(url);
+        tab.addEventListener('click', () => navigateTo(url));
         tab.innerHTML = `
           <span class="tab-icon">${info.icon}</span>
           <span>${escapeHtml(info.title)}</span>
-          <span class="tab-close" onclick="event.stopPropagation(); closeTab('${escapeHtml(url)}')">✕</span>
+          <span class="tab-close" data-action="closeTab" data-arg="${escapeHtml(url)}" data-sp="1">✕</span>
         `;
         if (newTabBtn && strip) {
           strip.insertBefore(tab, newTabBtn);
@@ -4200,10 +4200,10 @@
       filtered.forEach(h => {
         const row = document.createElement('div');
         row.style.cssText = 'display:flex; justify-content:space-between; align-items:center; background:#050402; border:1.5px solid var(--border); border-radius:6px; padding:0.45rem 0.65rem; cursor:pointer; box-shadow:1px 1px 0px #000000;';
-        row.onclick = () => {
+        row.addEventListener('click', () => {
           closeHistoryModal();
           navigateTo(h.url);
-        };
+        });
         const timeStr = new Date(h.timestamp).toLocaleTimeString();
         row.innerHTML = `
           <div style="display:flex; align-items:center; gap:0.4rem;">
@@ -4277,7 +4277,7 @@
             </div>
             <div style="display:flex; align-items:center; gap:0.5rem;">
               <span style="color:var(--g); font-weight:700;">${formatBytes(mf.file_size)}</span>
-              <button class="primary" style="font-size:10px; padding:0.25rem 0.5rem;" onclick="closeTransfersModal(); navigateTo('zoth://zoth-drive?cid=${escapeHtml(mf.root_cid)}')">Inspect</button>
+              <button class="primary" style="font-size:10px; padding:0.25rem 0.5rem;" data-action="closeTransfersModal" data-chain-navigate="zoth://zoth-drive?cid=${escapeHtml(mf.root_cid)}">Inspect</button>
             </div>
           `;
           listContainer.appendChild(row);
@@ -4588,7 +4588,7 @@
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-top:0.25rem;">
             <span style="font-size:10px; color:var(--text-dim); font-family:var(--font-mono);">Source: ${escapeHtml(r.author || 'Local Node')}</span>
             <div style="display:flex; gap:0.4rem;">
-              ${r.type === 'product' ? `<button class="primary" style="font-size:11px; padding:0.35rem 0.75rem;" onclick="navigateTo('${r.url}')">◈ View & Buy</button>` : r.type === 'file' ? `<button class="primary" style="font-size:11px; padding:0.35rem 0.75rem;" onclick="navigateTo('${r.url}')">📥 Pull from Swarm</button>` : `<button class="primary" style="font-size:11px; padding:0.35rem 0.75rem;" onclick="navigateTo('${r.url}')">◈ Open in Browser</button>`}
+              ${r.type === 'product' ? `<button class="primary" style="font-size:11px; padding:0.35rem 0.75rem;" data-action="navigateTo" data-arg="${r.url}">◈ View & Buy</button>` : r.type === 'file' ? `<button class="primary" style="font-size:11px; padding:0.35rem 0.75rem;" data-action="navigateTo" data-arg="${r.url}">📥 Pull from Swarm</button>` : `<button class="primary" style="font-size:11px; padding:0.35rem 0.75rem;" data-action="navigateTo" data-arg="${r.url}">◈ Open in Browser</button>`}
             </div>
           </div>
         `;
@@ -5037,7 +5037,7 @@
         const dot = document.createElement('div');
         dot.className = 'chapter-star-dot' + (idx === currentAcademyStep ? ' active' : (idx < currentAcademyStep ? ' completed' : ''));
         dot.textContent = idx + 1;
-        dot.onclick = () => openAcademyCourse(idx);
+        dot.addEventListener('click', () => openAcademyCourse(idx));
         starBar.appendChild(dot);
       });
 
@@ -5113,7 +5113,7 @@
               <div style="background:#FFFFFF; border:1.5px solid #1E1B18; border-radius:6px; padding:0.75rem;">
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
                   <span style="font-size:10.5px; font-weight:800; color:#555047;">DEVICE-TO-DEVICE RADIO HOP CHAIN:</span>
-                  <button type="button" class="primary" onclick="simulateOutageRadioHop()" style="font-size:11px; padding:0.3rem 0.65rem;">
+                  <button type="button" class="primary" data-action="simulateOutageRadioHop" style="font-size:11px; padding:0.3rem 0.65rem;">
                     📡 Transmit 0-Bar Alert
                   </button>
                 </div>
@@ -5185,7 +5185,7 @@
 
               <div style="display:flex; justify-content:space-between; align-items:center; background:#FAF8F3; border:1.5px solid #1E1B18; border-radius:6px; padding:0.6rem 0.85rem;">
                 <span style="font-family:var(--font-mono); font-size:11px; color:#333;">Text: "Meet by Gate 4 after the encore!"</span>
-                <button type="button" class="primary" onclick="simulateStadiumWave()" style="font-size:11px; padding:0.35rem 0.75rem;">
+                <button type="button" class="primary" data-action="simulateStadiumWave" style="font-size:11px; padding:0.35rem 0.75rem;">
                   ⚡ Wave-Hop Text
                 </button>
               </div>
@@ -5242,10 +5242,10 @@
               </div>
 
               <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-                <button type="button" class="secondary" onclick="claimOnboardingFaucet()" style="flex:1; min-width:130px; font-size:11px; padding:0.45rem 0.65rem;">
+                <button type="button" class="secondary" data-action="claimOnboardingFaucet" style="flex:1; min-width:130px; font-size:11px; padding:0.45rem 0.65rem;">
                   💧 Claim +25.00 VLR Faucet
                 </button>
-                <button type="button" class="primary" onclick="simulateYardSalePay()" style="flex:1; min-width:130px; font-size:11px; padding:0.45rem 0.65rem;">
+                <button type="button" class="primary" data-action="simulateYardSalePay" style="flex:1; min-width:130px; font-size:11px; padding:0.45rem 0.65rem;">
                   ⚡ Tap to Pay 35.00 VLR
                 </button>
               </div>
@@ -5320,13 +5320,13 @@
               <div style="background:#FAF8F3; border:1.5px solid #1E1B18; border-radius:6px; padding:0.65rem 0.85rem;">
                 <div style="font-size:10px; font-weight:800; color:#888; margin-bottom:6px;">PICK A NEIGHBORHOOD BULLETIN PRESET:</div>
                 <div style="display:flex; flex-direction:column; gap:0.4rem;">
-                  <button type="button" class="broadcast-tool-btn" onclick="triggerNeighborhoodBroadcast('dog')" style="justify-content:flex-start; text-align:left; padding:0.35rem 0.6rem; font-size:11px;">
+                  <button type="button" class="broadcast-tool-btn" data-action="triggerNeighborhoodBroadcast" data-arg="dog" style="justify-content:flex-start; text-align:left; padding:0.35rem 0.6rem; font-size:11px;">
                     🐕 <strong>Lost Dog:</strong> Golden Retriever named Max near 5th St Park
                   </button>
-                  <button type="button" class="broadcast-tool-btn" onclick="triggerNeighborhoodBroadcast('tree')" style="justify-content:flex-start; text-align:left; padding:0.35rem 0.6rem; font-size:11px;">
+                  <button type="button" class="broadcast-tool-btn" data-action="triggerNeighborhoodBroadcast" data-arg="tree" style="justify-content:flex-start; text-align:left; padding:0.35rem 0.6rem; font-size:11px;">
                     ⚠️ <strong>Road Hazard:</strong> Fallen tree across Oak Ave — live wires down
                   </button>
-                  <button type="button" class="broadcast-tool-btn" onclick="triggerNeighborhoodBroadcast('soup')" style="justify-content:flex-start; text-align:left; padding:0.35rem 0.6rem; font-size:11px;">
+                  <button type="button" class="broadcast-tool-btn" data-action="triggerNeighborhoodBroadcast" data-arg="soup" style="justify-content:flex-start; text-align:left; padding:0.35rem 0.6rem; font-size:11px;">
                     🍲 <strong>Community Aid:</strong> Free generator power & warm soup on Elm St
                   </button>
                 </div>
@@ -5762,7 +5762,7 @@
         if (container) {
           const div = document.createElement('div');
           div.className = 'peer-card';
-          div.innerHTML = `<div><strong>${escapeHtml(p.alias)}</strong><br><span style="font-size:10px; color:var(--text-dim);">${p.short_id} • ${p.endpoint}</span></div><button style="padding:0.25rem 0.55rem; font-size:10.5px;" onclick="selectPeerTarget('${p.node_id}')">Chat</button>`;
+          div.innerHTML = `<div><strong>${escapeHtml(p.alias)}</strong><br><span style="font-size:10px; color:var(--text-dim);">${p.short_id} • ${p.endpoint}</span></div><button style="padding:0.25rem 0.55rem; font-size:10.5px;" data-action="selectPeerTarget" data-arg="${p.node_id}">Chat</button>`;
           container.appendChild(div);
         }
 
@@ -5862,7 +5862,7 @@
           <div style="background:#FFFFFF; border:1px solid var(--g); border-radius:4px; padding:0.4rem 0.6rem; margin:0.3rem 0; font-family:var(--font-mono);">
             <div style="font-size:14px; font-weight:800; color:var(--g);">${amt} VLR</div>
             <div style="font-size:10px; color:#555;">Memo: ${escapeHtml(memo)}</div>
-            <button type="button" class="primary" onclick="alert('⚡ Feeless DAG Settlement Complete: ${amt} VLR transferred directly!')" style="font-size:10px; margin-top:4px; padding:0.25rem 0.6rem;">⚡ Settle ${amt} VLR Feeless</button>
+            <button type="button" class="primary" data-action="settle-alert" data-msg="⚡ Feeless DAG Settlement Complete: ${amt} VLR transferred directly!" style="font-size:10px; margin-top:4px; padding:0.25rem 0.6rem;">⚡ Settle ${amt} VLR Feeless</button>
           </div>
         `;
       } else if (rawText.includes('[PIN:')) {
@@ -5953,8 +5953,8 @@
             <p style="font-size:11.5px; color:var(--text-muted); flex:1;">${escapeHtml(app.description)}</p>
             <div style="font-size:10.5px; font-family:var(--font-mono); color:var(--g);">zoth://${app.slug}</div>
             <div style="display:flex; gap:0.4rem; margin-top:0.4rem;">
-              <button class="primary" onclick="navigateTo('zoth://${app.slug}')" style="flex:1; font-size:11px;">◈ Open in Browser</button>
-              ${!['welcome', 'storefront', 'zoth-drive', 'zoth-radio', 'zoth-chat', 'zoth-wallet', 'names', 'zoth-vault', 'zoth-pub', 'ghost-notes', 'mesh-board'].includes(app.slug) ? `<button class="secondary" onclick="deleteAppCatalog('${app.slug}')" style="font-size:10px; padding:0.25rem 0.55rem;">✕</button>` : ''}
+              <button class="primary" data-action="navigateTo" data-arg="zoth://${app.slug}" style="flex:1; font-size:11px;">◈ Open in Browser</button>
+              ${!['welcome', 'storefront', 'zoth-drive', 'zoth-radio', 'zoth-chat', 'zoth-wallet', 'names', 'zoth-vault', 'zoth-pub', 'ghost-notes', 'mesh-board'].includes(app.slug) ? `<button class="secondary" data-action="deleteAppCatalog" data-arg="${app.slug}" style="font-size:10px; padding:0.25rem 0.55rem;">✕</button>` : ''}
             </div>
           `;
           container.appendChild(card);
@@ -6078,10 +6078,10 @@
     <div style="font-weight:700; font-size:12px; margin-bottom:0.6rem; color:#00E5FF;">◈ CYBERNETIC CALCULATOR</div>
     <input type="text" id="disp" readonly value="0">
     <div class="keys">
-      <button onclick="press('7')">7</button><button onclick="press('8')">8</button><button onclick="press('9')">9</button><button onclick="press('/')">/</button>
-      <button onclick="press('4')">4</button><button onclick="press('5')">5</button><button onclick="press('6')">6</button><button onclick="press('*')">*</button>
-      <button onclick="press('1')">1</button><button onclick="press('2')">2</button><button onclick="press('3')">3</button><button onclick="press('-')">-</button>
-      <button onclick="clr()">C</button><button onclick="press('0')">0</button><button onclick="calc()">=</button><button onclick="press('+')">+</button>
+      <button data-action="press" data-arg="7">7</button><button data-action="press" data-arg="8">8</button><button data-action="press" data-arg="9">9</button><button data-action="press" data-arg="/">/</button>
+      <button data-action="press" data-arg="4">4</button><button data-action="press" data-arg="5">5</button><button data-action="press" data-arg="6">6</button><button data-action="press" data-arg="*">*</button>
+      <button data-action="press" data-arg="1">1</button><button data-action="press" data-arg="2">2</button><button data-action="press" data-arg="3">3</button><button data-action="press" data-arg="-">-</button>
+      <button data-action="clr">C</button><button data-action="press" data-arg="0">0</button><button data-action="calc">=</button><button data-action="press" data-arg="+">+</button>
     </div>
   </div>
   <script>
@@ -6129,7 +6129,7 @@
           <input type="text" value="${escapeHtml(p.name)}" placeholder="Item Title" style="flex:2; font-size:11px;" onchange="builderProducts[${idx}].name=this.value">
           <input type="number" value="${p.price}" placeholder="VLR" style="width:70px; font-size:11px;" onchange="builderProducts[${idx}].price=parseInt(this.value)||0">
           <input type="text" value="${escapeHtml(p.desc)}" placeholder="Item Description" style="flex:3; font-size:11px;" onchange="builderProducts[${idx}].desc=this.value">
-          <button type="button" class="secondary" style="padding:0.25rem 0.5rem; font-size:10px;" onclick="removeBuilderProductRow(${idx})">✕</button>
+          <button type="button" class="secondary" style="padding:0.25rem 0.5rem; font-size:10px;" data-action="removeBuilderProductRow" data-arg="${idx}">✕</button>
         `;
         list.appendChild(row);
       });
@@ -6215,21 +6215,21 @@
           const parts = line.match(/PAY_LINK\s+"([^"]+)"\s+"([^"]+)"\s+"([^"]+)"/);
           if (parts) {
             const numPrice = parseInt(parts[2]) || 0;
-            html += '<div style="border:1.5px solid #1E1B18; border-radius:6px; background:#FFFFFF; padding:1rem; box-shadow:2px 2px 0px #1E1B18; margin-bottom:1rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.6rem;"><div><div style="font-size:10px; color:#B8860B; font-weight:800;">◈ IMMUTABLE DIRECT PAY LINK</div><strong style="font-size:13.5px; color:#111111;">' + parts[1] + '</strong><br><span style="font-size:11.5px; color:#6E685E;">' + parts[3] + '</span></div><div style="display:flex; align-items:center; gap:0.85rem;"><span style="font-size:1.2rem; font-weight:900; color:#B8860B;">' + parts[2] + '</span><button onclick="instantBuy(\'' + parts[1] + '\', ' + numPrice + ')" style="background:#B8860B; border:1.5px solid #1E1B18; color:#FFFFFF; border-radius:4px; padding:0.5rem 0.85rem; font-weight:800; cursor:pointer; box-shadow:2px 2px 0px #1E1B18;">◈ Settle with Vaelor</button></div></div>';
+            html += '<div style="border:1.5px solid #1E1B18; border-radius:6px; background:#FFFFFF; padding:1rem; box-shadow:2px 2px 0px #1E1B18; margin-bottom:1rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.6rem;"><div><div style="font-size:10px; color:#B8860B; font-weight:800;">◈ IMMUTABLE DIRECT PAY LINK</div><strong style="font-size:13.5px; color:#111111;">' + parts[1] + '</strong><br><span style="font-size:11.5px; color:#6E685E;">' + parts[3] + '</span></div><div style="display:flex; align-items:center; gap:0.85rem;"><span style="font-size:1.2rem; font-weight:900; color:#B8860B;">' + parts[2] + '</span><button data-action="instantBuy" data-arg="\'' + parts[1] + '\'" data-arg2=" + numPrice + " style="background:#B8860B; border:1.5px solid #1E1B18; color:#FFFFFF; border-radius:4px; padding:0.5rem 0.85rem; font-weight:800; cursor:pointer; box-shadow:2px 2px 0px #1E1B18;">◈ Settle with Vaelor</button></div></div>';
           }
         } else if (line.startsWith('ITEM') || line.startsWith('PRODUCT')) {
           const parts = line.match(/(?:ITEM|PRODUCT)\s+"([^"]+)"\s+"([^"]+)"\s+"([^"]+)"/);
           if (parts) {
             const numPrice = parseInt(parts[2]) || 0;
-            html += '<div style="border:1.5px solid #1E1B18; border-radius:6px; background:#FFFFFF; padding:1rem; display:flex; flex-direction:column; gap:0.6rem; box-shadow:2px 2px 0px #1E1B18;"><div style="font-size:10px; color:#6E685E; font-weight:700;">SOVEREIGN ASSET</div><h3 style="margin:0; font-size:13.5px; font-weight:700; color:#111111;">' + parts[1] + '</h3><p style="font-size:11.5px; color:#6E685E; flex:1;">' + parts[3] + '</p><div style="font-size:1.2rem; font-weight:900; color:#B8860B;">' + parts[2] + '</div><button onclick="addToCart(\'' + parts[1] + '\', ' + numPrice + ')" style="background:#FAF8F3; border:1.5px solid #1E1B18; color:#111111; border-radius:4px; padding:0.45rem 0.75rem; font-weight:700; cursor:pointer;">+ Add to Cart</button></div>';
+            html += '<div style="border:1.5px solid #1E1B18; border-radius:6px; background:#FFFFFF; padding:1rem; display:flex; flex-direction:column; gap:0.6rem; box-shadow:2px 2px 0px #1E1B18;"><div style="font-size:10px; color:#6E685E; font-weight:700;">SOVEREIGN ASSET</div><h3 style="margin:0; font-size:13.5px; font-weight:700; color:#111111;">' + parts[1] + '</h3><p style="font-size:11.5px; color:#6E685E; flex:1;">' + parts[3] + '</p><div style="font-size:1.2rem; font-weight:900; color:#B8860B;">' + parts[2] + '</div><button data-action="addToCart" data-arg="\'' + parts[1] + '\'" data-arg2=" + numPrice + " style="background:#FAF8F3; border:1.5px solid #1E1B18; color:#111111; border-radius:4px; padding:0.45rem 0.75rem; font-weight:700; cursor:pointer;">+ Add to Cart</button></div>';
           }
         } else if (line === 'CART_BAR') {
           if (inGrid) { html += '</div>'; inGrid = false; }
-          html += '<div style="border-top:1.5px solid #1E1B18; padding-top:1rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.6rem;"><div><span style="color:#6E685E;">CART: </span><strong id="cart-count" style="color:#111111;">0 items</strong> • TOTAL: <strong id="cart-total" style="color:#B8860B;">0 ◈ VLR</strong></div><div style="display:flex; gap:0.5rem;"><button onclick="clearCart()" style="background:#FAF8F3; border:1.5px solid #1E1B18; color:#111111; border-radius:4px; padding:0.45rem 0.75rem; cursor:pointer;">Clear</button><button onclick="checkoutVaelor()" style="background:#B8860B; border:1.5px solid #1E1B18; color:#FFFFFF; border-radius:4px; padding:0.45rem 0.85rem; font-weight:800; cursor:pointer; box-shadow:2px 2px 0px #1E1B18;">◈ Settle with Vaelor L1</button><button onclick="checkoutStripe()" style="background:#FFFFFF; border:1.5px solid #1E1B18; color:#111111; border-radius:4px; padding:0.45rem 0.75rem; cursor:pointer; font-weight:700;">☕ Stripe Rail</button></div></div>';
+          html += '<div style="border-top:1.5px solid #1E1B18; padding-top:1rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.6rem;"><div><span style="color:#6E685E;">CART: </span><strong id="cart-count" style="color:#111111;">0 items</strong> • TOTAL: <strong id="cart-total" style="color:#B8860B;">0 ◈ VLR</strong></div><div style="display:flex; gap:0.5rem;"><button data-action="clearCart" style="background:#FAF8F3; border:1.5px solid #1E1B18; color:#111111; border-radius:4px; padding:0.45rem 0.75rem; cursor:pointer;">Clear</button><button data-action="checkoutVaelor" style="background:#B8860B; border:1.5px solid #1E1B18; color:#FFFFFF; border-radius:4px; padding:0.45rem 0.85rem; font-weight:800; cursor:pointer; box-shadow:2px 2px 0px #1E1B18;">◈ Settle with Vaelor L1</button><button data-action="checkoutStripe" style="background:#FFFFFF; border:1.5px solid #1E1B18; color:#111111; border-radius:4px; padding:0.45rem 0.75rem; cursor:pointer; font-weight:700;">☕ Stripe Rail</button></div></div>';
         } else if (line === 'RECEIPT_BOX') {
           html += '<div id="receipt-box" style="margin-top:1rem; background:#FAF8F3; border:1.5px solid #B8860B; border-radius:6px; padding:0.85rem; font-size:11.5px; display:none; color:#111111;"><strong style="color:#B8860B;">◈ CRYPTOGRAPHIC SETTLEMENT RECEIPT (VAELOR L1)</strong><br><span id="receipt-details"></span></div>';
         } else if (line === 'COFFEE_BUTTON') {
-          html += '<div style="margin-top:1rem; text-align:center;"><button onclick="checkoutStripe()" style="background:#FFFFFF; border:1.5px solid #1E1B18; color:#111111; border-radius:6px; padding:0.5rem 1rem; cursor:pointer; font-weight:700; box-shadow:1.5px 1.5px 0 #1E1B18;">☕ Buy Us a Coffee (Stripe Direct)</button></div>';
+          html += '<div style="margin-top:1rem; text-align:center;"><button data-action="checkoutStripe" style="background:#FFFFFF; border:1.5px solid #1E1B18; color:#111111; border-radius:6px; padding:0.5rem 1rem; cursor:pointer; font-weight:700; box-shadow:1.5px 1.5px 0 #1E1B18;">☕ Buy Us a Coffee (Stripe Direct)</button></div>';
         }
       }
       if (inGrid) html += '</div>';
@@ -6666,6 +6666,27 @@
       navigateTo(fullUrl, false);
     }
 
+    // Audit #166: delegated clicks — zero inline onclick anywhere.
+    document.addEventListener('click', function (ev) {
+      var el = ev.target && ev.target.closest ? ev.target.closest('[data-action]') : null;
+      if (!el) return;
+      var a = el.getAttribute('data-action');
+      if (el.hasAttribute('data-sp')) ev.stopPropagation();
+      if (a === 'external') { window.open(el.getAttribute('data-url'), '_blank', 'noopener'); return; }
+      if (a === 'copy-sol' && navigator.clipboard) {
+        navigator.clipboard.writeText('GG2eQbVh8ut1BK6j1A2tz7pSySdLpD38BgyEhGcxdXoK').catch(function () {});
+        return;
+      }
+      if (a === 'settle-alert') { alert(el.getAttribute('data-msg')); return; }
+      var fn = window[a];
+      if (typeof fn !== 'function') return;
+      var args = [];
+      if (el.hasAttribute('data-arg')) args.push(num(el.getAttribute('data-arg')));
+      if (el.hasAttribute('data-arg2')) args.push(num(el.getAttribute('data-arg2')));
+      fn.apply(null, args);
+      var chain = el.getAttribute('data-chain-navigate');
+      if (chain && typeof window.navigateTo === 'function') window.navigateTo(chain);
+    });
     // Auto-launch disabled so ZothNet opens directly into the station (Tour button remains available).
   </script>
 </body>

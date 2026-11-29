@@ -24,6 +24,69 @@ import (
 //go:embed dashboard.html
 var htmlDashboard string
 
+// maxJSONBodyBytes caps routine JSON API bodies (audit #166). Large-blob
+// endpoints (block put, swarm fetch) use their own explicit LimitReaders.
+const maxJSONBodyBytes = 1 << 20
+
+// isLoopbackOrigin reports whether an Origin header is a loopback page that
+// may drive this API. Anything else is never reflected and never trusted.
+func isLoopbackOrigin(origin string) bool {
+	for _, prefix := range []string{"http://127.0.0.1", "http://localhost", "http://[::1]"} {
+		if origin == prefix {
+			return true
+		}
+		if strings.HasPrefix(origin, prefix+":") || strings.HasPrefix(origin, prefix+"/") {
+			return true
+		}
+	}
+	return false
+}
+
+// decodeJSONBody reads at most maxBytes and decodes a JSON object. Errors are
+// generic on purpose: decoder internals and mesh errors must not leak.
+func decodeJSONBody(w http.ResponseWriter, r *http.Request, dst interface{}, maxBytes int64) bool {
+	r.Body = http.MaxBytesReader(w, r.Body, maxBytes)
+	if err := json.NewDecoder(r.Body).Decode(dst); err != nil {
+		http.Error(w, "Invalid request body", http.StatusBadRequest)
+		return false
+	}
+	return true
+}
+
+// decodeJSONBodyNoFail is the capped variant for fire-and-forget decodes
+// where defaults already apply (auth challenge filler, faucet amount).
+// Oversized bodies truncate (decode fails, defaults stand); the server
+// closes rather than reuses a connection with an undrained body.
+func decodeJSONBodyNoFail(r *http.Request, dst interface{}) {
+	_ = json.NewDecoder(io.LimitReader(r.Body, maxJSONBodyBytes)).Decode(dst)
+}
+
+// securityHeadersMiddleware applies the fleet baseline to every response.
+// No X-Frame-Options: it would blank the :3000 studio iframe embed.
+func securityHeadersMiddleware(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		h := w.Header()
+		h.Set("X-Content-Type-Options", "nosniff")
+		h.Set("Referrer-Policy", "no-referrer")
+		h.Set("Content-Security-Policy", "frame-ancestors 'self' http://127.0.0.1:* http://localhost:*")
+		next.ServeHTTP(w, r)
+	})
+}
+
+// originGateMiddleware blocks cross-origin writes (CSRF). Reads stay
+// available; browsers simply get no ACAO echo for them.
+func originGateMiddleware(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodGet && r.Method != http.MethodHead && r.Method != http.MethodOptions {
+			if origin := r.Header.Get("Origin"); origin != "" && !isLoopbackOrigin(origin) {
+				http.Error(w, `{"ok":false,"error":"Cross-origin request blocked."}`, http.StatusForbidden)
+				return
+			}
+		}
+		next.ServeHTTP(w, r)
+	})
+}
+
 // Server provides the embedded mobile-friendly ZothNet dashboard & App runtime
 type Server struct {
 	node       *mesh.Node
@@ -36,7 +99,7 @@ type Server struct {
 // NewServer creates a new web dashboard server
 func NewServer(node *mesh.Node, listenAddr string) *Server {
 	if listenAddr == "" {
-		listenAddr = "0.0.0.0:9900"
+		listenAddr = "127.0.0.1:9900"
 	}
 	appMgr, err := apps.NewManager(node.ID, "")
 	if err != nil {
@@ -99,8 +162,9 @@ func (s *Server) Start() error {
 	mux.HandleFunc("/api/ledger/dag", s.handleLedgerDAG)
 
 	s.httpServer = &http.Server{
-		Addr:    s.listenAddr,
-		Handler: corsMiddleware(RateLimitMiddleware(s.limiter, mux)),
+		Addr: s.listenAddr,
+		Handler: corsMiddleware(RateLimitMiddleware(s.limiter,
+			securityHeadersMiddleware(originGateMiddleware(mux)))),
 	}
 
 	go func() {
@@ -128,7 +192,7 @@ func (s *Server) handleListApps(w http.ResponseWriter, r *http.Request) {
 	}
 	list, err := s.appManager.List()
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		http.Error(w, "Internal error", http.StatusInternalServerError)
 		return
 	}
 	_ = json.NewEncoder(w).Encode(list)
@@ -145,13 +209,13 @@ func (s *Server) handleSaveApp(w http.ResponseWriter, r *http.Request) {
 		Description string `json:"description"`
 		HTMLContent string `json:"html_content"`
 	}
-	body, err := io.ReadAll(r.Body)
+	body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 5<<20))
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusBadRequest)
+		http.Error(w, "Invalid request body", http.StatusBadRequest)
 		return
 	}
 	if err := json.Unmarshal(body, &req); err != nil {
-		http.Error(w, err.Error(), http.StatusBadRequest)
+		http.Error(w, "Invalid request body", http.StatusBadRequest)
 		return
 	}
 
@@ -181,8 +245,7 @@ func (s *Server) handleDeleteApp(w http.ResponseWriter, r *http.Request) {
 	var req struct {
 		Slug string `json:"slug"`
 	}
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		http.Error(w, err.Error(), http.StatusBadRequest)
+	if !decodeJSONBody(w, r, &req, maxJSONBodyBytes) {
 		return
 	}
 	if s.appManager != nil {
@@ -202,7 +265,7 @@ func (s *Server) handleSearch(w http.ResponseWriter, r *http.Request) {
 		var err error
 		results, err = s.appManager.Search(query)
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+			http.Error(w, "Internal error", http.StatusInternalServerError)
 			return
 		}
 	}
@@ -286,14 +349,14 @@ func (s *Server) handleAuthChallenge(w http.ResponseWriter, r *http.Request) {
 		AppSlug string `json:"app_slug"`
 		Domain  string `json:"domain"`
 	}
-	_ = json.NewDecoder(r.Body).Decode(&req)
+	decodeJSONBodyNoFail(r, &req)
 	if req.AppSlug == "" {
 		req.AppSlug = "generic-app"
 	}
 
 	challenge, err := auth.GenerateChallenge(req.AppSlug, req.Domain)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		http.Error(w, "Internal error", http.StatusInternalServerError)
 		return
 	}
 
@@ -307,14 +370,13 @@ func (s *Server) handleAuthSign(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var c auth.Challenge
-	if err := json.NewDecoder(r.Body).Decode(&c); err != nil {
-		http.Error(w, err.Error(), http.StatusBadRequest)
+	if !decodeJSONBody(w, r, &c, maxJSONBodyBytes) {
 		return
 	}
 
 	signature, err := auth.SignChallenge(s.node.ID, &c)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		http.Error(w, "Internal error", http.StatusInternalServerError)
 		return
 	}
 
@@ -338,8 +400,7 @@ func (s *Server) handleAuthVerify(w http.ResponseWriter, r *http.Request) {
 		Challenge auth.Challenge `json:"challenge"`
 		Signature string         `json:"signature"`
 	}
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		http.Error(w, err.Error(), http.StatusBadRequest)
+	if !decodeJSONBody(w, r, &req, maxJSONBodyBytes) {
 		return
 	}
 
@@ -368,7 +429,7 @@ func (s *Server) handleIdentityRotate(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusInternalServerError)
-		_ = json.NewEncoder(w).Encode(map[string]string{"error": err.Error()})
+		_ = json.NewEncoder(w).Encode(map[string]string{"error": "Internal error"})
 		return
 	}
 
@@ -388,8 +449,7 @@ func (s *Server) handleIdentitySetAlias(w http.ResponseWriter, r *http.Request) 
 	var req struct {
 		Alias string `json:"alias"`
 	}
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		http.Error(w, err.Error(), http.StatusBadRequest)
+	if !decodeJSONBody(w, r, &req, maxJSONBodyBytes) {
 		return
 	}
 
@@ -411,7 +471,7 @@ func (s *Server) handleIdentitySetAlias(w http.ResponseWriter, r *http.Request) 
 	if err := s.node.SetAlias(trimmed); err != nil {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusInternalServerError)
-		_ = json.NewEncoder(w).Encode(map[string]string{"error": err.Error()})
+		_ = json.NewEncoder(w).Encode(map[string]string{"error": "Internal error"})
 		return
 	}
 
@@ -458,8 +518,7 @@ func (s *Server) handleSend(w http.ResponseWriter, r *http.Request) {
 		DestID  string `json:"dest_id"`
 		Message string `json:"message"`
 	}
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		http.Error(w, err.Error(), http.StatusBadRequest)
+	if !decodeJSONBody(w, r, &req, maxJSONBodyBytes) {
 		return
 	}
 
@@ -479,7 +538,7 @@ func (s *Server) handleSend(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusInternalServerError)
-		_ = json.NewEncoder(w).Encode(map[string]string{"error": err.Error()})
+		_ = json.NewEncoder(w).Encode(map[string]string{"error": "Internal error"})
 		return
 	}
 
@@ -505,10 +564,9 @@ func (s *Server) handleTopics(w http.ResponseWriter, r *http.Request) {
 			Topic   string `json:"topic"`
 			Message string `json:"message"`
 		}
-		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-			http.Error(w, err.Error(), http.StatusBadRequest)
-			return
-		}
+		if !decodeJSONBody(w, r, &req, maxJSONBodyBytes) {
+		return
+	}
 		topic := strings.TrimPrefix(strings.TrimSpace(req.Topic), "#")
 		if topic == "" {
 			http.Error(w, "Topic cannot be empty", http.StatusBadRequest)
@@ -522,7 +580,7 @@ func (s *Server) handleTopics(w http.ResponseWriter, r *http.Request) {
 		if err := s.node.PublishTopic(topic, []byte(req.Message)); err != nil {
 			w.Header().Set("Content-Type", "application/json")
 			w.WriteHeader(http.StatusInternalServerError)
-			_ = json.NewEncoder(w).Encode(map[string]string{"error": err.Error()})
+			_ = json.NewEncoder(w).Encode(map[string]string{"error": "Internal error"})
 			return
 		}
 
@@ -545,8 +603,7 @@ func (s *Server) handleBroadcast(w http.ResponseWriter, r *http.Request) {
 	var req struct {
 		Message string `json:"message"`
 	}
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		http.Error(w, err.Error(), http.StatusBadRequest)
+	if !decodeJSONBody(w, r, &req, maxJSONBodyBytes) {
 		return
 	}
 
@@ -566,14 +623,13 @@ func (s *Server) handleConnect(w http.ResponseWriter, r *http.Request) {
 	var req struct {
 		Endpoint string `json:"endpoint"`
 	}
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		http.Error(w, err.Error(), http.StatusBadRequest)
+	if !decodeJSONBody(w, r, &req, maxJSONBodyBytes) {
 		return
 	}
 
 	err := s.node.ConnectManual(req.Endpoint)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		http.Error(w, "Internal error", http.StatusInternalServerError)
 		return
 	}
 
@@ -710,8 +766,7 @@ func (s *Server) handleNames(w http.ResponseWriter, r *http.Request) {
 			Domain      string `json:"domain"`
 			TargetRoute string `json:"target_route"`
 		}
-		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-			http.Error(w, `{"error":"invalid json body"}`, http.StatusBadRequest)
+		if !decodeJSONBody(w, r, &req, maxJSONBodyBytes) {
 			return
 		}
 
@@ -869,8 +924,7 @@ func (s *Server) handleBlockManifest(w http.ResponseWriter, r *http.Request) {
 
 	if r.Method == http.MethodPost {
 		var mf storage.FileManifest
-		if err := json.NewDecoder(r.Body).Decode(&mf); err != nil {
-			http.Error(w, `{"error":"invalid json body"}`, http.StatusBadRequest)
+		if !decodeJSONBody(w, r, &mf, maxJSONBodyBytes) {
 			return
 		}
 
@@ -981,7 +1035,10 @@ func (s *Server) handleEvents(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "text/event-stream")
 	w.Header().Set("Cache-Control", "no-cache")
 	w.Header().Set("Connection", "keep-alive")
-	w.Header().Set("Access-Control-Allow-Origin", "*")
+	if origin := r.Header.Get("Origin"); isLoopbackOrigin(origin) {
+		w.Header().Set("Access-Control-Allow-Origin", origin)
+		w.Header().Set("Vary", "Origin")
+	}
 
 	msgChan := s.node.Subscribe()
 	ticker := time.NewTicker(3 * time.Second)
@@ -1055,7 +1112,7 @@ func (s *Server) handleLedgerFaucet(w http.ResponseWriter, r *http.Request) {
 	var req struct {
 		Amount float64 `json:"amount"`
 	}
-	_ = json.NewDecoder(r.Body).Decode(&req)
+	decodeJSONBodyNoFail(r, &req)
 	if req.Amount <= 0 {
 		req.Amount = 50.00
 	}
@@ -1089,8 +1146,7 @@ func (s *Server) handleLedgerSend(w http.ResponseWriter, r *http.Request) {
 		Amount    float64 `json:"amount"`
 		Memo      string  `json:"memo"`
 	}
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		http.Error(w, err.Error(), http.StatusBadRequest)
+	if !decodeJSONBody(w, r, &req, maxJSONBodyBytes) {
 		return
 	}
 
@@ -1131,7 +1187,7 @@ func (s *Server) handleLedgerDAG(w http.ResponseWriter, r *http.Request) {
 
 	graph, err := s.node.Ledger().DAGGraph()
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		http.Error(w, "Internal error", http.StatusInternalServerError)
 		return
 	}
 
@@ -1149,7 +1205,12 @@ func (s *Server) handleIndex(w http.ResponseWriter, r *http.Request) {
 
 func corsMiddleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Access-Control-Allow-Origin", "*")
+		// Loopback-only reflection (never `*`). The origin gate already
+		// refused cross-origin writes; this only decides the echo.
+		if origin := r.Header.Get("Origin"); isLoopbackOrigin(origin) {
+			w.Header().Set("Access-Control-Allow-Origin", origin)
+			w.Header().Set("Vary", "Origin")
+		}
 		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
 		w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Requested-With")
 

@@ -70,3 +70,25 @@ def test_web_template_guardrails(template_name: str):
     lower = html.lower()
     for forbidden in ("depay", "free citizen tier", "paywall-blur", "license-modal"):
         assert forbidden not in lower, f"{template_name} contains forbidden token: {forbidden}"
+
+
+def test_dashboard_zero_inline_handlers_with_delegation():
+    html = (ROOT / "pkg" / "web" / "dashboard.html").read_text(encoding="utf-8")
+    assert not re.search(r"<[a-zA-Z][^>]*\sonclick\s*=", html), "dashboard must not use inline handlers"
+    assert "addEventListener('click'" in html
+    assert html.count("data-action=") >= 150, "delegation coverage regressed"
+    for action in ("navigateTo", "press", "insertAsset", "closeTab",
+                   "copy-sol", "openPairModal"):
+        assert f'data-action="{action}"' in html, f"missing data-action {action}"
+    # Every data-action must resolve: global fn or explicit special-case.
+    specials = {"external", "copy-sol", "settle-alert", "closeTransfersModal"}
+    actions = set(re.findall(r'data-action="([a-zA-Z]+)"', html))
+    for action in actions - specials:
+        assert re.search(rf"function {action}\s*\(", html), f"data-action {action} has no function"
+
+
+def test_server_binds_loopback_by_default():
+    src = (ROOT / "pkg" / "web" / "server.go").read_text(encoding="utf-8")
+    assert 'listenAddr = "127.0.0.1:9900"' in src
+    assert 'Access-Control-Allow-Origin", "*"' not in src
+    assert "frame-ancestors 'self'" in src

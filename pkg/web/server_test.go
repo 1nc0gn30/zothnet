@@ -83,30 +83,151 @@ func TestCORSMiddleware(t *testing.T) {
 		_, _ = w.Write([]byte("payload"))
 	}))
 
-	// Test OPTIONS preflight
-	req := httptest.NewRequest(http.MethodOptions, "/api/status", nil)
+	newReq := func(method, origin string) *http.Request {
+		req := httptest.NewRequest(method, "/api/status", nil)
+		if origin != "" {
+			req.Header.Set("Origin", origin)
+		}
+		return req
+	}
+
+	// Loopback origin is reflected with Vary.
+	rr := httptest.NewRecorder()
+	handler.ServeHTTP(rr, newReq(http.MethodGet, "http://127.0.0.1:3000"))
+	if got := rr.Header().Get("Access-Control-Allow-Origin"); got != "http://127.0.0.1:3000" {
+		t.Fatalf("loopback Origin must be reflected, got %q", got)
+	}
+	if rr.Header().Get("Vary") != "Origin" {
+		t.Fatalf("reflected CORS must carry Vary: Origin")
+	}
+
+	// Evil origins are never echoed.
+	for _, evil := range []string{"https://evil.example", "http://127.0.0.1.evil.com", "http://localhost.evil.com"} {
+		rrEvil := httptest.NewRecorder()
+		handler.ServeHTTP(rrEvil, newReq(http.MethodGet, evil))
+		if got := rrEvil.Header().Get("Access-Control-Allow-Origin"); got != "" {
+			t.Fatalf("evil Origin %q must not be echoed, got %q", evil, got)
+		}
+	}
+
+	// No Origin header: no echo, request still served.
+	rrPlain := httptest.NewRecorder()
+	handler.ServeHTTP(rrPlain, newReq(http.MethodGet, ""))
+	if rrPlain.Code != http.StatusOK {
+		t.Fatalf("GET without Origin expected 200 OK, got %d", rrPlain.Code)
+	}
+	if got := rrPlain.Header().Get("Access-Control-Allow-Origin"); got != "" {
+		t.Fatalf("absent Origin must not be echoed, got %q", got)
+	}
+
+	// OPTIONS preflight still answers 200.
+	rrOpt := httptest.NewRecorder()
+	handler.ServeHTTP(rrOpt, newReq(http.MethodOptions, "http://localhost:3000"))
+	if rrOpt.Code != http.StatusOK {
+		t.Fatalf("OPTIONS preflight expected 200 OK, got %d", rrOpt.Code)
+	}
+}
+
+func TestIsLoopbackOrigin(t *testing.T) {
+	for _, ok := range []string{
+		"http://127.0.0.1", "http://127.0.0.1:3000", "http://localhost:8080",
+		"http://[::1]:5173", "http://localhost/x",
+	} {
+		if !isLoopbackOrigin(ok) {
+			t.Errorf("expected loopback Origin %q to be trusted", ok)
+		}
+	}
+	for _, bad := range []string{
+		"", "null", "https://evil.example", "http://127.0.0.1.evil.com",
+		"http://localhost.evil.com", "http://169.254.169.254", "file://etc",
+	} {
+		if isLoopbackOrigin(bad) {
+			t.Errorf("expected Origin %q to be rejected", bad)
+		}
+	}
+}
+
+func TestOriginGateMiddleware(t *testing.T) {
+	inner := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusOK)
+	})
+	handler := originGateMiddleware(inner)
+
+	// Cross-origin POST is refused before reaching the handler.
+	req := httptest.NewRequest(http.MethodPost, "/api/ledger/send", strings.NewReader(`{}`))
+	req.Header.Set("Origin", "https://evil.example")
 	rr := httptest.NewRecorder()
 	handler.ServeHTTP(rr, req)
-
-	if rr.Code != http.StatusOK {
-		t.Fatalf("OPTIONS preflight expected 200 OK, got %d", rr.Code)
-	}
-	if rr.Header().Get("Access-Control-Allow-Origin") != "*" {
-		t.Fatalf("expected Access-Control-Allow-Origin: *")
-	}
-	if !strings.Contains(rr.Header().Get("Access-Control-Allow-Methods"), "GET") {
-		t.Fatalf("expected GET in allowed methods")
+	if rr.Code != http.StatusForbidden {
+		t.Fatalf("evil-origin POST expected 403, got %d", rr.Code)
 	}
 
-	// Test standard GET
+	// Cross-origin GET passes through (browser enforces the missing echo).
 	reqGet := httptest.NewRequest(http.MethodGet, "/api/status", nil)
+	reqGet.Header.Set("Origin", "https://evil.example")
 	rrGet := httptest.NewRecorder()
 	handler.ServeHTTP(rrGet, reqGet)
-
 	if rrGet.Code != http.StatusOK {
-		t.Fatalf("GET expected 200 OK, got %d", rrGet.Code)
+		t.Fatalf("evil-origin GET expected passthrough 200, got %d", rrGet.Code)
 	}
-	if rrGet.Header().Get("Access-Control-Allow-Origin") != "*" {
-		t.Fatalf("expected Access-Control-Allow-Origin: * on GET")
+
+	// Loopback POST passes through.
+	reqOk := httptest.NewRequest(http.MethodPost, "/api/ledger/send", strings.NewReader(`{}`))
+	reqOk.Header.Set("Origin", "http://127.0.0.1:3000")
+	rrOk := httptest.NewRecorder()
+	handler.ServeHTTP(rrOk, reqOk)
+	if rrOk.Code != http.StatusOK {
+		t.Fatalf("loopback POST expected passthrough 200, got %d", rrOk.Code)
+	}
+}
+
+func TestDecodeJSONBodyCapsAndRejects(t *testing.T) {
+	newReq := func(body string) (*httptest.ResponseRecorder, *http.Request, bool) {
+		req := httptest.NewRequest(http.MethodPost, "/api/x", strings.NewReader(body))
+		rr := httptest.NewRecorder()
+		var dst map[string]interface{}
+		ok := decodeJSONBody(rr, req, &dst, maxJSONBodyBytes)
+		return rr, req, ok
+	}
+
+	rr, _, ok := newReq(`{"a":1}`)
+	if !ok || rr.Code != http.StatusOK {
+		t.Fatalf("valid JSON must decode")
+	}
+
+	rrBad, _, okBad := newReq(`{nope`)
+	if okBad || rrBad.Code != http.StatusBadRequest {
+		t.Fatalf("malformed JSON must 400, got ok=%v code=%d", okBad, rrBad.Code)
+	}
+
+	big := httptest.NewRequest(http.MethodPost, "/api/x", strings.NewReader(strings.Repeat("y", maxJSONBodyBytes+8)))
+	rrBig := httptest.NewRecorder()
+	var dstBig map[string]interface{}
+	if decodeJSONBody(rrBig, big, &dstBig, maxJSONBodyBytes) {
+		t.Fatalf("oversize body must be rejected")
+	}
+	if rrBig.Code != http.StatusBadRequest {
+		t.Fatalf("oversize body expected 400, got %d", rrBig.Code)
+	}
+}
+
+func TestSecurityHeadersMiddleware(t *testing.T) {
+	handler := securityHeadersMiddleware(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusOK)
+	}))
+	req := httptest.NewRequest(http.MethodGet, "/health", nil)
+	rr := httptest.NewRecorder()
+	handler.ServeHTTP(rr, req)
+	if got := rr.Header().Get("X-Content-Type-Options"); got != "nosniff" {
+		t.Fatalf("expected nosniff, got %q", got)
+	}
+	if csp := rr.Header().Get("Content-Security-Policy"); !strings.Contains(csp, "frame-ancestors") {
+		t.Fatalf("expected frame-ancestors CSP, got %q", csp)
+	}
+	if got := rr.Header().Get("X-Frame-Options"); got != "" {
+		t.Fatalf("fleet rule: no X-Frame-Options header, got %q", got)
+	}
+	if got := rr.Header().Get("Referrer-Policy"); got == "" {
+		t.Fatalf("expected Referrer-Policy to be set")
 	}
 }

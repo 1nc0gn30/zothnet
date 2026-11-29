@@ -947,7 +947,7 @@ func runMCP() {
 func runDaemon() {
 	fs := flag.NewFlagSet("zothnet", flag.ExitOnError)
 	port := fs.Int("port", 42069, "UDP port for mesh listen & broadcast beaconing")
-	webAddr := fs.String("web", "0.0.0.0:9900", "HTTP address for mobile web dashboard (or 'none' to disable)")
+	webAddr := fs.String("web", "127.0.0.1:9900", "Loopback HTTP address for web dashboard (or 'none' to disable)")
 	alias := fs.String("alias", "", "Human-readable node nickname (default: hostname)")
 	keyPath := fs.String("key", "", "Path to identity file (default: ~/.zothnet/identity.json)")
 	connectPeer := fs.String("connect", "", "Optional initial remote peer to link with (IP:Port)")
@@ -1047,7 +1047,7 @@ Sovereign Ecosystem Subcommands:
 
 Daemon Options:
   --port <port>      Mesh UDP port for listening and beacons (default: 42069)
-  --web <addr>       Mobile web dashboard address (default: 0.0.0.0:9900)
+  --web <addr>       Web dashboard address, loopback only (default: 127.0.0.1:9900)
   --alias <name>     Custom node nickname (e.g. "Laptop-Main", "Pixel-7")
   --key <path>       Custom identity file path (default: ~/.zothnet/identity.json)
   --connect <ip:port> Initial remote peer endpoint to probe
