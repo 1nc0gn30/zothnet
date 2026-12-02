@@ -92,3 +92,26 @@ def test_server_binds_loopback_by_default():
     assert 'listenAddr = "127.0.0.1:9900"' in src
     assert 'Access-Control-Allow-Origin", "*"' not in src
     assert "frame-ancestors 'self'" in src
+
+
+def test_radar_deeplink_button_delegated():
+    html = (ROOT / "pkg" / "web" / "dashboard.html").read_text(encoding="utf-8")
+    assert 'data-action="copyRadarLink"' in html
+    assert 'id="radar-mode-link"' in html
+    assert 'title="Copy shareable radar mode link (?radar=)"' in html
+    # Delegation resolves via window[action]: global fn must exist.
+    assert re.search(r"function copyRadarLink\s*\(", html)
+    assert "addEventListener('click'" in html
+
+
+def test_radar_oneshot_applier_allowlisted():
+    html = (ROOT / "pkg" / "web" / "dashboard.html").read_text(encoding="utf-8")
+    assert "function applyRadarFromURL()" in html
+    assert "function buildRadarLink()" in html
+    assert "__radarConsumed" in html
+    assert "applyRadarFromURL();" in html
+    assert "RADAR_MODES = ['sweep', 'braille', 'fft']" in html
+    assert "RADAR_MODES.indexOf(mode)" in html
+    for mode in ("sweep", "braille", "fft"):
+        assert f'data-arg="{mode}"' in html, f"missing radar mode {mode}"
+        assert f'id="radar-mode-{mode}"' in html, f"missing radar button {mode}"

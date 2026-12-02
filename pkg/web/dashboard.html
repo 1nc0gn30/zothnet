@@ -2332,6 +2332,7 @@
                   <button class="radar-mode-btn active" id="radar-mode-sweep" data-action="setRadarMode" data-arg="sweep" title="2D Vector Phosphor Sweep">☵ Vector</button>
                   <button class="radar-mode-btn" id="radar-mode-braille" data-action="setRadarMode" data-arg="braille" title="2×4 Sub-Pixel Unicode Braille Matrix">⣿ Braille</button>
                   <button class="radar-mode-btn" id="radar-mode-fft" data-action="setRadarMode" data-arg="fft" title="Wire Telemetry Oscilloscope">∿ Wire FFT</button>
+                  <button class="radar-mode-btn" id="radar-mode-link" data-action="copyRadarLink" title="Copy shareable radar mode link (?radar=)">⧉</button>
                 </div>
               </div>
 
@@ -3385,6 +3386,28 @@
       }
     }
 
+    // Shareable radar mode deep-links (?radar=sweep|braille|fft). Prefill only.
+    var RADAR_MODES = ['sweep', 'braille', 'fft'];
+    function applyRadarFromURL() {
+      if (window.__radarConsumed) return;
+      window.__radarConsumed = true;
+      var params;
+      try { params = new URLSearchParams(window.location.search || ''); } catch (e) { return; }
+      if (!params || Array.from(params.keys()).length === 0) return;
+      var mode = params.get('radar');
+      if (mode && RADAR_MODES.indexOf(mode) !== -1) setRadarMode(mode);
+    }
+    function buildRadarLink() {
+      var params = new URLSearchParams();
+      params.set('radar', String(typeof radarMode === 'string' ? radarMode : 'sweep').slice(0, 16));
+      return window.location.origin + window.location.pathname + '?' + params.toString();
+    }
+    function copyRadarLink() {
+      var link = buildRadarLink();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(link).catch(function () {});
+      }
+    }
     function initRadarScope() {
       const canvas = document.getElementById('radar-scope-canvas');
       if (!canvas) return;
@@ -6477,6 +6500,7 @@
     loadZMLTemplate();
     applyCrtMode();
     initRadarScope();
+    applyRadarFromURL();
 
     // Attach tactile sound listeners to interactive elements
     document.addEventListener('click', (e) => {
