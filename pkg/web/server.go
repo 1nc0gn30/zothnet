@@ -18,6 +18,7 @@ import (
 	"github.com/1nc0gn30/zothnet/pkg/discovery"
 	"github.com/1nc0gn30/zothnet/pkg/identity"
 	"github.com/1nc0gn30/zothnet/pkg/mesh"
+	"github.com/1nc0gn30/zothnet/pkg/onion"
 	"github.com/1nc0gn30/zothnet/pkg/storage"
 )
 
@@ -91,6 +92,8 @@ func originGateMiddleware(next http.Handler) http.Handler {
 type Server struct {
 	node       *mesh.Node
 	appManager *apps.Manager
+	circuitMgr *onion.CircuitManager
+	socks5     *onion.SOCKS5Proxy
 	listenAddr string
 	limiter    *IPRateLimiter
 	httpServer *http.Server
@@ -101,21 +104,68 @@ func NewServer(node *mesh.Node, listenAddr string) *Server {
 	if listenAddr == "" {
 		listenAddr = "127.0.0.1:9900"
 	}
-	appMgr, err := apps.NewManager(node.ID, "")
-	if err != nil {
-		fmt.Printf("[ZothNet Apps] Warning: could not init apps manager: %v\n", err)
+	var appMgr *apps.Manager
+	localNodeID := "zoth:local-sovereign-node"
+	localAlias := "sovereign-node"
+	if node != nil && node.ID != nil {
+		localNodeID = node.ID.NodeID()
+		localAlias = node.ID.Alias
+		var err error
+		appMgr, err = apps.NewManager(node.ID, "")
+		if err != nil {
+			fmt.Printf("[ZothNet Apps] Warning: could not init apps manager: %v\n", err)
+		}
 	}
+
+	var peerProvider func() []onion.PeerCandidate
+	if node != nil {
+		peerProvider = func() []onion.PeerCandidate {
+			peers := node.GetPeers()
+			out := make([]onion.PeerCandidate, 0, len(peers))
+			for _, p := range peers {
+				out = append(out, onion.PeerCandidate{
+					NodeID:    p.NodeID,
+					Alias:     p.Alias,
+					Endpoint:  p.Endpoint,
+					LatencyMs: p.LatencyMs,
+					Score:     p.Score,
+				})
+			}
+			return out
+		}
+	}
+
+	circuitMgr := onion.NewCircuitManager(onion.CircuitManagerOptions{
+		LocalNodeID:    localNodeID,
+		LocalAlias:     localAlias,
+		PeerProvider:   peerProvider,
+		StartChaffLoop: true,
+	})
 
 	return &Server{
 		node:       node,
 		appManager: appMgr,
+		circuitMgr: circuitMgr,
 		listenAddr: listenAddr,
 		limiter:    NewIPRateLimiter(60.0, 120.0), // 60 req/s with 120 burst
 	}
 }
 
-// Start launches the embedded HTTP server
-func (s *Server) Start() error {
+// CircuitManager returns the server's active Sphinx multi-circuit engine.
+func (s *Server) CircuitManager() *onion.CircuitManager {
+	return s.circuitMgr
+}
+
+// AttachSOCKS5 links a running local SOCKS5 onion proxy into circuit telemetry.
+func (s *Server) AttachSOCKS5(proxy *onion.SOCKS5Proxy) {
+	s.socks5 = proxy
+	if s.circuitMgr != nil && proxy != nil {
+		s.circuitMgr.SetSOCKS5Provider(proxy.Stats)
+	}
+}
+
+// Handler builds the full security-wrapped HTTP handler for both live serving and tests.
+func (s *Server) Handler() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/", s.handleIndex)
 	mux.HandleFunc("/api/status", s.handleStatus)
@@ -139,7 +189,14 @@ func (s *Server) Start() error {
 	mux.HandleFunc("/api/blocks/stats", s.handleBlockStats)
 	mux.HandleFunc("/api/blocks/publish", s.handleBlockPublish)
 	mux.HandleFunc("/api/blocks/swarm/fetch", s.handleBlockSwarmFetch)
+
+	// Sphinx Multi-Circuit, Stream Isolation, Identity Rotation & Chaff API
 	mux.HandleFunc("/api/circuit", s.handleCircuit)
+	mux.HandleFunc("/api/circuits", s.handleCircuits)
+	mux.HandleFunc("/api/circuits/new-identity", s.handleCircuitsNewIdentity)
+	mux.HandleFunc("/api/circuits/config", s.handleCircuitsConfig)
+	mux.HandleFunc("/api/circuits/isolate", s.handleCircuitsIsolate)
+
 	if s.appManager != nil {
 		mux.Handle("/apps/", s.appManager)
 	}
@@ -161,10 +218,15 @@ func (s *Server) Start() error {
 	mux.HandleFunc("/api/ledger/history", s.handleLedgerHistory)
 	mux.HandleFunc("/api/ledger/dag", s.handleLedgerDAG)
 
+	return corsMiddleware(RateLimitMiddleware(s.limiter,
+		securityHeadersMiddleware(originGateMiddleware(mux))))
+}
+
+// Start launches the embedded HTTP server
+func (s *Server) Start() error {
 	s.httpServer = &http.Server{
-		Addr: s.listenAddr,
-		Handler: corsMiddleware(RateLimitMiddleware(s.limiter,
-			securityHeadersMiddleware(originGateMiddleware(mux)))),
+		Addr:    s.listenAddr,
+		Handler: s.Handler(),
 	}
 
 	go func() {
@@ -176,8 +238,14 @@ func (s *Server) Start() error {
 	return nil
 }
 
-// Stop terminates the web server
+// Stop terminates the web server and background circuit chaff shaper
 func (s *Server) Stop() error {
+	if s.socks5 != nil {
+		_ = s.socks5.Stop()
+	}
+	if s.circuitMgr != nil {
+		s.circuitMgr.Close()
+	}
 	if s.httpServer != nil {
 		return s.httpServer.Close()
 	}
@@ -433,6 +501,10 @@ func (s *Server) handleIdentityRotate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if s.circuitMgr != nil && s.node != nil && s.node.ID != nil {
+		s.circuitMgr.UpdateLocalIdentity(s.node.ID.NodeID(), newAlias)
+	}
+
 	w.Header().Set("Content-Type", "application/json")
 	_ = json.NewEncoder(w).Encode(map[string]interface{}{
 		"status":    "rotated",
@@ -473,6 +545,10 @@ func (s *Server) handleIdentitySetAlias(w http.ResponseWriter, r *http.Request) 
 		w.WriteHeader(http.StatusInternalServerError)
 		_ = json.NewEncoder(w).Encode(map[string]string{"error": "Internal error"})
 		return
+	}
+
+	if s.circuitMgr != nil && s.node != nil && s.node.ID != nil {
+		s.circuitMgr.UpdateLocalIdentity(s.node.ID.NodeID(), s.node.ID.Alias)
 	}
 
 	w.Header().Set("Content-Type", "application/json")
@@ -684,6 +760,28 @@ func (s *Server) handleDHT(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) handleCircuit(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
+	if s.circuitMgr != nil {
+		snap := s.circuitMgr.Snapshot()
+		var hops []onion.CircuitHop
+		if snap.PrimaryCircuit != nil {
+			hops = snap.PrimaryCircuit.Hops
+		}
+		resp := map[string]interface{}{
+			"local_node_id":   snap.LocalNodeID,
+			"local_alias":     snap.LocalAlias,
+			"hops":            hops,
+			"wire_frame_size": snap.WireFrameSize,
+			"cipher":          snap.Cipher,
+			"config":          snap.Config,
+			"pinned_guard":    snap.PinnedGuard,
+			"chaff":           snap.Chaff,
+			"socks5":          snap.SOCKS5,
+			"timestamp":       snap.Timestamp,
+		}
+		_ = json.NewEncoder(w).Encode(resp)
+		return
+	}
+
 	var hops []map[string]interface{}
 	var localNodeID string
 	var localAlias string
@@ -692,7 +790,6 @@ func (s *Server) handleCircuit(w http.ResponseWriter, r *http.Request) {
 		localNodeID = s.node.ID.NodeID()
 		localAlias = s.node.ID.Alias
 		peers := s.node.GetPeers()
-		// Sort peers by Score descending
 		sort.Slice(peers, func(i, j int) bool {
 			return peers[i].Score > peers[j].Score
 		})
@@ -711,40 +808,116 @@ func (s *Server) handleCircuit(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	if localNodeID == "" {
-		localNodeID = "zoth:81d5bf241b152eaf151b47fc962e0014d954148ecc620b33af7ff801bd512539"
-		localAlias = "zothos"
-	}
-
-	// Deterministic fallback hops for visual topology verification
-	roles := []string{"Guard Relay", "Mixnet Hop 2", "Exit / Dest Hop 3"}
-	defaultAliases := []string{"Sovereign-Relay-Alpha", "Void-Sphinx-Beta", "Apex-Onion-Gamma"}
-	for len(hops) < 3 {
-		idx := len(hops)
-		suffix := localNodeID
-		if len(suffix) > 8 {
-			suffix = suffix[len(suffix)-8:]
-		}
-		hops = append(hops, map[string]interface{}{
-			"role":       roles[idx],
-			"alias":      defaultAliases[idx],
-			"node_id":    fmt.Sprintf("zoth:mesh-hop-%d-%s", idx+1, suffix),
-			"endpoint":   fmt.Sprintf("127.0.0.1:%d", 42070+idx),
-			"latency_ms": int64(12 + idx*8),
-			"score":      94.5 - float64(idx*3),
-			"active":     true,
-		})
-	}
-
 	resp := map[string]interface{}{
 		"local_node_id":   localNodeID,
 		"local_alias":     localAlias,
 		"hops":            hops,
-		"wire_frame_size": 1280,
+		"wire_frame_size": onion.PacketSize,
 		"cipher":          "ChaCha20-Poly1305 + X25519 DH",
 		"timestamp":       time.Now().Unix(),
 	}
 	_ = json.NewEncoder(w).Encode(resp)
+}
+
+func (s *Server) handleCircuits(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if s.circuitMgr == nil {
+		http.Error(w, `{"error":"circuit manager unavailable"}`, http.StatusServiceUnavailable)
+		return
+	}
+	_ = json.NewEncoder(w).Encode(s.circuitMgr.Snapshot())
+}
+
+func (s *Server) handleCircuitsNewIdentity(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if s.circuitMgr == nil {
+		http.Error(w, `{"error":"circuit manager unavailable"}`, http.StatusServiceUnavailable)
+		return
+	}
+	res := s.circuitMgr.RotateIdentity()
+	_ = json.NewEncoder(w).Encode(map[string]interface{}{
+		"status":                "rotated",
+		"scrubbed_sessions":     res.ScrubbedSessions,
+		"identity_epoch":        res.IdentityEpoch,
+		"ephemeral_session_pub": res.EphemeralSessionPub,
+		"guard_preserved":       res.GuardPreserved,
+		"guard_fingerprint":     res.GuardFingerprint,
+		"primary_circuit":       res.PrimaryCircuit,
+		"snapshot":              res.Snapshot,
+	})
+}
+
+func (s *Server) handleCircuitsConfig(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+	if s.circuitMgr == nil {
+		http.Error(w, `{"error":"circuit manager unavailable"}`, http.StatusServiceUnavailable)
+		return
+	}
+	var req onion.UpdateConfigRequest
+	if !decodeJSONBody(w, r, &req, maxJSONBodyBytes) {
+		return
+	}
+	snap, err := s.circuitMgr.UpdateConfig(req)
+	if err != nil {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusBadRequest)
+		_ = json.NewEncoder(w).Encode(map[string]string{"error": err.Error()})
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+	_ = json.NewEncoder(w).Encode(map[string]interface{}{
+		"status":   "updated",
+		"config":   snap.Config,
+		"snapshot": snap,
+	})
+}
+
+func (s *Server) handleCircuitsIsolate(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+	if s.circuitMgr == nil {
+		http.Error(w, `{"error":"circuit manager unavailable"}`, http.StatusServiceUnavailable)
+		return
+	}
+	var req struct {
+		Domain string `json:"domain"`
+		Host   string `json:"host"`
+	}
+	if !decodeJSONBody(w, r, &req, maxJSONBodyBytes) {
+		return
+	}
+	target := strings.TrimSpace(req.Domain)
+	if target == "" {
+		target = strings.TrimSpace(req.Host)
+	}
+	ckt, reused, err := s.circuitMgr.IsolateDomain(target)
+	if err != nil {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusBadRequest)
+		_ = json.NewEncoder(w).Encode(map[string]string{"error": err.Error()})
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+	_ = json.NewEncoder(w).Encode(map[string]interface{}{
+		"status":   "isolated",
+		"domain":   ckt.Domain,
+		"reused":   reused,
+		"circuit":  ckt,
+		"snapshot": s.circuitMgr.Snapshot(),
+	})
 }
 
 func (s *Server) handleNames(w http.ResponseWriter, r *http.Request) {

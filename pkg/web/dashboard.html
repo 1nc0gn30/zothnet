@@ -2167,6 +2167,340 @@
       transform: translate(1px, 1px);
       box-shadow: 1px 1px 0 #1E1B18;
     }
+
+    /* =========================================================================
+       TOR-SURPASSING ONION CIRCUIT & ANONYMITY COMMAND PANEL
+       ========================================================================= */
+    .onion-command-panel {
+      background: #FFFFFF;
+      border: 1.5px solid #1E1B18;
+      border-radius: 10px;
+      box-shadow: 3px 3px 0 #1E1B18;
+      padding: 0.85rem 1rem;
+      margin-bottom: 0.9rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+      max-width: 100%;
+    }
+    .onion-cmd-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      border-bottom: 1.5px solid var(--border-subtle);
+      padding-bottom: 0.55rem;
+    }
+    .onion-cmd-title-group {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+      flex: 1 1 320px;
+      min-width: 0;
+    }
+    .onion-cmd-title {
+      font-family: var(--font-sans);
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: 0.04em;
+      color: var(--text-main);
+    }
+    .onion-pill {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 0.16rem 0.48rem;
+      border-radius: 4px;
+      border: 1.5px solid #1E1B18;
+      background: #FAF8F3;
+      color: var(--text-main);
+      white-space: nowrap;
+    }
+    .onion-pill.guard {
+      background: rgba(4, 120, 87, 0.1);
+      border-color: var(--neon-emerald);
+      color: var(--neon-emerald);
+    }
+    .onion-pill.epoch {
+      background: rgba(184, 134, 11, 0.12);
+      border-color: var(--g);
+      color: var(--g2);
+    }
+    .onion-pill.socks {
+      background: rgba(109, 40, 217, 0.08);
+      border-color: var(--neon-purple);
+      color: var(--neon-purple);
+    }
+    .onion-new-id-btn {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 0.42rem 0.85rem;
+      border-radius: 6px;
+      border: 1.5px solid #1E1B18;
+      background: var(--g);
+      color: #FFFFFF;
+      box-shadow: 2px 2px 0 #1E1B18;
+      cursor: pointer;
+      letter-spacing: 0.03em;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.12s ease;
+      white-space: nowrap;
+    }
+    .onion-new-id-btn:hover {
+      background: var(--g-bright);
+      transform: translate(-1px, -1px);
+      box-shadow: 3px 3px 0 #1E1B18;
+    }
+    .onion-new-id-btn:active {
+      transform: translate(1px, 1px);
+      box-shadow: 1px 1px 0 #1E1B18;
+    }
+    .onion-hop-chain {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      background: #FAF8F3;
+      border: 1.5px solid #1E1B18;
+      border-radius: 8px;
+      padding: 0.55rem 0.7rem;
+      font-family: var(--font-mono);
+    }
+    .onion-hop-node {
+      display: inline-flex;
+      flex-direction: column;
+      gap: 0.1rem;
+      background: #FFFFFF;
+      border: 1.5px solid #1E1B18;
+      border-radius: 6px;
+      padding: 0.36rem 0.6rem;
+      box-shadow: 1.5px 1.5px 0 #1E1B18;
+      flex: 1 1 128px;
+      min-width: 112px;
+      max-width: 100%;
+    }
+    .onion-hop-node.origin {
+      background: #F5F1E8;
+      border-color: var(--g);
+    }
+    .onion-hop-node.pinned-guard {
+      border-color: var(--neon-emerald);
+      background: rgba(4, 120, 87, 0.06);
+    }
+    .onion-hop-node.dest {
+      background: #1E1B18;
+      color: #FAF8F3;
+    }
+    .onion-hop-role {
+      font-size: 9px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--g);
+    }
+    .onion-hop-node.pinned-guard .onion-hop-role {
+      color: var(--neon-emerald);
+    }
+    .onion-hop-node.dest .onion-hop-role {
+      color: #D4AF37;
+    }
+    .onion-hop-name {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-main);
+      word-break: break-word;
+    }
+    .onion-hop-node.dest .onion-hop-name {
+      color: #FFFFFF;
+    }
+    .onion-hop-meta {
+      font-size: 9.5px;
+      color: var(--text-dim);
+    }
+    .onion-hop-node.dest .onion-hop-meta {
+      color: #D6CFC2;
+    }
+    .onion-hop-arrow {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--g);
+      padding: 0 0.1rem;
+      user-select: none;
+    }
+    .onion-metrics-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+    .onion-controls-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.6rem;
+    }
+    .onion-ctrl-box {
+      background: #FAF8F3;
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 7px;
+      padding: 0.48rem 0.55rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      min-width: 0;
+    }
+    .onion-ctrl-label {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.25rem;
+    }
+    .onion-seg-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem;
+    }
+    .onion-seg-btn {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 0.28rem 0.45rem;
+      border-radius: 5px;
+      border: 1.5px solid #1E1B18;
+      background: #FFFFFF;
+      color: var(--text-main);
+      cursor: pointer;
+      flex: 1 1 auto;
+      text-align: center;
+      transition: background 0.1s ease, color 0.1s ease;
+      white-space: nowrap;
+    }
+    .onion-seg-btn:hover {
+      background: #F5F1E8;
+    }
+    .onion-seg-btn.active {
+      background: #1E1B18;
+      color: #D4AF37;
+      box-shadow: 1.5px 1.5px 0 var(--g);
+    }
+    .onion-chaff-readout {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      color: var(--neon-emerald);
+      font-weight: 700;
+    }
+    .onion-iso-section {
+      background: #FAF8F3;
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 7px;
+      padding: 0.55rem 0.65rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+    .onion-iso-bar {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+    .onion-iso-input {
+      flex: 1 1 180px;
+      min-width: 0;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 0.34rem 0.55rem;
+      border: 1.5px solid #1E1B18;
+      border-radius: 5px;
+      background: #FFFFFF;
+      color: var(--text-main);
+    }
+    .onion-iso-preset {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 0.28rem 0.48rem;
+      border-radius: 4px;
+      border: 1.5px solid var(--border-subtle);
+      background: #FFFFFF;
+      color: var(--g2);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .onion-iso-preset:hover {
+      border-color: var(--g);
+      background: #F5F1E8;
+    }
+    .onion-iso-table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+    .onion-iso-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+    }
+    .onion-iso-table th {
+      text-align: left;
+      font-size: 9.5px;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 0.25rem 0.4rem;
+    }
+    .onion-iso-table td {
+      padding: 0.3rem 0.4rem;
+      border-bottom: 1px dashed var(--border-subtle);
+      color: var(--text-main);
+      word-break: break-word;
+    }
+    @media (max-width: 1024px) {
+      .onion-controls-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    @media (max-width: 640px) {
+      .onion-command-panel {
+        padding: 0.7rem 0.65rem;
+      }
+      .onion-controls-grid {
+        grid-template-columns: 1fr;
+      }
+      .onion-hop-chain {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.4rem;
+      }
+      .onion-hop-arrow {
+        display: none;
+      }
+      .onion-hop-node {
+        min-width: 0;
+        flex: none;
+      }
+      .onion-hop-node.dest {
+        grid-column: 1 / -1;
+      }
+      .onion-seg-btn {
+        min-height: 36px;
+      }
+      .onion-new-id-btn {
+        width: 100%;
+        min-height: 40px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -2265,9 +2599,9 @@
 
       <!-- Address Input Box -->
       <div class="address-bar-container" style="position:relative;">
-        <div class="security-badge" id="security-pill" data-action="openCircuitModal" style="cursor:pointer;" title="View Active 3-Hop Sphinx Mixnet Circuit">
+        <div class="security-badge" id="security-pill" data-action="openCircuitModal" style="cursor:pointer;" title="View Active Sphinx Mixnet Circuit & Stream Isolation">
           <span>🛡️</span>
-          <span>ZOTH:// E2EE · SPHINX-1280B</span>
+          <span id="security-pill-label">3-HOP · OBFS4 · SPHINX-1280B</span>
         </div>
         <input type="text" id="omnibar-input" class="address-input" value="zoth://radar" onkeydown="handleOmnibarKeyDown(event)" oninput="handleOmnibarInput(event)" onfocus="handleOmnibarFocus()" onblur="handleOmnibarBlur()" spellcheck="false" autocomplete="off">
         <div id="omnibar-suggestions" class="omnibar-dropdown"></div>
@@ -2275,6 +2609,7 @@
 
       <!-- Avant-Garde Commodities Toolbar -->
       <div style="display:flex; align-items:center; gap:0.4rem;">
+        <button id="toolbar-new-id-btn" class="nav-btn-action" data-action="triggerNewIdentity" title="New Identity: Rotate circuits, scrub stream isolation & ephemeral keys" style="background:var(--g); color:#FFFFFF; font-weight:800; border-color:#1E1B18;">🧅 New ID</button>
         <button id="pair-btn" class="nav-btn-action" data-action="openPairModal" title="Instant Mesh Peer Pairing & WAN Bridge (QR Code / Deep Link)" style="color:var(--g); font-weight:800; border-color:var(--g);">🔗 Pair</button>
         <button id="crt-toggle-btn" class="nav-btn-action" data-action="cycleCrtMode" title="Cycle Retro CRT Phosphor Mode">📺 CRT: OFF</button>
         <button id="sfx-toggle-btn" class="nav-btn-action" data-action="toggleSfx" title="Toggle Tactile Mechanical Relay Audio">🔊 SFX: ON</button>
@@ -2318,6 +2653,110 @@
            PAGE 1: MESH RADAR & CHAT (zoth://radar)
            ======================================================================= -->
       <div id="page-radar" class="page-view active">
+
+        <!-- ONION CIRCUIT & ANONYMITY COMMAND BAR / PANEL (TOR-SURPASSING MIXNET) -->
+        <section class="onion-command-panel" id="onion-command-panel" aria-label="Onion Circuit and Anonymity Command Panel">
+          <div class="onion-cmd-header">
+            <div class="onion-cmd-title-group">
+              <span style="font-size:15px;">🧅</span>
+              <span class="onion-cmd-title">ONION CIRCUIT &amp; ANONYMITY ENGINE</span>
+              <span class="onion-pill guard" id="onion-guard-pill" title="Persistent Entry Guard pinned to defeat guard-discovery / Sybil attacks">🔒 GUARD: LOADING...</span>
+              <span class="onion-pill epoch" id="onion-epoch-pill">EPOCH #1</span>
+              <span class="onion-pill socks" id="onion-socks-pill">SOCKS5: STANDBY</span>
+            </div>
+            <button type="button" class="onion-new-id-btn" id="onion-new-id-btn" data-action="triggerNewIdentity" title="Atomically tear down circuits, scrub per-domain isolation, and rotate ephemeral Curve25519 keys">✦ New Identity</button>
+          </div>
+
+          <!-- Visual Hop Chain: You -> Guard -> Mix -> Exit -> Destination -->
+          <div class="onion-hop-chain" id="onion-hop-chain">
+            <div class="onion-hop-node origin">
+              <span class="onion-hop-role">Origin</span>
+              <span class="onion-hop-name">You (Local)</span>
+              <span class="onion-hop-meta">Sphinx 1,280B</span>
+            </div>
+            <span class="onion-hop-arrow">→</span>
+            <div class="onion-hop-node pinned-guard">
+              <span class="onion-hop-role">Pinned Guard 🔒</span>
+              <span class="onion-hop-name">Syncing...</span>
+              <span class="onion-hop-meta">Sybil-hardened</span>
+            </div>
+          </div>
+
+          <!-- Real Cryptographic Telemetry Strip -->
+          <div class="onion-metrics-strip">
+            <span>SPHINX 1,280B WRAP: <strong id="onion-wrap-us" style="color:var(--g);">-- µs</strong> · PEEL: <strong id="onion-peel-us" style="color:var(--neon-emerald);">-- µs</strong> · TOTAL RTT: <strong id="onion-total-rtt" style="color:var(--text-main);">-- ms</strong></span>
+            <span>EPHEMERAL X25519: <strong id="onion-ephem-key" style="color:var(--text-main);">--</strong></span>
+          </div>
+
+          <!-- 4 Tactile Control Groups -->
+          <div class="onion-controls-grid">
+            <div class="onion-ctrl-box">
+              <div class="onion-ctrl-label">
+                <span>Hop Topology</span>
+                <span id="onion-hop-badge" style="color:var(--g);">3-HOP</span>
+              </div>
+              <div class="onion-seg-group">
+                <button type="button" class="onion-seg-btn active" data-hop-opt="standard-3hop" data-action="setCircuitHopMode" data-arg="standard-3hop">3-Hop</button>
+                <button type="button" class="onion-seg-btn" data-hop-opt="paranoid-5hop" data-action="setCircuitHopMode" data-arg="paranoid-5hop">5-Hop</button>
+                <button type="button" class="onion-seg-btn" data-hop-opt="lan-direct" data-action="setCircuitHopMode" data-arg="lan-direct">Direct</button>
+              </div>
+            </div>
+
+            <div class="onion-ctrl-box">
+              <div class="onion-ctrl-label">
+                <span>Security Shield</span>
+                <span id="onion-shield-badge" style="color:var(--neon-emerald);">STANDARD</span>
+              </div>
+              <div class="onion-seg-group">
+                <button type="button" class="onion-seg-btn active" data-shield-opt="standard" data-action="setSecurityShield" data-arg="standard">Standard</button>
+                <button type="button" class="onion-seg-btn" data-shield-opt="safer" data-action="setSecurityShield" data-arg="safer">Safer</button>
+                <button type="button" class="onion-seg-btn" data-shield-opt="safest" data-action="setSecurityShield" data-arg="safest">Safest · 0-JS</button>
+              </div>
+            </div>
+
+            <div class="onion-ctrl-box">
+              <div class="onion-ctrl-label">
+                <span>Pluggable Transport</span>
+                <span id="onion-transport-badge" style="color:var(--neon-purple);">OBFS4</span>
+              </div>
+              <div class="onion-seg-group">
+                <button type="button" class="onion-seg-btn active" data-transport-opt="chacha-obfs4" data-action="setCircuitTransport" data-arg="chacha-obfs4">ChaCha-OBFS4</button>
+                <button type="button" class="onion-seg-btn" data-transport-opt="tls-1.3-mimic" data-action="setCircuitTransport" data-arg="tls-1.3-mimic">TLS 1.3</button>
+                <button type="button" class="onion-seg-btn" data-transport-opt="quic-noise" data-action="setCircuitTransport" data-arg="quic-noise">QUIC Noise</button>
+              </div>
+            </div>
+
+            <div class="onion-ctrl-box">
+              <div class="onion-ctrl-label">
+                <span>Cover Traffic Chaff</span>
+                <span id="onion-chaff-badge" style="color:var(--g);">STEALTH</span>
+              </div>
+              <div class="onion-seg-group">
+                <button type="button" class="onion-seg-btn" data-chaff-opt="off" data-action="setCircuitChaff" data-arg="off">Off</button>
+                <button type="button" class="onion-seg-btn" data-chaff-opt="low" data-action="setCircuitChaff" data-arg="low">Low</button>
+                <button type="button" class="onion-seg-btn active" data-chaff-opt="stealth" data-action="setCircuitChaff" data-arg="stealth">Stealth</button>
+                <button type="button" class="onion-seg-btn" data-chaff-opt="max" data-action="setCircuitChaff" data-arg="max">Max</button>
+              </div>
+              <div class="onion-chaff-readout" id="onion-chaff-readout">30 cells/min · 0 dummy cells (0 B)</div>
+            </div>
+          </div>
+
+          <!-- Per-Domain Stream Isolation Tester & Active Isolation Table -->
+          <div class="onion-iso-section">
+            <div class="onion-iso-bar">
+              <span style="font-family:var(--font-mono); font-size:10px; font-weight:800; color:var(--text-main); white-space:nowrap;">STREAM ISOLATION:</span>
+              <input type="text" id="isolate-domain-input" class="onion-iso-input" placeholder="Enter .zoth domain or host (e.g. vault.zoth, radio.zoth)" spellcheck="false" autocomplete="off">
+              <button type="button" class="onion-iso-preset" data-action="isolateStreamDomain" data-arg="vault.zoth">vault.zoth</button>
+              <button type="button" class="onion-iso-preset" data-action="isolateStreamDomain" data-arg="radio.zoth">radio.zoth</button>
+              <button type="button" class="onion-iso-preset" data-action="isolateStreamDomain" data-arg="drive.zoth">drive.zoth</button>
+              <button type="button" class="onion-seg-btn active" style="flex:0 0 auto; padding:0.34rem 0.7rem;" data-action="isolateStreamDomain">Bind Circuit</button>
+            </div>
+            <div class="onion-iso-table-wrap" id="onion-iso-table-wrap">
+              <div style="font-family:var(--font-mono); font-size:10px; color:var(--text-dim);">No per-domain isolated circuits bound yet. Click vault.zoth or enter any hostname to bind an isolated Sphinx circuit.</div>
+            </div>
+          </div>
+        </section>
+
         <div class="bento-grid-2col">
           <!-- Left Column: Radar Telemetry & Peers -->
           <div style="display:flex; flex-direction:column; gap:0.85rem;">
@@ -2967,9 +3406,10 @@
       </div>
 
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; font-size:11px; color:var(--text-muted);">
-        <span style="font-family:var(--font-mono);">CIPHER: <strong style="color:var(--neon-cyan);">ChaCha20-Poly1305 + X25519</strong></span>
+        <span style="font-family:var(--font-mono);">CIPHER: <strong style="color:var(--neon-cyan);">Sphinx-1280B · X25519 + ChaCha20-Poly1305</strong></span>
         <div style="display:flex; gap:0.4rem;">
-          <button class="secondary" data-action="fetchCircuitData" style="font-size:11px; padding:0.35rem 0.75rem;">🔄 Rotate Circuit</button>
+          <button class="secondary" data-action="triggerNewIdentity" style="font-size:11px; padding:0.35rem 0.75rem; border-color:var(--g); color:var(--g2); font-weight:800;">✦ New Identity</button>
+          <button class="secondary" data-action="fetchCircuitData" style="font-size:11px; padding:0.35rem 0.75rem;">🔄 Refresh</button>
           <button class="primary" data-action="closeCircuitModal" style="font-size:11px; padding:0.35rem 0.75rem;">Done</button>
         </div>
       </div>
@@ -4161,36 +4601,272 @@
     async function fetchCircuitData() {
       const container = document.getElementById('circuit-hops-container');
       if (!container) return;
-      container.innerHTML = '<div style="color:var(--text-dim); font-size:10px;">Rotating & probing 3-hop Sphinx mixnet circuit...</div>';
+      container.innerHTML = '<div style="color:var(--text-dim); font-size:10px;">Probing active Sphinx mixnet circuits &amp; cover traffic...</div>';
       try {
-        const res = await fetch('/api/circuit');
-        const data = await res.json();
+        const res = await fetch('/api/circuits');
+        const snap = await res.json();
+        renderCircuitCommandPanel(snap);
+        const primary = snap.primary_circuit || {};
+        const hops = primary.hops || [];
+        const guard = snap.pinned_guard || {};
+        const chaff = snap.chaff || {};
+        const cfg = snap.config || {};
         container.innerHTML = `
-          <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1.5px solid var(--border); padding-bottom:0.4rem; font-size:11px;">
-            <span style="color:var(--g); font-weight:700;">● ORIGIN: ${escapeHtml(data.local_alias)} (${escapeHtml(data.local_node_id.slice(0, 14))}..)</span>
-            <span style="color:var(--text-dim);">UDP :42069</span>
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.4rem; border-bottom:1.5px solid var(--border); padding-bottom:0.45rem; font-size:11px;">
+            <span style="color:var(--g); font-weight:700;">● ORIGIN: ${escapeHtml(snap.local_alias || 'sovereign')} (${escapeHtml((snap.local_node_id || '').slice(0, 14))}..)</span>
+            <span style="color:var(--neon-emerald); font-weight:700;">🔒 PINNED GUARD: ${escapeHtml(guard.fingerprint || '--')}</span>
           </div>
-          <div style="display:flex; flex-direction:column; gap:0.5rem; margin-top:0.4rem;">
-            ${(data.hops || []).map((h, i) => `
-              <div style="display:flex; align-items:center; justify-content:space-between; background:#FAF8F3; border:1.5px solid #1E1B18; border-radius:6px; padding:0.5rem 0.75rem; font-size:11px; box-shadow:1.5px 1.5px 0 #1E1B18;">
-                <div style="display:flex; align-items:center; gap:0.5rem;">
-                  <span style="color:var(--g); font-weight:800;">HOP ${i + 1} [${escapeHtml(h.role)}]</span>
+          <div style="display:flex; flex-direction:column; gap:0.45rem; margin-top:0.4rem;">
+            ${hops.map((h, i) => `
+              <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.4rem; background:#FAF8F3; border:1.5px solid ${h.pinned ? '#047857' : '#1E1B18'}; border-radius:6px; padding:0.48rem 0.7rem; font-size:11px; box-shadow:1.5px 1.5px 0 #1E1B18;">
+                <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
+                  <span style="color:${h.pinned ? 'var(--neon-emerald)' : 'var(--g)'}; font-weight:800;">HOP ${i + 1} [${escapeHtml(h.role)}]</span>
                   <span style="color:var(--text-main); font-weight:700;">${escapeHtml(h.alias)}</span>
-                  <span style="color:var(--text-dim); font-size:9.5px;">${escapeHtml(h.endpoint || '127.0.0.1')}</span>
+                  <span style="color:var(--text-dim); font-size:9.5px;">${escapeHtml(h.region || 'MESH')} · ${escapeHtml(h.fingerprint || '')}</span>
                 </div>
                 <div style="display:flex; align-items:center; gap:0.5rem;">
-                  <span style="color:var(--g); font-size:10px;">${h.latency_ms}ms RTT</span>
-                  <span style="color:var(--g-bright); font-size:10px;">PEELED LAYER ${i + 1}/3</span>
+                  <span style="color:var(--g); font-size:10px; font-weight:700;">${h.latency_ms}ms</span>
+                  <span style="color:var(--g-bright); font-size:10px;">LAYER ${i + 1}/${hops.length}</span>
                 </div>
               </div>
             `).join('')}
           </div>
-          <div style="margin-top:0.5rem; font-size:10px; color:var(--text-dim); text-align:center;">
-            Constant 1,280B frame size guarantees zero packet-length metadata leakage.
+          <div style="margin-top:0.5rem; display:flex; justify-content:space-between; flex-wrap:wrap; gap:0.4rem; font-size:10px; color:var(--text-muted); border-top:1px dashed var(--border-subtle); padding-top:0.45rem;">
+            <span>TRANSPORT: <strong>${escapeHtml((cfg.transport || 'chacha-obfs4').toUpperCase())}</strong> · SHIELD: <strong>${escapeHtml((cfg.security_shield || 'standard').toUpperCase())}</strong></span>
+            <span>CHAFF: <strong>${chaff.dummy_cells_sent || 0} dummy cells (${((chaff.dummy_bytes_sent || 0) / 1024).toFixed(1)} KB)</strong></span>
           </div>
         `;
       } catch (err) {
         container.innerHTML = '<div style="color:var(--neon-crimson); font-size:11px;">Circuit probe error: ' + escapeHtml(err.message) + '</div>';
+      }
+    }
+
+    function renderCircuitCommandPanel(snap) {
+      if (!snap) return;
+      const cfg = snap.config || {};
+      const guard = snap.pinned_guard || {};
+      const primary = snap.primary_circuit || {};
+      const chaff = snap.chaff || {};
+      const socks = snap.socks5 || {};
+
+      const guardPill = document.getElementById('onion-guard-pill');
+      if (guardPill && guard.fingerprint) {
+        guardPill.textContent = '🔒 GUARD: ' + guard.fingerprint.slice(0, 9);
+        guardPill.title = 'Pinned Guard ' + (guard.alias || '') + ' (' + guard.fingerprint + ') • ' + (guard.pin_duration_days || 60) + 'd Sybil defense';
+      }
+      const epochPill = document.getElementById('onion-epoch-pill');
+      if (epochPill) {
+        epochPill.textContent = 'EPOCH #' + (snap.identity_epoch || 1);
+      }
+      const socksPill = document.getElementById('onion-socks-pill');
+      if (socksPill) {
+        if (socks.enabled) {
+          socksPill.textContent = 'SOCKS5: ' + socks.listen_addr + ' (' + (socks.blocked_dns_leaks || 0) + ' DNS blocked)';
+        } else {
+          socksPill.textContent = 'SOCKS5: OPT-IN (--socks5)';
+        }
+      }
+
+      const secLabel = document.getElementById('security-pill-label');
+      if (secLabel) {
+        const hopTag = (cfg.hop_count || 3) + '-HOP';
+        const trTag = (cfg.transport || 'chacha-obfs4').replace('chacha-', '').toUpperCase();
+        const shTag = (cfg.security_shield || 'standard').toUpperCase();
+        secLabel.textContent = hopTag + ' · ' + trTag + ' · ' + shTag;
+      }
+
+      // Render Visual Hop Chain
+      const chainEl = document.getElementById('onion-hop-chain');
+      if (chainEl && primary.hops) {
+        const parts = [];
+        parts.push(`
+          <div class="onion-hop-node origin">
+            <span class="onion-hop-role">Origin</span>
+            <span class="onion-hop-name">${escapeHtml(snap.local_alias || 'You (Local)')}</span>
+            <span class="onion-hop-meta">1,280B Sphinx</span>
+          </div>
+        `);
+        primary.hops.forEach((h) => {
+          parts.push('<span class="onion-hop-arrow">→</span>');
+          parts.push(`
+            <div class="onion-hop-node ${h.pinned ? 'pinned-guard' : ''}">
+              <span class="onion-hop-role">${escapeHtml(h.role)}${h.pinned ? ' 🔒' : ''}</span>
+              <span class="onion-hop-name">${escapeHtml(h.alias)}</span>
+              <span class="onion-hop-meta">${escapeHtml(h.region || 'MESH')} · ${h.latency_ms}ms</span>
+            </div>
+          `);
+        });
+        parts.push('<span class="onion-hop-arrow">→</span>');
+        parts.push(`
+          <div class="onion-hop-node dest">
+            <span class="onion-hop-role">Destination</span>
+            <span class="onion-hop-name">.zoth / Mesh</span>
+            <span class="onion-hop-meta">Zero Correlation</span>
+          </div>
+        `);
+        chainEl.innerHTML = parts.join('');
+      }
+
+      // Telemetry strip
+      const wrapEl = document.getElementById('onion-wrap-us');
+      if (wrapEl) wrapEl.textContent = (primary.sphinx_wrap_us || 0) + ' µs';
+      const peelEl = document.getElementById('onion-peel-us');
+      if (peelEl) peelEl.textContent = (primary.sphinx_peel_us || 0) + ' µs';
+      const rttEl = document.getElementById('onion-total-rtt');
+      if (rttEl) rttEl.textContent = (primary.total_latency_ms || 0) + ' ms';
+      const ephemEl = document.getElementById('onion-ephem-key');
+      if (ephemEl && snap.ephemeral_session_pub) {
+        ephemEl.textContent = snap.ephemeral_session_pub.slice(0, 16) + '…';
+      }
+
+      // Sync segmented button states & badges
+      const hopBadge = document.getElementById('onion-hop-badge');
+      if (hopBadge) hopBadge.textContent = (cfg.hop_count || 3) + '-HOP';
+      document.querySelectorAll('[data-hop-opt]').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-hop-opt') === cfg.hop_mode);
+      });
+
+      const shieldBadge = document.getElementById('onion-shield-badge');
+      if (shieldBadge) shieldBadge.textContent = (cfg.security_shield || 'standard').toUpperCase();
+      document.querySelectorAll('[data-shield-opt]').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-shield-opt') === cfg.security_shield);
+      });
+
+      const trBadge = document.getElementById('onion-transport-badge');
+      if (trBadge) trBadge.textContent = (cfg.transport || 'chacha-obfs4').replace('chacha-', '').toUpperCase();
+      document.querySelectorAll('[data-transport-opt]').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-transport-opt') === cfg.transport);
+      });
+
+      const chaffBadge = document.getElementById('onion-chaff-badge');
+      if (chaffBadge) chaffBadge.textContent = (cfg.chaff_level || 'stealth').toUpperCase();
+      document.querySelectorAll('[data-chaff-opt]').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-chaff-opt') === cfg.chaff_level);
+      });
+
+      const chaffReadout = document.getElementById('onion-chaff-readout');
+      if (chaffReadout) {
+        const kb = ((chaff.dummy_bytes_sent || 0) / 1024).toFixed(1);
+        chaffReadout.textContent = (chaff.target_cells_per_min || 0) + ' cells/min (' + (chaff.cadence_mode || 'disabled') + ') · ' + (chaff.dummy_cells_sent || 0) + ' dummy (' + kb + ' KB)';
+      }
+
+      // Render Per-Domain Stream Isolation table
+      const isoWrap = document.getElementById('onion-iso-table-wrap');
+      if (isoWrap) {
+        const rows = snap.isolated_domains || [];
+        if (rows.length === 0) {
+          isoWrap.innerHTML = '<div style="font-family:var(--font-mono); font-size:10px; color:var(--text-dim);">No per-domain isolated circuits bound yet. Click vault.zoth or enter any hostname to bind an isolated Sphinx circuit.</div>';
+        } else {
+          isoWrap.innerHTML = `
+            <table class="onion-iso-table">
+              <thead>
+                <tr>
+                  <th>Isolated Domain</th>
+                  <th>Circuit ID</th>
+                  <th>Exit Relay</th>
+                  <th>Hops</th>
+                  <th>Sphinx / RTT</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rows.map(r => `
+                  <tr>
+                    <td><strong style="color:var(--g2);">${escapeHtml(r.domain)}</strong></td>
+                    <td><code>${escapeHtml(r.circuit_id)}</code></td>
+                    <td>${escapeHtml(r.exit_alias)} (${escapeHtml(r.exit_region || 'MESH')})</td>
+                    <td>${r.hop_count}-hop</td>
+                    <td>${r.sphinx_wrap_us}µs · ${r.latency_ms}ms</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          `;
+        }
+      }
+    }
+
+    async function fetchCircuits() {
+      try {
+        const res = await fetch('/api/circuits');
+        if (!res.ok) return;
+        const snap = await res.json();
+        renderCircuitCommandPanel(snap);
+      } catch (err) {
+        // Non-fatal during reconnects
+      }
+    }
+
+    async function triggerNewIdentity() {
+      const btn = document.getElementById('onion-new-id-btn');
+      if (btn) btn.disabled = true;
+      try {
+        const res = await fetch('/api/circuits/new-identity', { method: 'POST' });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data.snapshot) renderCircuitCommandPanel(data.snapshot);
+        const modal = document.getElementById('circuit-modal');
+        if (modal && modal.style.display === 'flex') await fetchCircuitData();
+        showOpSecToast('🧅 New Identity (Epoch #' + data.identity_epoch + '): rotated keys, scrubbed ' + (data.scrubbed_sessions || 0) + ' isolated sessions · Guard pinned');
+      } catch (err) {
+        console.error('New Identity failed:', err);
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function updateCircuitConfig(patch, toastLabel) {
+      try {
+        const res = await fetch('/api/circuits/config', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(patch)
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data.snapshot) renderCircuitCommandPanel(data.snapshot);
+        if (toastLabel) showOpSecToast(toastLabel);
+      } catch (err) {
+        console.error('Circuit config update failed:', err);
+      }
+    }
+
+    function setCircuitHopMode(mode) {
+      updateCircuitConfig({ hop_mode: String(mode || 'standard-3hop') }, '🧅 Hop Topology switched to ' + mode);
+    }
+
+    function setSecurityShield(level) {
+      updateCircuitConfig({ security_shield: String(level || 'standard') }, '🛡️ Security Shield set to ' + String(level).toUpperCase());
+    }
+
+    function setCircuitTransport(profile) {
+      updateCircuitConfig({ transport: String(profile || 'chacha-obfs4') }, '📡 Pluggable Transport: ' + profile);
+    }
+
+    function setCircuitChaff(level) {
+      updateCircuitConfig({ chaff_level: String(level || 'stealth') }, '🌫️ Cover Traffic Chaff: ' + String(level).toUpperCase());
+    }
+
+    async function isolateStreamDomain(presetDomain) {
+      const input = document.getElementById('isolate-domain-input');
+      const target = (typeof presetDomain === 'string' && presetDomain.trim()) ? presetDomain.trim() : (input ? input.value.trim() : '');
+      if (!target) {
+        if (input) input.focus();
+        return;
+      }
+      try {
+        const res = await fetch('/api/circuits/isolate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ domain: target })
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (input && !presetDomain) input.value = '';
+        if (data.snapshot) renderCircuitCommandPanel(data.snapshot);
+        const verb = data.reused ? 'Reused' : 'Bound new';
+        showOpSecToast('🔒 ' + verb + ' isolated circuit ' + (data.circuit ? data.circuit.id : '') + ' for ' + data.domain);
+      } catch (err) {
+        console.error('Stream isolation failed:', err);
       }
     }
 
@@ -6496,6 +7172,17 @@
     // Initialize
     fetchStatus();
     setInterval(fetchStatus, 3000);
+    fetchCircuits();
+    setInterval(fetchCircuits, 4000);
+    const isoInputEl = document.getElementById('isolate-domain-input');
+    if (isoInputEl) {
+      isoInputEl.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Enter') {
+          ev.preventDefault();
+          isolateStreamDomain();
+        }
+      });
+    }
     initSSE();
     loadZMLTemplate();
     applyCrtMode();
@@ -6691,6 +7378,7 @@
     }
 
     // Audit #166: delegated clicks — zero inline onclick anywhere.
+    function num(v) { return /^-?\d+(\.\d+)?$/.test(v) ? Number(v) : v; }
     document.addEventListener('click', function (ev) {
       var el = ev.target && ev.target.closest ? ev.target.closest('[data-action]') : null;
       if (!el) return;

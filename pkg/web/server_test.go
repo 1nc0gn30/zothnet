@@ -1,6 +1,7 @@
 package web
 
 import (
+	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -229,5 +230,95 @@ func TestSecurityHeadersMiddleware(t *testing.T) {
 	}
 	if got := rr.Header().Get("Referrer-Policy"); got == "" {
 		t.Fatalf("expected Referrer-Policy to be set")
+	}
+}
+
+func TestCircuitsAPIEndpoints(t *testing.T) {
+	srv := NewServer(nil, "127.0.0.1:19081")
+	defer srv.Stop()
+	h := srv.Handler()
+
+	// 1. GET /api/circuits
+	req := httptest.NewRequest(http.MethodGet, "/api/circuits", nil)
+	rr := httptest.NewRecorder()
+	h.ServeHTTP(rr, req)
+	if rr.Code != http.StatusOK {
+		t.Fatalf("GET /api/circuits expected 200, got %d: %s", rr.Code, rr.Body.String())
+	}
+	var snap map[string]interface{}
+	if err := json.Unmarshal(rr.Body.Bytes(), &snap); err != nil {
+		t.Fatalf("failed to decode /api/circuits JSON: %v", err)
+	}
+	if snap["wire_frame_size"] != float64(1280) {
+		t.Fatalf("expected wire_frame_size=1280, got %v", snap["wire_frame_size"])
+	}
+
+	// 2. POST /api/circuits/config updates hop mode, shield, transport, chaff
+	cfgReq := httptest.NewRequest(http.MethodPost, "/api/circuits/config",
+		strings.NewReader(`{"hop_mode":"5hop","security_shield":"safest","transport":"quic-noise","chaff_level":"max"}`))
+	cfgReq.Header.Set("Origin", "http://127.0.0.1:19081")
+	cfgRR := httptest.NewRecorder()
+	h.ServeHTTP(cfgRR, cfgReq)
+	if cfgRR.Code != http.StatusOK {
+		t.Fatalf("POST /api/circuits/config expected 200, got %d: %s", cfgRR.Code, cfgRR.Body.String())
+	}
+	var cfgResp struct {
+		Status string `json:"status"`
+		Config struct {
+			HopMode        string `json:"hop_mode"`
+			HopCount       int    `json:"hop_count"`
+			SecurityShield string `json:"security_shield"`
+			Transport      string `json:"transport"`
+			ChaffLevel     string `json:"chaff_level"`
+		} `json:"config"`
+	}
+	if err := json.Unmarshal(cfgRR.Body.Bytes(), &cfgResp); err != nil {
+		t.Fatalf("decode config resp: %v", err)
+	}
+	if cfgResp.Config.HopMode != "paranoid-5hop" || cfgResp.Config.HopCount != 5 ||
+		cfgResp.Config.SecurityShield != "safest" || cfgResp.Config.Transport != "quic-noise" ||
+		cfgResp.Config.ChaffLevel != "max" {
+		t.Fatalf("unexpected config after POST: %+v", cfgResp.Config)
+	}
+
+	// 3. POST /api/circuits/isolate creates isolated per-domain circuit
+	isoReq := httptest.NewRequest(http.MethodPost, "/api/circuits/isolate",
+		strings.NewReader(`{"domain":"vault.zoth"}`))
+	isoRR := httptest.NewRecorder()
+	h.ServeHTTP(isoRR, isoReq)
+	if isoRR.Code != http.StatusOK {
+		t.Fatalf("POST /api/circuits/isolate expected 200, got %d: %s", isoRR.Code, isoRR.Body.String())
+	}
+	if !strings.Contains(isoRR.Body.String(), `"vault.zoth"`) {
+		t.Fatalf("expected vault.zoth in isolate response: %s", isoRR.Body.String())
+	}
+
+	// 4. POST /api/circuits/new-identity rotates identity and scrubs isolated sessions
+	rotReq := httptest.NewRequest(http.MethodPost, "/api/circuits/new-identity", nil)
+	rotRR := httptest.NewRecorder()
+	h.ServeHTTP(rotRR, rotReq)
+	if rotRR.Code != http.StatusOK {
+		t.Fatalf("POST /api/circuits/new-identity expected 200, got %d: %s", rotRR.Code, rotRR.Body.String())
+	}
+	var rotResp struct {
+		Status           string `json:"status"`
+		ScrubbedSessions int    `json:"scrubbed_sessions"`
+		IdentityEpoch    uint64 `json:"identity_epoch"`
+		GuardPreserved   bool   `json:"guard_preserved"`
+	}
+	if err := json.Unmarshal(rotRR.Body.Bytes(), &rotResp); err != nil {
+		t.Fatalf("decode rotate resp: %v", err)
+	}
+	if rotResp.Status != "rotated" || rotResp.ScrubbedSessions != 1 || rotResp.IdentityEpoch != 2 || !rotResp.GuardPreserved {
+		t.Fatalf("unexpected new-identity response: %+v", rotResp)
+	}
+
+	// 5. Cross-origin CSRF write to /api/circuits/new-identity must be blocked with 403
+	evilReq := httptest.NewRequest(http.MethodPost, "/api/circuits/new-identity", nil)
+	evilReq.Header.Set("Origin", "https://evil.example")
+	evilRR := httptest.NewRecorder()
+	h.ServeHTTP(evilRR, evilReq)
+	if evilRR.Code != http.StatusForbidden {
+		t.Fatalf("expected 403 on evil-origin POST /api/circuits/new-identity, got %d", evilRR.Code)
 	}
 }

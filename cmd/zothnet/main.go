@@ -20,6 +20,7 @@ import (
 	"github.com/1nc0gn30/zothnet/pkg/identity"
 	"github.com/1nc0gn30/zothnet/pkg/mcp"
 	"github.com/1nc0gn30/zothnet/pkg/mesh"
+	"github.com/1nc0gn30/zothnet/pkg/onion"
 	"github.com/1nc0gn30/zothnet/pkg/web"
 )
 
@@ -948,6 +949,7 @@ func runDaemon() {
 	fs := flag.NewFlagSet("zothnet", flag.ExitOnError)
 	port := fs.Int("port", 42069, "UDP port for mesh listen & broadcast beaconing")
 	webAddr := fs.String("web", "127.0.0.1:9900", "Loopback HTTP address for web dashboard (or 'none' to disable)")
+	socks5Addr := fs.String("socks5", "", "Optional loopback SOCKS5 onion proxy address (e.g. 127.0.0.1:19281)")
 	alias := fs.String("alias", "", "Human-readable node nickname (default: hostname)")
 	keyPath := fs.String("key", "", "Path to identity file (default: ~/.zothnet/identity.json)")
 	connectPeer := fs.String("connect", "", "Optional initial remote peer to link with (IP:Port)")
@@ -993,8 +995,9 @@ func runDaemon() {
 		}()
 	}
 
+	var webServer *web.Server
 	if *webAddr != "none" {
-		webServer := web.NewServer(node, *webAddr)
+		webServer = web.NewServer(node, *webAddr)
 		if err := webServer.Start(); err != nil {
 			log.Printf("[!] Failed to launch web dashboard on %s: %v", *webAddr, err)
 		} else {
@@ -1002,6 +1005,52 @@ func runDaemon() {
 			fmt.Printf("    Open this URL on your phone's browser (or hotspot) to view mesh & chat live!\n")
 		}
 		defer webServer.Stop()
+	}
+
+	if *socks5Addr != "" {
+		var cktMgr *onion.CircuitManager
+		if webServer != nil {
+			cktMgr = webServer.CircuitManager()
+		} else {
+			cktMgr = onion.NewCircuitManager(onion.CircuitManagerOptions{
+				LocalNodeID:    id.NodeID(),
+				LocalAlias:     id.Alias,
+				StartChaffLoop: true,
+			})
+			defer cktMgr.Close()
+		}
+		var resolver onion.ZothNameResolver
+		if node.Names() != nil {
+			resolver = onion.ZothResolverFunc(func(domain string) (string, bool) {
+				rec, err := node.Names().Resolve(domain)
+				if err != nil || rec == nil {
+					return "", false
+				}
+				return rec.TargetRoute, true
+			})
+		}
+		gatewayAddr := ""
+		if *webAddr != "none" {
+			gatewayAddr = *webAddr
+		}
+		proxy, err := onion.NewSOCKS5Proxy(onion.SOCKS5ProxyOptions{
+			ListenAddr:      *socks5Addr,
+			Circuits:        cktMgr,
+			Resolver:        resolver,
+			ZothGatewayAddr: gatewayAddr,
+		})
+		if err != nil {
+			log.Printf("[!] Failed to configure SOCKS5 onion proxy on %s: %v", *socks5Addr, err)
+		} else if err := proxy.Start(); err != nil {
+			log.Printf("[!] Failed to start SOCKS5 onion proxy on %s: %v", *socks5Addr, err)
+		} else {
+			fmt.Printf("[+] Local SOCKS5 Onion Proxy: socks5h://%s (per-domain circuit isolation + DNS-leak guard)\n", proxy.Addr())
+			if webServer != nil {
+				webServer.AttachSOCKS5(proxy)
+			} else {
+				defer proxy.Stop()
+			}
+		}
 	}
 
 	fmt.Println("\n[★] ZothNet mesh node running. Press Ctrl+C to terminate.")
@@ -1048,6 +1097,7 @@ Sovereign Ecosystem Subcommands:
 Daemon Options:
   --port <port>      Mesh UDP port for listening and beacons (default: 42069)
   --web <addr>       Web dashboard address, loopback only (default: 127.0.0.1:9900)
+  --socks5 <addr>    Optional loopback SOCKS5 onion proxy (e.g. 127.0.0.1:19281)
   --alias <name>     Custom node nickname (e.g. "Laptop-Main", "Pixel-7")
   --key <path>       Custom identity file path (default: ~/.zothnet/identity.json)
   --connect <ip:port> Initial remote peer endpoint to probe
