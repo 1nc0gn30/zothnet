@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"path/filepath"
 	"sort"
 	"strconv"
 	"strings"
@@ -107,9 +108,13 @@ func NewServer(node *mesh.Node, listenAddr string) *Server {
 	var appMgr *apps.Manager
 	localNodeID := "zoth:local-sovereign-node"
 	localAlias := "sovereign-node"
+	guardStatePath := ""
 	if node != nil && node.ID != nil {
 		localNodeID = node.ID.NodeID()
-		localAlias = node.ID.Alias
+		localAlias = node.ID.GetAlias()
+		if node.ID.FilePath != "" {
+			guardStatePath = filepath.Join(filepath.Dir(node.ID.FilePath), "pinned_guard.json")
+		}
 		var err error
 		appMgr, err = apps.NewManager(node.ID, "")
 		if err != nil {
@@ -138,6 +143,7 @@ func NewServer(node *mesh.Node, listenAddr string) *Server {
 	circuitMgr := onion.NewCircuitManager(onion.CircuitManagerOptions{
 		LocalNodeID:    localNodeID,
 		LocalAlias:     localAlias,
+		GuardStatePath: guardStatePath,
 		PeerProvider:   peerProvider,
 		StartChaffLoop: true,
 	})
@@ -169,6 +175,7 @@ func (s *Server) Handler() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/", s.handleIndex)
 	mux.HandleFunc("/api/status", s.handleStatus)
+	mux.HandleFunc("/api/peers", s.handlePeers)
 	mux.HandleFunc("/api/send", s.handleSend)
 	mux.HandleFunc("/api/broadcast", s.handleBroadcast)
 	mux.HandleFunc("/api/connect", s.handleConnect)
@@ -198,7 +205,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("/api/circuits/isolate", s.handleCircuitsIsolate)
 
 	if s.appManager != nil {
-		mux.Handle("/apps/", s.appManager)
+		mux.HandleFunc("/apps/", s.handleApps)
 	}
 
 	// Device Cryptographic Authentication (Sign-In with ZothNet)
@@ -225,8 +232,9 @@ func (s *Server) Handler() http.Handler {
 // Start launches the embedded HTTP server
 func (s *Server) Start() error {
 	s.httpServer = &http.Server{
-		Addr:    s.listenAddr,
-		Handler: s.Handler(),
+		Addr:              s.listenAddr,
+		Handler:           s.Handler(),
+		ReadHeaderTimeout: 10 * time.Second,
 	}
 
 	go func() {
@@ -250,6 +258,46 @@ func (s *Server) Stop() error {
 		return s.httpServer.Close()
 	}
 	return nil
+}
+
+// handleApps serves sandboxed ZothApps with dynamic Security Shield CSP enforcement.
+func (s *Server) handleApps(w http.ResponseWriter, r *http.Request) {
+	shield := onion.ShieldStandard
+	if s.circuitMgr != nil {
+		shield = s.circuitMgr.Config().SecurityShield
+	}
+	switch shield {
+	case onion.ShieldSafest:
+		w.Header().Set("Content-Security-Policy",
+			"default-src 'self' 'unsafe-inline' data:; script-src 'none'; object-src 'none'; media-src 'none'; frame-ancestors 'self' http://127.0.0.1:* http://localhost:*")
+	case onion.ShieldSafer:
+		w.Header().Set("Content-Security-Policy",
+			"default-src 'self' 'unsafe-inline' data: blob:; script-src 'self' 'unsafe-inline'; object-src 'none'; frame-ancestors 'self' http://127.0.0.1:* http://localhost:*")
+	default:
+		w.Header().Set("Content-Security-Policy",
+			"default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; frame-ancestors 'self' http://127.0.0.1:* http://localhost:*")
+	}
+	w.Header().Set("X-ZothNet-Security-Shield", string(shield))
+	s.appManager.ServeHTTP(w, r)
+}
+
+func (s *Server) handlePeers(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+	if s.node == nil {
+		_ = json.NewEncoder(w).Encode(map[string]interface{}{
+			"peer_count": 0,
+			"peers":      []mesh.PeerInfo{},
+		})
+		return
+	}
+	peers := s.node.GetPeers()
+	if peers == nil {
+		peers = []mesh.PeerInfo{}
+	}
+	_ = json.NewEncoder(w).Encode(map[string]interface{}{
+		"peer_count": len(peers),
+		"peers":      peers,
+	})
 }
 
 func (s *Server) handleListApps(w http.ResponseWriter, r *http.Request) {
@@ -276,6 +324,7 @@ func (s *Server) handleSaveApp(w http.ResponseWriter, r *http.Request) {
 		Name        string `json:"name"`
 		Description string `json:"description"`
 		HTMLContent string `json:"html_content"`
+		HTML        string `json:"html"`
 	}
 	body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 5<<20))
 	if err != nil {
@@ -285,6 +334,9 @@ func (s *Server) handleSaveApp(w http.ResponseWriter, r *http.Request) {
 	if err := json.Unmarshal(body, &req); err != nil {
 		http.Error(w, "Invalid request body", http.StatusBadRequest)
 		return
+	}
+	if req.HTMLContent == "" && req.HTML != "" {
+		req.HTMLContent = req.HTML
 	}
 
 	if s.appManager == nil {
@@ -561,23 +613,32 @@ func (s *Server) handleIdentitySetAlias(w http.ResponseWriter, r *http.Request) 
 
 func (s *Server) handleStatus(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
+	if s.node == nil || s.node.ID == nil {
+		_ = json.NewEncoder(w).Encode(map[string]interface{}{
+			"status":     "degraded",
+			"peer_count": 0,
+			"peers":      []mesh.PeerInfo{},
+		})
+		return
+	}
 	peers := s.node.GetPeers()
+	alias := s.node.ID.GetAlias()
 	status := map[string]interface{}{
-		"node_id":      s.node.ID.NodeID(),
-		"short_id":     s.node.ID.ShortID(),
-		"alias":        s.node.ID.Alias,
-		"sign_pub_hex": s.node.ID.SignPubHex,
+		"node_id":         s.node.ID.NodeID(),
+		"short_id":        s.node.ID.ShortID(),
+		"alias":           alias,
+		"sign_pub_hex":    s.node.ID.SignPubHex,
 		"box_pub_hex":     s.node.ID.BoxPubHex,
 		"listen_udp":      s.node.ListenUDP,
-		"public_endpoint": s.node.PublicEndpoint,
+		"public_endpoint": s.node.GetPublicEndpoint(),
 		"pair_uri":        s.node.PairURI(),
 		"peer_count":      len(peers),
-		"peers":        peers,
-		"topics":       s.node.GetSubscribedTopics(),
-		"stats":        s.node.Stats,
+		"peers":           peers,
+		"topics":          s.node.GetSubscribedTopics(),
+		"stats":           s.node.GetStats(),
 		"opsec": map[string]interface{}{
 			"hardware_cloaked": true,
-			"stealth_alias":    s.node.ID.Alias,
+			"stealth_alias":    alias,
 			"mixnet_routing":   "Sphinx 1280B Fixed-MTU",
 			"zero_metadata":    true,
 		},
@@ -592,14 +653,26 @@ func (s *Server) handleSend(w http.ResponseWriter, r *http.Request) {
 	}
 	var req struct {
 		DestID  string `json:"dest_id"`
+		To      string `json:"to"`
 		Message string `json:"message"`
+		Payload string `json:"payload"`
 	}
 	if !decodeJSONBody(w, r, &req, maxJSONBodyBytes) {
 		return
 	}
+	if req.DestID == "" {
+		req.DestID = req.To
+	}
+	if req.Message == "" {
+		req.Message = req.Payload
+	}
 
 	if strings.TrimSpace(req.Message) == "" {
 		http.Error(w, "Message cannot be empty", http.StatusBadRequest)
+		return
+	}
+	if s.node == nil {
+		http.Error(w, "Node unavailable", http.StatusServiceUnavailable)
 		return
 	}
 
@@ -745,7 +818,7 @@ func (s *Server) handleDHT(w http.ResponseWriter, r *http.Request) {
 	resp := map[string]interface{}{
 		"node_id":       s.node.ID.NodeID(),
 		"short_id":      s.node.ID.ShortID(),
-		"alias":         s.node.ID.Alias,
+		"alias":         s.node.ID.GetAlias(),
 		"listen_udp":    s.node.ListenUDP,
 		"total_nodes":   totalSize,
 		"contacts":      contacts,
@@ -753,7 +826,7 @@ func (s *Server) handleDHT(w http.ResponseWriter, r *http.Request) {
 		"mailbox_stats": mailboxStats,
 		"cas_stats":     casStats,
 		"topics":        s.node.GetSubscribedTopics(),
-		"stats":         s.node.Stats,
+		"stats":         s.node.GetStats(),
 	}
 	_ = json.NewEncoder(w).Encode(resp)
 }
@@ -1153,35 +1226,64 @@ func (s *Server) handleBlockPublish(w http.ResponseWriter, r *http.Request) {
 
 	mf, err := bs.StoreAndPublishFile(body, fileName, mimeType)
 	if err != nil {
-		http.Error(w, fmt.Sprintf(`{"error":"failed to chunk and store: %s"}`, err.Error()), http.StatusInternalServerError)
+		w.WriteHeader(http.StatusInternalServerError)
+		_ = json.NewEncoder(w).Encode(map[string]string{"error": "failed to store file in CAS"})
 		return
 	}
 
 	_ = json.NewEncoder(w).Encode(mf)
 }
 
+func sanitizeDispositionFilename(name string) string {
+	clean := filepath.Base(strings.TrimSpace(name))
+	var b strings.Builder
+	for _, r := range clean {
+		if (r >= 'a' && r <= 'z') || (r >= 'A' && r <= 'Z') || (r >= '0' && r <= '9') || r == '.' || r == '-' || r == '_' {
+			b.WriteRune(r)
+		} else {
+			b.WriteByte('_')
+		}
+	}
+	out := strings.Trim(b.String(), "._")
+	if out == "" {
+		return "download.bin"
+	}
+	return out
+}
+
 func (s *Server) handleBlockSwarmFetch(w http.ResponseWriter, r *http.Request) {
-	bs := s.node.Storage()
-	if bs == nil {
-		http.Error(w, `{"error":"storage not initialized"}`, http.StatusInternalServerError)
+	if s.node == nil || s.node.Storage() == nil {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusInternalServerError)
+		_ = json.NewEncoder(w).Encode(map[string]string{"error": "storage not initialized"})
 		return
 	}
+	bs := s.node.Storage()
 
 	rootCID := r.URL.Query().Get("root")
 	if rootCID == "" {
-		http.Error(w, `{"error":"missing root query parameter"}`, http.StatusBadRequest)
+		rootCID = r.URL.Query().Get("cid")
+	}
+	if rootCID == "" {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusBadRequest)
+		_ = json.NewEncoder(w).Encode(map[string]string{"error": "missing root query parameter"})
 		return
 	}
 
 	manifest, err := bs.GetManifest(rootCID)
 	if err != nil {
-		http.Error(w, fmt.Sprintf(`{"error":"manifest not found: %s"}`, err.Error()), http.StatusNotFound)
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusNotFound)
+		_ = json.NewEncoder(w).Encode(map[string]string{"error": "manifest not found"})
 		return
 	}
 
 	fileBytes, err := s.node.FetchManifestSwarm(r.Context(), manifest, nil)
 	if err != nil {
-		http.Error(w, fmt.Sprintf(`{"error":"swarm fetch failed: %s"}`, err.Error()), http.StatusGatewayTimeout)
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusGatewayTimeout)
+		_ = json.NewEncoder(w).Encode(map[string]string{"error": "swarm fetch timed out"})
 		return
 	}
 
@@ -1191,7 +1293,7 @@ func (s *Server) handleBlockSwarmFetch(w http.ResponseWriter, r *http.Request) {
 	}
 
 	w.Header().Set("Content-Type", contentType)
-	w.Header().Set("Content-Disposition", fmt.Sprintf(`attachment; filename="%s"`, manifest.FileName))
+	w.Header().Set("Content-Disposition", fmt.Sprintf(`attachment; filename="%s"`, sanitizeDispositionFilename(manifest.FileName)))
 	w.Header().Set("X-Root-CID", manifest.RootCID)
 	w.Header().Set("X-Total-Blocks", strconv.Itoa(manifest.TotalBlocks))
 	w.Header().Set("Content-Length", strconv.FormatInt(manifest.FileSize, 10))
@@ -1199,6 +1301,10 @@ func (s *Server) handleBlockSwarmFetch(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleEvents(w http.ResponseWriter, r *http.Request) {
+	if s.node == nil {
+		http.Error(w, "Node unavailable", http.StatusServiceUnavailable)
+		return
+	}
 	flusher, ok := w.(http.Flusher)
 	if !ok {
 		http.Error(w, "Streaming unsupported", http.StatusInternalServerError)
@@ -1214,6 +1320,7 @@ func (s *Server) handleEvents(w http.ResponseWriter, r *http.Request) {
 	}
 
 	msgChan := s.node.Subscribe()
+	defer s.node.Unsubscribe(msgChan)
 	ticker := time.NewTicker(3 * time.Second)
 	defer ticker.Stop()
 
@@ -1242,12 +1349,12 @@ func (s *Server) handlePeerPair(w http.ResponseWriter, r *http.Request) {
 	pairURI := s.node.PairURI()
 	resp := map[string]interface{}{
 		"pair_uri":        pairURI,
-		"alias":           s.node.ID.Alias,
+		"alias":           s.node.ID.GetAlias(),
 		"node_id":         s.node.ID.NodeID(),
 		"short_id":        s.node.ID.ShortID(),
 		"box_pub_hex":     s.node.ID.BoxPubHex,
 		"sign_pub_hex":    s.node.ID.SignPubHex,
-		"public_endpoint": s.node.PublicEndpoint,
+		"public_endpoint": s.node.GetPublicEndpoint(),
 		"listen_udp":      s.node.ListenUDP,
 	}
 	_ = json.NewEncoder(w).Encode(resp)
@@ -1316,11 +1423,15 @@ func (s *Server) handleLedgerSend(w http.ResponseWriter, r *http.Request) {
 
 	var req struct {
 		Recipient string  `json:"recipient"`
+		To        string  `json:"to"`
 		Amount    float64 `json:"amount"`
 		Memo      string  `json:"memo"`
 	}
 	if !decodeJSONBody(w, r, &req, maxJSONBodyBytes) {
 		return
+	}
+	if req.Recipient == "" {
+		req.Recipient = req.To
 	}
 
 	blk, err := s.node.SendVaelor(req.Recipient, req.Amount, req.Memo)

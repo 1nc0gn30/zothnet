@@ -225,6 +225,11 @@ func BuildOnionPacket(hops []OnionRouteHop, subtype byte, payload []byte) (RawPa
 			return RawPacket{}, err
 		}
 
+		// Derive distinct domain-separated AEAD keys for header and payload
+		// so the same (key, nonce) pair is never reused under ChaCha20-Poly1305.
+		headerKey := deriveOnionSubkey("ZOTH_ONION_HDR_V1:", sharedSecret)
+		payloadKey := deriveOnionSubkey("ZOTH_ONION_PAY_V1:", sharedSecret)
+
 		// Routing instruction: 0x01 if final destination, 0x02 if relay to next hop
 		isFinal := byte(0x02)
 		var nextHopPub [32]byte
@@ -235,12 +240,12 @@ func BuildOnionPacket(hops []OnionRouteHop, subtype byte, payload []byte) (RawPa
 		}
 
 		routingHeader := append([]byte{isFinal}, nextHopPub[:]...)
-		encHeader, err := crypto.EncryptChaCha(sharedSecret, nonce, routingHeader, ephemPub[:])
+		encHeader, err := crypto.EncryptChaCha(headerKey, nonce, routingHeader, ephemPub[:])
 		if err != nil {
 			return RawPacket{}, err
 		}
 
-		encPayload, err := crypto.EncryptChaCha(sharedSecret, nonce, currentPayload, ephemPub[:])
+		encPayload, err := crypto.EncryptChaCha(payloadKey, nonce, currentPayload, ephemPub[:])
 		if err != nil {
 			return RawPacket{}, err
 		}
@@ -310,14 +315,16 @@ func PeelOnionLayer(p RawPacket, ourBoxPriv [32]byte) (*OnionProcessResult, erro
 	}
 	encPayload := p[offset : offset+int(payloadLen)]
 
-	// Compute shared secret
+	// Compute shared secret and domain-separated header/payload AEAD subkeys
 	sharedSecret, err := crypto.ComputeSharedSecret(ourBoxPriv, ephemPub)
 	if err != nil {
 		return nil, fmt.Errorf("onion ecdh failed: %w", err)
 	}
+	headerKey := deriveOnionSubkey("ZOTH_ONION_HDR_V1:", sharedSecret)
+	payloadKey := deriveOnionSubkey("ZOTH_ONION_PAY_V1:", sharedSecret)
 
 	// Decrypt routing header
-	decHeader, err := crypto.DecryptChaCha(sharedSecret, nonce, encHeader, ephemPub[:])
+	decHeader, err := crypto.DecryptChaCha(headerKey, nonce, encHeader, ephemPub[:])
 	if err != nil {
 		return nil, fmt.Errorf("onion header decrypt failed: %w", err)
 	}
@@ -330,7 +337,7 @@ func PeelOnionLayer(p RawPacket, ourBoxPriv [32]byte) (*OnionProcessResult, erro
 	copy(nextHopPub[:], decHeader[1:33])
 
 	// Decrypt payload
-	decPayload, err := crypto.DecryptChaCha(sharedSecret, nonce, encPayload, ephemPub[:])
+	decPayload, err := crypto.DecryptChaCha(payloadKey, nonce, encPayload, ephemPub[:])
 	if err != nil {
 		return nil, fmt.Errorf("onion payload decrypt failed: %w", err)
 	}
@@ -359,6 +366,17 @@ func PeelOnionLayer(p RawPacket, ourBoxPriv [32]byte) (*OnionProcessResult, erro
 		NextHopHex:   hex.EncodeToString(nextHopPub[:]),
 		NextHopFrame: nextFrame,
 	}, nil
+}
+
+// deriveOnionSubkey derives an independent 32-byte ChaCha20-Poly1305 subkey
+// with explicit domain separation so header and payload never reuse (key, nonce).
+func deriveOnionSubkey(domain string, sharedSecret [32]byte) [32]byte {
+	h := sha256.New()
+	h.Write([]byte(domain))
+	h.Write(sharedSecret[:])
+	var out [32]byte
+	copy(out[:], h.Sum(nil))
+	return out
 }
 
 // HeartbeatPayload represents a keepalive/heartbeat ping or pong

@@ -10,11 +10,13 @@ import (
 
 // Guard enforces strict protocol conformity, anti-replay, and anti-abuse policies
 type Guard struct {
-	mu           sync.RWMutex
-	replayCache  map[string]time.Time
-	bannedIPs    map[string]time.Time
-	rateLimits   map[string]*rateBucket
+	mu            sync.RWMutex
+	replayCache   map[string]time.Time
+	bannedIPs     map[string]time.Time
+	rateLimits    map[string]*rateBucket
 	maxPacketsSec int
+	stopCh        chan struct{}
+	stopOnce      sync.Once
 }
 
 type rateBucket struct {
@@ -37,10 +39,21 @@ func NewGuardWithRate(maxPacketsSec int) *Guard {
 		bannedIPs:     make(map[string]time.Time),
 		rateLimits:    make(map[string]*rateBucket),
 		maxPacketsSec: maxPacketsSec,
+		stopCh:        make(chan struct{}),
 	}
 	// Background cleanup of expired replay cache and bans
 	go g.cleanupLoop()
 	return g
+}
+
+// Close stops the guard's background cleanup goroutine.
+func (g *Guard) Close() {
+	if g == nil {
+		return
+	}
+	g.stopOnce.Do(func() {
+		close(g.stopCh)
+	})
 }
 
 // ValidateInbound checks if a remote address is allowed and packet is not a replay
@@ -111,22 +124,27 @@ func (g *Guard) cleanupLoop() {
 	ticker := time.NewTicker(2 * time.Minute)
 	defer ticker.Stop()
 
-	for range ticker.C {
-		g.mu.Lock()
-		now := time.Now()
-		// Clean replay cache entries older than 5 minutes
-		cutoff := now.Add(-5 * time.Minute)
-		for k, t := range g.replayCache {
-			if t.Before(cutoff) {
-				delete(g.replayCache, k)
+	for {
+		select {
+		case <-g.stopCh:
+			return
+		case <-ticker.C:
+			g.mu.Lock()
+			now := time.Now()
+			// Clean replay cache entries older than 5 minutes
+			cutoff := now.Add(-5 * time.Minute)
+			for k, t := range g.replayCache {
+				if t.Before(cutoff) {
+					delete(g.replayCache, k)
+				}
 			}
-		}
-		// Clean expired bans
-		for ip, until := range g.bannedIPs {
-			if now.After(until) {
-				delete(g.bannedIPs, ip)
+			// Clean expired bans
+			for ip, until := range g.bannedIPs {
+				if now.After(until) {
+					delete(g.bannedIPs, ip)
+				}
 			}
+			g.mu.Unlock()
 		}
-		g.mu.Unlock()
 	}
 }

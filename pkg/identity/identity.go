@@ -13,6 +13,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"time"
 
 	"golang.org/x/crypto/curve25519"
@@ -59,6 +60,7 @@ func IsHardwareLeakingAlias(alias string) bool {
 
 // Identity represents the sovereign cryptographic identity of a ZothNet node.
 type Identity struct {
+	mu          sync.RWMutex
 	Alias       string    `json:"alias"`
 	SignPubHex  string    `json:"sign_pub_hex"`  // Ed25519 public key (hex)
 	SignPrivHex string    `json:"sign_priv_hex"` // Ed25519 private key (hex)
@@ -138,20 +140,37 @@ func (id *Identity) Fingerprint() string {
 	return hex.EncodeToString(sum[:8])
 }
 
+// GetAlias returns the node's current alias in a thread-safe manner.
+func (id *Identity) GetAlias() string {
+	if id == nil {
+		return ""
+	}
+	id.mu.RLock()
+	defer id.mu.RUnlock()
+	return id.Alias
+}
+
 // SetAlias updates the identity's alias with OpSec validation and persists to disk.
 func (id *Identity) SetAlias(newAlias string) error {
 	trimmed := strings.TrimSpace(newAlias)
 	if trimmed == "" || IsHardwareLeakingAlias(trimmed) {
 		trimmed = GenerateStealthAlias(id.BoxPub)
 	}
+	id.mu.Lock()
 	id.Alias = trimmed
+	var data []byte
+	var err error
+	filePath := id.FilePath
+	if filePath != "" {
+		data, err = json.MarshalIndent(id, "", "  ")
+	}
+	id.mu.Unlock()
 
-	if id.FilePath != "" {
-		data, err := json.MarshalIndent(id, "", "  ")
-		if err != nil {
-			return err
-		}
-		return os.WriteFile(id.FilePath, data, 0600)
+	if err != nil {
+		return err
+	}
+	if filePath != "" {
+		return os.WriteFile(filePath, data, 0600)
 	}
 	return nil
 }
@@ -162,16 +181,25 @@ func (id *Identity) RotateStealthAlias() (string, error) {
 	_, _ = io.ReadFull(rand.Reader, randBytes[:])
 	idx := int(binary.BigEndian.Uint16(randBytes[0:2])) % len(stealthPrefixes)
 	suffix := hex.EncodeToString(randBytes[2:4])
-	id.Alias = fmt.Sprintf("%s-%s", stealthPrefixes[idx], strings.ToUpper(suffix))
+	newAlias := fmt.Sprintf("%s-%s", stealthPrefixes[idx], strings.ToUpper(suffix))
 
-	if id.FilePath != "" {
-		data, err := json.MarshalIndent(id, "", "  ")
-		if err != nil {
-			return id.Alias, err
-		}
-		_ = os.WriteFile(id.FilePath, data, 0600)
+	id.mu.Lock()
+	id.Alias = newAlias
+	var data []byte
+	var err error
+	filePath := id.FilePath
+	if filePath != "" {
+		data, err = json.MarshalIndent(id, "", "  ")
 	}
-	return id.Alias, nil
+	id.mu.Unlock()
+
+	if err != nil {
+		return newAlias, err
+	}
+	if filePath != "" {
+		_ = os.WriteFile(filePath, data, 0600)
+	}
+	return newAlias, nil
 }
 
 // LoadOrGenerate loads the identity from ~/.zothnet/identity.json, or creates one if absent.
@@ -226,7 +254,7 @@ func LoadOrGenerate(customPath string, alias string) (*Identity, error) {
 			orig := id.Alias
 			id.Alias = GenerateStealthAlias(id.BoxPub)
 			log.Printf("[ZothNet OpSec] Sanitized hardware-leaking alias '%s' -> '%s' in %s", orig, id.Alias, targetPath)
-			if savedData, err := json.MarshalIndent(id, "", "  "); err == nil {
+			if savedData, err := json.MarshalIndent(&id, "", "  "); err == nil {
 				_ = os.WriteFile(targetPath, savedData, 0600)
 			}
 		}
@@ -234,7 +262,7 @@ func LoadOrGenerate(customPath string, alias string) (*Identity, error) {
 		// If user explicitly passed a non-hardware alias via CLI/flag, apply it
 		if alias != "" && !IsHardwareLeakingAlias(alias) && alias != id.Alias {
 			id.Alias = alias
-			if savedData, err := json.MarshalIndent(id, "", "  "); err == nil {
+			if savedData, err := json.MarshalIndent(&id, "", "  "); err == nil {
 				_ = os.WriteFile(targetPath, savedData, 0600)
 			}
 		}

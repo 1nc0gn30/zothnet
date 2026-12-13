@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
 	"os"
 	"strings"
 	"time"
@@ -120,7 +121,7 @@ func (s *Server) handleRequest(out io.Writer, req *JSONRPCRequest) {
 			},
 			"serverInfo": map[string]interface{}{
 				"name":    "zothnet-mcp",
-				"version": "1.2.0",
+				"version": "1.3.0",
 			},
 		})
 
@@ -329,6 +330,49 @@ func (s *Server) getToolDefinitions() []ToolDefinition {
 				"required": []string{"cid"},
 			},
 		},
+		{
+			Name:        "zothnet_circuits",
+			Description: "Inspect active multi-hop Sphinx circuits, pinned entry guard, stream-isolated domains, cover-traffic chaff, and SOCKS5 proxy telemetry.",
+			InputSchema: map[string]interface{}{
+				"type":       "object",
+				"properties": map[string]interface{}{},
+			},
+		},
+		{
+			Name:        "zothnet_new_identity",
+			Description: "Atomically rotate ephemeral X25519 keys, tear down active circuits, and scrub per-domain isolation while preserving the pinned entry guard.",
+			InputSchema: map[string]interface{}{
+				"type":       "object",
+				"properties": map[string]interface{}{},
+			},
+		},
+		{
+			Name:        "zothnet_isolate_domain",
+			Description: "Bind a dedicated isolated Sphinx onion circuit to a target .zoth domain or hostname.",
+			InputSchema: map[string]interface{}{
+				"type": "object",
+				"properties": map[string]interface{}{
+					"domain": map[string]interface{}{
+						"type":        "string",
+						"description": "Domain or hostname to isolate (e.g. vault.zoth)",
+					},
+				},
+				"required": []string{"domain"},
+			},
+		},
+		{
+			Name:        "zothnet_circuit_config",
+			Description: "Update onion hop mode (standard-3hop|paranoid-5hop|lan-direct), security shield (standard|safer|safest), pluggable transport (chacha-obfs4|tls-1.3-mimic|quic-noise|direct-udp), or cover-traffic chaff (off|low|stealth|max).",
+			InputSchema: map[string]interface{}{
+				"type": "object",
+				"properties": map[string]interface{}{
+					"hop_mode":        map[string]interface{}{"type": "string"},
+					"security_shield": map[string]interface{}{"type": "string"},
+					"transport":       map[string]interface{}{"type": "string"},
+					"chaff_level":     map[string]interface{}{"type": "string"},
+				},
+			},
+		},
 	}
 }
 
@@ -364,52 +408,52 @@ func (s *Server) executeTool(name string, args map[string]interface{}) ToolResul
 	case "zothnet_send_message":
 		to, _ := args["to"].(string)
 		payload, _ := args["payload"].(string)
-		data, _ := json.Marshal(map[string]string{"to": to, "payload": payload})
+		data, _ := json.Marshal(map[string]string{"dest_id": to, "message": payload})
 		resp, err := s.client.Post(s.daemonURL+"/api/send", "application/json", bytes.NewReader(data))
 		if err != nil {
 			return ToolResult{Content: []ToolResultContent{{Type: "text", Text: "Failed to send message: " + err.Error()}}, IsError: true}
 		}
 		defer resp.Body.Close()
 		body, _ := io.ReadAll(resp.Body)
-		return ToolResult{Content: []ToolResultContent{{Type: "text", Text: string(body)}}}
+		return ToolResult{Content: []ToolResultContent{{Type: "text", Text: string(body)}}, IsError: resp.StatusCode >= 400}
 
 	case "zothnet_gossip_publish":
 		topic, _ := args["topic"].(string)
 		msg, _ := args["message"].(string)
 		data, _ := json.Marshal(map[string]string{"topic": topic, "message": msg})
-		resp, err := s.client.Post(s.daemonURL+"/api/topics/publish", "application/json", bytes.NewReader(data))
+		resp, err := s.client.Post(s.daemonURL+"/api/topics", "application/json", bytes.NewReader(data))
 		if err != nil {
 			return ToolResult{Content: []ToolResultContent{{Type: "text", Text: "Failed to publish topic: " + err.Error()}}, IsError: true}
 		}
 		defer resp.Body.Close()
 		body, _ := io.ReadAll(resp.Body)
-		return ToolResult{Content: []ToolResultContent{{Type: "text", Text: string(body)}}}
+		return ToolResult{Content: []ToolResultContent{{Type: "text", Text: string(body)}}, IsError: resp.StatusCode >= 400}
 
 	case "zothnet_vaelor_balance":
 		account, _ := args["account"].(string)
-		url := s.daemonURL + "/api/ledger/account"
+		endpoint := s.daemonURL + "/api/ledger/account"
 		if account != "" {
-			url += "?id=" + account
+			endpoint += "?id=" + url.QueryEscape(account)
 		}
-		resp, err := s.client.Get(url)
+		resp, err := s.client.Get(endpoint)
 		if err != nil {
 			return ToolResult{Content: []ToolResultContent{{Type: "text", Text: "Failed to query ledger: " + err.Error()}}, IsError: true}
 		}
 		defer resp.Body.Close()
 		body, _ := io.ReadAll(resp.Body)
-		return ToolResult{Content: []ToolResultContent{{Type: "text", Text: string(body)}}}
+		return ToolResult{Content: []ToolResultContent{{Type: "text", Text: string(body)}}, IsError: resp.StatusCode >= 400}
 
 	case "zothnet_vaelor_transfer":
 		to, _ := args["to"].(string)
 		amount, _ := args["amount"].(float64)
-		data, _ := json.Marshal(map[string]interface{}{"to": to, "amount": uint64(amount)})
+		data, _ := json.Marshal(map[string]interface{}{"recipient": to, "amount": amount})
 		resp, err := s.client.Post(s.daemonURL+"/api/ledger/send", "application/json", bytes.NewReader(data))
 		if err != nil {
 			return ToolResult{Content: []ToolResultContent{{Type: "text", Text: "Failed to send VLR: " + err.Error()}}, IsError: true}
 		}
 		defer resp.Body.Close()
 		body, _ := io.ReadAll(resp.Body)
-		return ToolResult{Content: []ToolResultContent{{Type: "text", Text: string(body)}}}
+		return ToolResult{Content: []ToolResultContent{{Type: "text", Text: string(body)}}, IsError: resp.StatusCode >= 400}
 
 	case "zothnet_vaelor_faucet":
 		resp, err := s.client.Post(s.daemonURL+"/api/ledger/faucet", "application/json", strings.NewReader("{}"))
@@ -418,29 +462,29 @@ func (s *Server) executeTool(name string, args map[string]interface{}) ToolResul
 		}
 		defer resp.Body.Close()
 		body, _ := io.ReadAll(resp.Body)
-		return ToolResult{Content: []ToolResultContent{{Type: "text", Text: string(body)}}}
+		return ToolResult{Content: []ToolResultContent{{Type: "text", Text: string(body)}}, IsError: resp.StatusCode >= 400}
 
 	case "zothnet_zns_resolve":
 		domain, _ := args["domain"].(string)
-		resp, err := s.client.Get(s.daemonURL + "/api/names/resolve?domain=" + domain)
+		resp, err := s.client.Get(s.daemonURL + "/api/resolve?domain=" + url.QueryEscape(domain))
 		if err != nil {
 			return ToolResult{Content: []ToolResultContent{{Type: "text", Text: "Failed to resolve domain: " + err.Error()}}, IsError: true}
 		}
 		defer resp.Body.Close()
 		body, _ := io.ReadAll(resp.Body)
-		return ToolResult{Content: []ToolResultContent{{Type: "text", Text: string(body)}}}
+		return ToolResult{Content: []ToolResultContent{{Type: "text", Text: string(body)}}, IsError: resp.StatusCode >= 400}
 
 	case "zothnet_zns_register":
 		domain, _ := args["domain"].(string)
 		dest, _ := args["destination"].(string)
-		data, _ := json.Marshal(map[string]string{"domain": domain, "destination": dest})
-		resp, err := s.client.Post(s.daemonURL+"/api/names/register", "application/json", bytes.NewReader(data))
+		data, _ := json.Marshal(map[string]string{"domain": domain, "target_route": dest})
+		resp, err := s.client.Post(s.daemonURL+"/api/names", "application/json", bytes.NewReader(data))
 		if err != nil {
 			return ToolResult{Content: []ToolResultContent{{Type: "text", Text: "Failed to register domain: " + err.Error()}}, IsError: true}
 		}
 		defer resp.Body.Close()
 		body, _ := io.ReadAll(resp.Body)
-		return ToolResult{Content: []ToolResultContent{{Type: "text", Text: string(body)}}}
+		return ToolResult{Content: []ToolResultContent{{Type: "text", Text: string(body)}}, IsError: resp.StatusCode >= 400}
 
 	case "zothnet_cas_publish":
 		content, _ := args["content"].(string)
@@ -448,24 +492,63 @@ func (s *Server) executeTool(name string, args map[string]interface{}) ToolResul
 		if filename == "" {
 			filename = "data.bin"
 		}
-		data, _ := json.Marshal(map[string]string{"filename": filename, "content": content})
-		resp, err := s.client.Post(s.daemonURL+"/api/blocks/publish", "application/json", bytes.NewReader(data))
+		endpoint := s.daemonURL + "/api/blocks/publish?name=" + url.QueryEscape(filename)
+		resp, err := s.client.Post(endpoint, "application/octet-stream", strings.NewReader(content))
 		if err != nil {
 			return ToolResult{Content: []ToolResultContent{{Type: "text", Text: "Failed to publish CAS blocks: " + err.Error()}}, IsError: true}
 		}
 		defer resp.Body.Close()
 		body, _ := io.ReadAll(resp.Body)
-		return ToolResult{Content: []ToolResultContent{{Type: "text", Text: string(body)}}}
+		return ToolResult{Content: []ToolResultContent{{Type: "text", Text: string(body)}}, IsError: resp.StatusCode >= 400}
 
 	case "zothnet_cas_fetch":
 		cid, _ := args["cid"].(string)
-		resp, err := s.client.Get(s.daemonURL + "/api/blocks/swarm/fetch?cid=" + cid)
+		resp, err := s.client.Get(s.daemonURL + "/api/blocks/swarm/fetch?root=" + url.QueryEscape(cid))
 		if err != nil {
 			return ToolResult{Content: []ToolResultContent{{Type: "text", Text: "Failed to fetch CAS blocks: " + err.Error()}}, IsError: true}
 		}
 		defer resp.Body.Close()
 		body, _ := io.ReadAll(resp.Body)
-		return ToolResult{Content: []ToolResultContent{{Type: "text", Text: string(body)}}}
+		return ToolResult{Content: []ToolResultContent{{Type: "text", Text: string(body)}}, IsError: resp.StatusCode >= 400}
+
+	case "zothnet_circuits":
+		resp, err := s.client.Get(s.daemonURL + "/api/circuits")
+		if err != nil {
+			return ToolResult{Content: []ToolResultContent{{Type: "text", Text: "Failed to query circuits: " + err.Error()}}, IsError: true}
+		}
+		defer resp.Body.Close()
+		body, _ := io.ReadAll(resp.Body)
+		return ToolResult{Content: []ToolResultContent{{Type: "text", Text: string(body)}}, IsError: resp.StatusCode >= 400}
+
+	case "zothnet_new_identity":
+		resp, err := s.client.Post(s.daemonURL+"/api/circuits/new-identity", "application/json", strings.NewReader("{}"))
+		if err != nil {
+			return ToolResult{Content: []ToolResultContent{{Type: "text", Text: "Failed to rotate identity: " + err.Error()}}, IsError: true}
+		}
+		defer resp.Body.Close()
+		body, _ := io.ReadAll(resp.Body)
+		return ToolResult{Content: []ToolResultContent{{Type: "text", Text: string(body)}}, IsError: resp.StatusCode >= 400}
+
+	case "zothnet_isolate_domain":
+		domain, _ := args["domain"].(string)
+		data, _ := json.Marshal(map[string]string{"domain": domain})
+		resp, err := s.client.Post(s.daemonURL+"/api/circuits/isolate", "application/json", bytes.NewReader(data))
+		if err != nil {
+			return ToolResult{Content: []ToolResultContent{{Type: "text", Text: "Failed to isolate domain: " + err.Error()}}, IsError: true}
+		}
+		defer resp.Body.Close()
+		body, _ := io.ReadAll(resp.Body)
+		return ToolResult{Content: []ToolResultContent{{Type: "text", Text: string(body)}}, IsError: resp.StatusCode >= 400}
+
+	case "zothnet_circuit_config":
+		data, _ := json.Marshal(args)
+		resp, err := s.client.Post(s.daemonURL+"/api/circuits/config", "application/json", bytes.NewReader(data))
+		if err != nil {
+			return ToolResult{Content: []ToolResultContent{{Type: "text", Text: "Failed to update circuit config: " + err.Error()}}, IsError: true}
+		}
+		defer resp.Body.Close()
+		body, _ := io.ReadAll(resp.Body)
+		return ToolResult{Content: []ToolResultContent{{Type: "text", Text: string(body)}}, IsError: resp.StatusCode >= 400}
 
 	default:
 		return ToolResult{Content: []ToolResultContent{{Type: "text", Text: fmt.Sprintf("Unknown tool: %s", name)}}, IsError: true}

@@ -322,3 +322,35 @@ func TestCircuitsAPIEndpoints(t *testing.T) {
 		t.Fatalf("expected 403 on evil-origin POST /api/circuits/new-identity, got %d", evilRR.Code)
 	}
 }
+
+func TestRateLimiterIgnoresSpoofedXFF(t *testing.T) {
+	lim := NewIPRateLimiter(1.0, 1.0)
+	handler := RateLimitMiddleware(lim, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusOK)
+	}))
+
+	req1 := httptest.NewRequest(http.MethodGet, "/api/status", nil)
+	req1.RemoteAddr = "127.0.0.1:41001"
+	req1.Header.Set("X-Forwarded-For", "1.2.3.4")
+	rr1 := httptest.NewRecorder()
+	handler.ServeHTTP(rr1, req1)
+	if rr1.Code != http.StatusOK {
+		t.Fatalf("first request expected 200, got %d", rr1.Code)
+	}
+
+	req2 := httptest.NewRequest(http.MethodGet, "/api/status", nil)
+	req2.RemoteAddr = "127.0.0.1:41002"
+	req2.Header.Set("X-Forwarded-For", "5.6.7.8")
+	rr2 := httptest.NewRecorder()
+	handler.ServeHTTP(rr2, req2)
+	if rr2.Code != http.StatusTooManyRequests {
+		t.Fatalf("spoofed X-Forwarded-For must not bypass loopback rate limit, got %d", rr2.Code)
+	}
+}
+
+func TestSanitizeDispositionFilename(t *testing.T) {
+	got := sanitizeDispositionFilename("../../evil\"\r\nX-Injected: 1.txt")
+	if strings.ContainsAny(got, "\"\r\n/\\") {
+		t.Fatalf("unsafe characters leaked into Content-Disposition filename: %q", got)
+	}
+}

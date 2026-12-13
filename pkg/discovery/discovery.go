@@ -73,7 +73,7 @@ func (b *Broadcaster) loop() {
 }
 
 func (b *Broadcaster) broadcastOnce() {
-	beaconPacket, err := onion.EncodeBeacon(b.id.BoxPub, uint16(b.port), b.id.Alias)
+	beaconPacket, err := onion.EncodeBeacon(b.id.BoxPub, uint16(b.port), b.id.GetAlias())
 	if err != nil {
 		return
 	}

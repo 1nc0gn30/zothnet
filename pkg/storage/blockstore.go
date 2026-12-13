@@ -186,21 +186,36 @@ func (bs *BlockStore) PutBlock(data []byte) (*Block, error) {
 	return &blk, nil
 }
 
+// isValidHex64 reports whether s is exactly 64 hexadecimal characters (SHA-256).
+// Enforcing strict hex prevents path traversal via crafted CID query params.
+func isValidHex64(s string) bool {
+	if len(s) != 64 {
+		return false
+	}
+	for i := 0; i < len(s); i++ {
+		c := s[i]
+		if !((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f')) {
+			return false
+		}
+	}
+	return true
+}
+
 // GetBlock retrieves block bytes by CID, verifying content hash integrity
 func (bs *BlockStore) GetBlock(cid string) ([]byte, *Block, error) {
-	cleanCID := strings.TrimSpace(cid)
+	cleanCID := strings.ToLower(strings.TrimSpace(cid))
 	if !strings.HasPrefix(cleanCID, "zoth:blk:") {
 		cleanCID = "zoth:blk:" + cleanCID
+	}
+
+	cleanHex := strings.TrimPrefix(cleanCID, "zoth:blk:")
+	if !isValidHex64(cleanHex) {
+		return nil, nil, ErrInvalidCID
 	}
 
 	bs.mu.RLock()
 	blk, indexed := bs.blockIndex[cleanCID]
 	bs.mu.RUnlock()
-
-	cleanHex := strings.TrimPrefix(cleanCID, "zoth:blk:")
-	if len(cleanHex) < 4 {
-		return nil, nil, ErrInvalidCID
-	}
 
 	shard := cleanHex[:2]
 	targetPath := filepath.Join(bs.blocksDir, shard, cleanCID)
@@ -252,8 +267,18 @@ func (bs *BlockStore) PutManifest(mf FileManifest) (*FileManifest, error) {
 		return nil, errors.New("manifest must contain at least one block CID")
 	}
 
+	computedRoot := ComputeManifestRootCID(mf.BlockCIDs)
 	if mf.RootCID == "" {
-		mf.RootCID = ComputeManifestRootCID(mf.BlockCIDs)
+		mf.RootCID = computedRoot
+	} else {
+		mf.RootCID = strings.ToLower(strings.TrimSpace(mf.RootCID))
+		if !strings.HasPrefix(mf.RootCID, "zoth:cid:") {
+			mf.RootCID = "zoth:cid:" + mf.RootCID
+		}
+		cleanHex := strings.TrimPrefix(mf.RootCID, "zoth:cid:")
+		if !isValidHex64(cleanHex) || mf.RootCID != computedRoot {
+			return nil, ErrInvalidCID
+		}
 	}
 	mf.TotalBlocks = len(mf.BlockCIDs)
 	if mf.CreatedAt.IsZero() {
@@ -282,9 +307,12 @@ func (bs *BlockStore) PutManifest(mf FileManifest) (*FileManifest, error) {
 
 // GetManifest retrieves a file manifest by its root CID
 func (bs *BlockStore) GetManifest(rootCID string) (*FileManifest, error) {
-	cleanRoot := strings.TrimSpace(rootCID)
+	cleanRoot := strings.ToLower(strings.TrimSpace(rootCID))
 	if !strings.HasPrefix(cleanRoot, "zoth:cid:") {
 		cleanRoot = "zoth:cid:" + cleanRoot
+	}
+	if !isValidHex64(strings.TrimPrefix(cleanRoot, "zoth:cid:")) {
+		return nil, ErrInvalidCID
 	}
 
 	bs.mu.RLock()

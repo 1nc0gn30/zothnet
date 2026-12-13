@@ -398,11 +398,22 @@ func (m *Manager) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	fullPath := filepath.Join(m.baseDir, slug, relPath)
+	appRoot, err := filepath.Abs(filepath.Join(m.baseDir, slug))
+	if err != nil {
+		http.Error(w, "Access denied", http.StatusForbidden)
+		return
+	}
+	fullPath, err := filepath.Abs(filepath.Join(appRoot, relPath))
+	if err != nil || (fullPath != appRoot && !strings.HasPrefix(fullPath, appRoot+string(os.PathSeparator))) {
+		http.Error(w, "Access denied", http.StatusForbidden)
+		return
+	}
 
 	w.Header().Set("X-Content-Type-Options", "nosniff")
 	w.Header().Set("Referrer-Policy", "no-referrer")
-	w.Header().Set("Content-Security-Policy", "default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:;")
+	if w.Header().Get("Content-Security-Policy") == "" {
+		w.Header().Set("Content-Security-Policy", "default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; frame-ancestors 'self' http://127.0.0.1:* http://localhost:*")
+	}
 
 	http.ServeFile(w, r, fullPath)
 }

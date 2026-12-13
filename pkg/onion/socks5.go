@@ -66,6 +66,7 @@ type SOCKS5Proxy struct {
 	mu       sync.Mutex
 	listener net.Listener
 	running  bool
+	conns    map[net.Conn]struct{}
 	wg       sync.WaitGroup
 
 	activeStreams   atomic.Int64
@@ -97,6 +98,7 @@ func NewSOCKS5Proxy(opts SOCKS5ProxyOptions) (*SOCKS5Proxy, error) {
 		zothGatewayAddr: opts.ZothGatewayAddr,
 		dialTimeout:     opts.DialTimeout,
 		dialFunc:        opts.DialFunc,
+		conns:           make(map[net.Conn]struct{}),
 	}, nil
 }
 
@@ -128,7 +130,7 @@ func (p *SOCKS5Proxy) Addr() string {
 	return p.listenAddr
 }
 
-// Stop closes the SOCKS5 listener and waits for active accept loop exit.
+// Stop closes the SOCKS5 listener and all active stream tunnels cleanly.
 func (p *SOCKS5Proxy) Stop() error {
 	p.mu.Lock()
 	if !p.running {
@@ -138,14 +140,37 @@ func (p *SOCKS5Proxy) Stop() error {
 	p.running = false
 	ln := p.listener
 	p.listener = nil
+	active := make([]net.Conn, 0, len(p.conns))
+	for c := range p.conns {
+		active = append(active, c)
+	}
 	p.mu.Unlock()
 
 	var err error
 	if ln != nil {
 		err = ln.Close()
 	}
+	for _, c := range active {
+		_ = c.Close()
+	}
 	p.wg.Wait()
 	return err
+}
+
+func (p *SOCKS5Proxy) trackConn(c net.Conn) bool {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if !p.running {
+		return false
+	}
+	p.conns[c] = struct{}{}
+	return true
+}
+
+func (p *SOCKS5Proxy) untrackConn(c net.Conn) {
+	p.mu.Lock()
+	delete(p.conns, c)
+	p.mu.Unlock()
 }
 
 // Stats returns live proxy telemetry.
@@ -188,7 +213,14 @@ func (p *SOCKS5Proxy) acceptLoop(ln net.Listener) {
 }
 
 func (p *SOCKS5Proxy) handleConn(conn net.Conn) {
-	defer conn.Close()
+	if !p.trackConn(conn) {
+		_ = conn.Close()
+		return
+	}
+	defer func() {
+		p.untrackConn(conn)
+		_ = conn.Close()
+	}()
 	_ = conn.SetDeadline(time.Now().Add(15 * time.Second))
 
 	// 1. RFC 1928 Greeting: [VER, NMETHODS, METHODS...]
@@ -245,11 +277,20 @@ func (p *SOCKS5Proxy) handleConn(conn net.Conn) {
 		if _, err := io.ReadFull(conn, lenBuf); err != nil {
 			return
 		}
-		domBuf := make([]byte, int(lenBuf[0]))
+		domLen := int(lenBuf[0])
+		if domLen == 0 {
+			writeSocks5Reply(conn, socks5RepHostUnreach, nil)
+			return
+		}
+		domBuf := make([]byte, domLen)
 		if _, err := io.ReadFull(conn, domBuf); err != nil {
 			return
 		}
-		targetHost = strings.ToLower(strings.TrimSpace(string(domBuf)))
+		targetHost = strings.TrimRight(strings.ToLower(strings.TrimSpace(string(domBuf))), ".")
+		if targetHost == "" {
+			writeSocks5Reply(conn, socks5RepHostUnreach, nil)
+			return
+		}
 	case socks5AtypIPv6:
 		addr := make([]byte, 16)
 		if _, err := io.ReadFull(conn, addr); err != nil {
@@ -267,8 +308,12 @@ func (p *SOCKS5Proxy) handleConn(conn net.Conn) {
 	}
 	targetPort := binary.BigEndian.Uint16(portBuf)
 
-	// 3. DNS Leak Guard: block direct clearnet DNS (port 53) and .local/.lan leaks
-	if targetPort == 53 || targetPort == 5353 || strings.HasSuffix(targetHost, ".local") {
+	// 3. DNS Leak Guard: block direct clearnet DNS/mDNS/DoT ports (53, 5353, 853)
+	// and local-only mDNS/LAN suffixes so host resolvers never leak.
+	if targetPort == 53 || targetPort == 5353 || targetPort == 853 ||
+		strings.HasSuffix(targetHost, ".local") ||
+		strings.HasSuffix(targetHost, ".lan") ||
+		strings.HasSuffix(targetHost, ".home.arpa") {
 		p.blockedDNSLeaks.Add(1)
 		writeSocks5Reply(conn, socks5RepNotAllowed, nil)
 		return
@@ -308,7 +353,14 @@ func (p *SOCKS5Proxy) handleConn(conn net.Conn) {
 		writeSocks5Reply(conn, socks5RepConnRefused, nil)
 		return
 	}
-	defer upstream.Close()
+	if !p.trackConn(upstream) {
+		_ = upstream.Close()
+		return
+	}
+	defer func() {
+		p.untrackConn(upstream)
+		_ = upstream.Close()
+	}()
 
 	// Clear handshake deadline for active stream relay
 	_ = conn.SetDeadline(time.Time{})

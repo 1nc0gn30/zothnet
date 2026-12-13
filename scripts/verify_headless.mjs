@@ -14,11 +14,16 @@
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
+const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
+const REPO_ROOT = path.resolve(SCRIPT_DIR, '..');
 const TARGET_URL = process.env.ZOTHNET_URL || 'http://127.0.0.1:9900/';
-const CDP_PORT = 9225;
+const CDP_PORT = Number(process.env.CDP_PORT || 9225);
 const USER_DATA_DIR = `/tmp/zothnet-verify-${Date.now()}`;
-const SCREENSHOT_DIR = path.resolve('~/NullAITech/zothnet/verification_shots');
+const SCREENSHOT_DIR = process.env.VERIFY_SHOTS_DIR
+  ? path.resolve(process.env.VERIFY_SHOTS_DIR)
+  : path.join(REPO_ROOT, 'verification_shots');
 
 if (!fs.existsSync(SCREENSHOT_DIR)) {
   fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
@@ -675,7 +680,9 @@ async function run() {
     console.log(`Screenshots Captured: ${results.screenshots.length}`);
     console.log(`Overall Verification Passed: ${results.allPassed ? '✅ YES (PASS)' : '❌ NO (FAIL)'}`);
 
-    const reportPath = path.resolve('~/NullAITech/zothnet/verification_report.json');
+    const reportPath = process.env.VERIFY_REPORT_PATH
+      ? path.resolve(process.env.VERIFY_REPORT_PATH)
+      : path.join(REPO_ROOT, 'verification_report.json');
     fs.writeFileSync(reportPath, JSON.stringify(results, null, 2), 'utf-8');
     console.log(`Report written to ${reportPath}`);
 

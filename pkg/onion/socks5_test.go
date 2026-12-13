@@ -169,3 +169,111 @@ func TestSOCKS5ZothResolutionIsolationAndDNSLeakGuard(t *testing.T) {
 		t.Fatalf("expected at least %d relayed bytes, got %d", len(payload)*2, stats.BytesRelayed)
 	}
 }
+
+func TestSOCKS5TrailingDotDoTAndCleanStop(t *testing.T) {
+	gwLn, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatalf("failed to start mock gateway: %v", err)
+	}
+	defer gwLn.Close()
+
+	// Hold gateway connections open so Stop() must actively tear down live tunnels
+	go func() {
+		for {
+			c, err := gwLn.Accept()
+			if err != nil {
+				return
+			}
+			go func(conn net.Conn) {
+				defer conn.Close()
+				_, _ = io.Copy(io.Discard, conn)
+			}(c)
+		}
+	}()
+
+	cm := NewCircuitManager(CircuitManagerOptions{
+		LocalNodeID: "zoth:socks5-sec",
+		LocalAlias:  "Socks-Sec",
+	})
+	defer cm.Close()
+
+	proxy, err := NewSOCKS5Proxy(SOCKS5ProxyOptions{
+		ListenAddr:      "127.0.0.1:0",
+		Circuits:        cm,
+		ZothGatewayAddr: gwLn.Addr().String(),
+		Resolver: ZothResolverFunc(func(domain string) (string, bool) {
+			if domain == "vault.zoth" {
+				return "zoth://zoth-vault", true
+			}
+			return "", false
+		}),
+	})
+	if err != nil {
+		t.Fatalf("NewSOCKS5Proxy failed: %v", err)
+	}
+	if err := proxy.Start(); err != nil {
+		t.Fatalf("proxy.Start failed: %v", err)
+	}
+
+	dialDomain := func(domain string, port uint16) (net.Conn, byte) {
+		t.Helper()
+		c, err := net.DialTimeout("tcp", proxy.Addr(), 2*time.Second)
+		if err != nil {
+			t.Fatalf("dial socks5 failed: %v", err)
+		}
+		_, _ = c.Write([]byte{0x05, 0x01, 0x00})
+		g := make([]byte, 2)
+		if _, err := io.ReadFull(c, g); err != nil {
+			t.Fatalf("greeting read failed: %v", err)
+		}
+		req := make([]byte, 0, 7+len(domain))
+		req = append(req, 0x05, 0x01, 0x00, 0x03, byte(len(domain)))
+		req = append(req, []byte(domain)...)
+		var pb [2]byte
+		binary.BigEndian.PutUint16(pb[:], port)
+		req = append(req, pb[:]...)
+		_, _ = c.Write(req)
+		rep := make([]byte, 10)
+		if _, err := io.ReadFull(c, rep); err != nil {
+			t.Fatalf("reply read failed: %v", err)
+		}
+		return c, rep[1]
+	}
+
+	// Trailing-dot .local. and DoT port 853 must be blocked
+	c1, r1 := dialDomain("printer.local.", 80)
+	c1.Close()
+	if r1 != socks5RepNotAllowed {
+		t.Fatalf("expected trailing-dot .local. blocked (0x02), got 0x%02x", r1)
+	}
+	c2, r2 := dialDomain("router.lan", 80)
+	c2.Close()
+	if r2 != socks5RepNotAllowed {
+		t.Fatalf("expected .lan blocked (0x02), got 0x%02x", r2)
+	}
+	c3, r3 := dialDomain("dns.quad9.net", 853)
+	c3.Close()
+	if r3 != socks5RepNotAllowed {
+		t.Fatalf("expected DoT port 853 blocked (0x02), got 0x%02x", r3)
+	}
+
+	// Trailing-dot vault.zoth. must resolve via ZNS (not leak to OS DNS)
+	liveConn, r4 := dialDomain("vault.zoth.", 80)
+	if r4 != socks5RepSucceeded {
+		liveConn.Close()
+		t.Fatalf("expected trailing-dot vault.zoth. to succeed via ZNS, got 0x%02x", r4)
+	}
+	defer liveConn.Close()
+
+	// Stop() must terminate active tunnels cleanly without hanging
+	done := make(chan error, 1)
+	go func() { done <- proxy.Stop() }()
+	select {
+	case err := <-done:
+		if err != nil {
+			t.Fatalf("proxy.Stop returned error: %v", err)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatalf("proxy.Stop hung while an active stream was open")
+	}
+}

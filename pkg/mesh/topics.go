@@ -9,6 +9,7 @@ import (
 	"sort"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/1nc0gn30/zothnet/pkg/onion"
@@ -119,10 +120,11 @@ func (te *TopicEngine) Publish(topic string, payload []byte) error {
 	}
 
 	nowNano := time.Now().UnixNano()
+	alias := te.node.ID.GetAlias()
 	frame, err := onion.EncodeTopicMessage(
 		te.node.ID.SignPriv,
 		te.node.ID.BoxPub,
-		te.node.ID.Alias,
+		alias,
 		cleanTopic,
 		nowNano,
 		payload,
@@ -143,7 +145,7 @@ func (te *TopicEngine) Publish(topic string, payload []byte) error {
 		ID:          hex.EncodeToString(parsed.MessageID[:]),
 		Topic:       cleanTopic,
 		SenderID:    te.node.ID.NodeID(),
-		SenderAlias: te.node.ID.Alias,
+		SenderAlias: alias,
 		SignPubHex:  te.node.ID.SignPubHex,
 		BoxPubHex:   te.node.ID.BoxPubHex,
 		Timestamp:   time.Unix(0, nowNano),
@@ -282,10 +284,10 @@ func (te *TopicEngine) broadcastFrame(frame onion.RawPacket, excludeAddr *net.UD
 		_, err := te.node.conn.WriteToUDP(frame[:], peer.RemoteAddr)
 		if err == nil {
 			sentCount++
-			te.node.Stats.PacketsSent++
-			te.node.Stats.BytesSent += onion.PacketSize
+			atomic.AddUint64(&te.node.Stats.PacketsSent, 1)
+			atomic.AddUint64(&te.node.Stats.BytesSent, onion.PacketSize)
 			if excludeAddr != nil {
-				te.node.Stats.PacketsRelayed++
+				atomic.AddUint64(&te.node.Stats.PacketsRelayed, 1)
 			}
 		}
 	}

@@ -201,3 +201,24 @@ func TestBlockStore_PersistenceWarmIndex(t *testing.T) {
 		t.Errorf("expected 1 total block, got %v", stats["total_blocks"])
 	}
 }
+
+func TestBlockStore_PathTraversalRejection(t *testing.T) {
+	bs, err := NewBlockStore(t.TempDir())
+	if err != nil {
+		t.Fatalf("NewBlockStore failed: %v", err)
+	}
+
+	if _, _, err := bs.GetBlock("zoth:blk:../../../../etc/passwd"); err != ErrInvalidCID {
+		t.Fatalf("expected ErrInvalidCID for traversal GetBlock, got %v", err)
+	}
+	if _, err := bs.GetManifest("zoth:cid:../../evil"); err != ErrInvalidCID {
+		t.Fatalf("expected ErrInvalidCID for traversal GetManifest, got %v", err)
+	}
+	if _, err := bs.PutManifest(FileManifest{
+		RootCID:   "zoth:cid:../../evil",
+		FileName:  "evil.txt",
+		BlockCIDs: []string{"zoth:blk:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},
+	}); err != ErrInvalidCID {
+		t.Fatalf("expected ErrInvalidCID for traversal PutManifest, got %v", err)
+	}
+}

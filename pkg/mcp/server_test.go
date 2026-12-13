@@ -3,6 +3,8 @@ package mcp
 import (
 	"bytes"
 	"encoding/json"
+	"net/http"
+	"net/http/httptest"
 	"strings"
 	"testing"
 
@@ -10,7 +12,7 @@ import (
 )
 
 func TestMCPServer_InitializeAndToolsList(t *testing.T) {
-	id, err := identity.LoadOrGenerate("", "TestAgent")
+	id, err := identity.Generate("TestAgent")
 	if err != nil {
 		t.Fatalf("failed to create identity: %v", err)
 	}
@@ -72,7 +74,7 @@ func TestMCPServer_InitializeAndToolsList(t *testing.T) {
 }
 
 func TestMCPServer_ExecuteToolOfflineFallback(t *testing.T) {
-	id, err := identity.LoadOrGenerate("", "FallbackNode")
+	id, err := identity.Generate("FallbackNode")
 	if err != nil {
 		t.Fatalf("failed to create identity: %v", err)
 	}
@@ -102,5 +104,57 @@ func TestMCPServer_ExecuteToolOfflineFallback(t *testing.T) {
 	text := firstContent["text"].(string)
 	if !strings.Contains(text, "FallbackNode") && !strings.Contains(text, "Daemon Offline") {
 		t.Errorf("expected fallback text with node alias, got: %s", text)
+	}
+}
+
+func TestMCPServer_OnionAndCoreToolsRoutes(t *testing.T) {
+	id, err := identity.Generate("MCPOperator")
+	if err != nil {
+		t.Fatalf("failed to generate identity: %v", err)
+	}
+
+	hitPaths := make(map[string]string)
+	mock := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		hitPaths[r.Method+" "+r.URL.Path] = r.URL.RawQuery
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"ok":true}`))
+	}))
+	defer mock.Close()
+
+	srv := NewServer(id, mock.URL)
+	reqs := strings.Join([]string{
+		`{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"zothnet_peers","arguments":{}}}`,
+		`{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"zothnet_gossip_publish","arguments":{"topic":"dev","message":"hello"}}}`,
+		`{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"zothnet_zns_resolve","arguments":{"domain":"vault.zoth"}}}`,
+		`{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"zothnet_zns_register","arguments":{"domain":"agent.zoth","destination":"zoth://radar"}}}`,
+		`{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"zothnet_cas_publish","arguments":{"filename":"note.txt","content":"abc"}}}`,
+		`{"jsonrpc":"2.0","id":6,"method":"tools/call","params":{"name":"zothnet_cas_fetch","arguments":{"cid":"zoth:cid:abc"}}}`,
+		`{"jsonrpc":"2.0","id":7,"method":"tools/call","params":{"name":"zothnet_circuits","arguments":{}}}`,
+		`{"jsonrpc":"2.0","id":8,"method":"tools/call","params":{"name":"zothnet_isolate_domain","arguments":{"domain":"vault.zoth"}}}`,
+		`{"jsonrpc":"2.0","id":9,"method":"tools/call","params":{"name":"zothnet_circuit_config","arguments":{"hop_mode":"5hop"}}}`,
+		`{"jsonrpc":"2.0","id":10,"method":"tools/call","params":{"name":"zothnet_new_identity","arguments":{}}}`,
+	}, "\n") + "\n"
+
+	var out bytes.Buffer
+	if err := srv.RunWithIO(strings.NewReader(reqs), &out); err != nil {
+		t.Fatalf("RunWithIO failed: %v", err)
+	}
+
+	expectedRoutes := []string{
+		"GET /api/peers",
+		"POST /api/topics",
+		"GET /api/resolve",
+		"POST /api/names",
+		"POST /api/blocks/publish",
+		"GET /api/blocks/swarm/fetch",
+		"GET /api/circuits",
+		"POST /api/circuits/isolate",
+		"POST /api/circuits/config",
+		"POST /api/circuits/new-identity",
+	}
+	for _, rt := range expectedRoutes {
+		if _, ok := hitPaths[rt]; !ok {
+			t.Errorf("expected MCP tool to call %s, observed: %v", rt, hitPaths)
+		}
 	}
 }

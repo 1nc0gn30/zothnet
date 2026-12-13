@@ -2,15 +2,14 @@
 
 ![ZothNet Hero Banner](docs/assets/images/zothnet_hero_banner.svg)
 
-# ZothNet — Sovereign Darknet Overlay Mesh
+# ZothNet v1.3.0 — Sovereign Darknet Overlay Mesh & Multi-Circuit Sphinx Mixnet
 
-> **Autonomous, Zero-DNS, Cryptographically Sovereign P2P Mesh with Sphinx 1,280B Onion Routing & Feeless Vaelor L1 DAG**
+> **Zero-DNS, zero-cloud Go mesh daemon with 3-hop/5-hop Sphinx 1,280B onion routing, pinned entry guards, per-domain stream isolation, pluggable transports, adaptive cover-traffic chaff, RFC 1928 SOCKS5 onion proxy, feeless Vaelor L1 DAG, and 11 sandboxed ZothApps.**
 
-[![Live Web Hub](https://img.shields.io/badge/Web%20Hub-zothnet.nullai.tech-00FFA3?style=for-the-badge&logo=google-chrome&logoColor=000)](https://zothnet.nullai.tech)
-[![Production Netlify](https://img.shields.io/badge/Production%20Mirror-zothnet--mesh.netlify.app-00E5FF?style=for-the-badge&logo=netlify&logoColor=000)](https://zothnet-mesh.netlify.app)
+[![Web Hub](https://img.shields.io/badge/Web%20Hub-zothnet.nullai.tech-00FFA3?style=for-the-badge&logo=google-chrome&logoColor=000)](https://zothnet.nullai.tech)
 [![ZML Studio](https://img.shields.io/badge/ZML%20Studio-Live%20IDE-FFD700?style=for-the-badge&logo=visual-studio-code&logoColor=000)](https://zothnet.nullai.tech/zml/)
-[![Android APK](https://img.shields.io/badge/Android%20APK-v1.2.2%20Signed-FFB800?style=for-the-badge&logo=android&logoColor=000)](https://zothnet.nullai.tech/downloads/zothnet-arm64.apk)
-[![Multi-Platform](https://img.shields.io/badge/Binaries-Linux%20%7C%20Win%20%7C%20macOS-7928CA?style=for-the-badge)](https://zothnet.nullai.tech/#downloads)
+[![Release](https://img.shields.io/badge/Version-v1.3.0-B8860B?style=for-the-badge)](https://zothnet.nullai.tech/#downloads)
+[![Multi-Platform](https://img.shields.io/badge/Binaries-Linux%20%7C%20Win%20%7C%20macOS%20%7C%20Android-7928CA?style=for-the-badge)](https://zothnet.nullai.tech/#downloads)
 [![License: MIT](https://img.shields.io/badge/License-MIT-38BDF8?style=for-the-badge)](LICENSE)
 [![Buy Us a Coffee](https://img.shields.io/badge/☕%20Support-Buy%20Us%20a%20Coffee-F59E0B?style=for-the-badge)](https://buy.stripe.com/3cIfZg27PdKo2D64Ocfw40X)
 
@@ -18,130 +17,9 @@
 
 ---
 
-## 🎬 Motion Edit Video Highlights
+## System Architecture
 
-Experience the core technological breakthroughs of ZothNet in full motion. Each highlight below features an inline preview and a link to the **mastered 60fps MP4 motion video with zero-dependency procedural audio synthesis** (−14 LUFS):
-
----
-
-### 1. Sphinx 3-Hop Onion Mixnet & 1,280B Constant Framing
-> *Eliminates metadata surveillance, packet-size correlation attacks, and DPI eavesdropping through 3-hop cryptographic peeling and constant WireGuard MTU padding.*
-
-<div align="center">
-
-![Highlight 1: Sphinx Mixnet](docs/assets/videos/highlight1_mixnet.gif)
-
-<p>
-  <a href="https://zothnet.nullai.tech/assets/videos/highlight1_mixnet.mp4"><b>▶ Watch 60fps MP4 (With Mastered Procedural Audio)</b></a> &nbsp;•&nbsp; 
-  <a href="https://zothnet.nullai.tech/assets/videos/highlight1_mixnet.mp4" download><b>📥 Download Video (468 KB)</b></a>
-</p>
-
-</div>
-
-| Parameter | Specification | Cryptographic Invariant |
-|---|---|---|
-| **Hop Architecture** | 3 Cryptographic Relays | `Origin ➔ Guard Node ➔ Mix Relay ➔ Exit Node ➔ Recipient` |
-| **Encryption Core** | ChaCha20-Poly1305 + Curve25519 | Layered symmetric payload wraps with ephemeral ECDH per hop |
-| **Wire MTU Framing** | **1,280 Bytes Constant** | Fixed IPv6 minimum MTU; zero packet-length DPI leakage |
-| **Forward Secrecy** | Per-Session Ephemeral Keys | Compromising relay $N$ reveals nothing about hop $N-1$ or $N+1$ |
-
----
-
-### 2. Vaelor Feeless L1 DAG Account Lattice (<18ms Finality)
-> *Asynchronous dual-state block lattice delivering sub-18 millisecond transaction settlement and permanent $0.00 gas fees with strict mathematical balance conservation.*
-
-<div align="center">
-
-![Highlight 2: Vaelor DAG](docs/assets/videos/highlight2_dag.gif)
-
-<p>
-  <a href="https://zothnet.nullai.tech/assets/videos/highlight2_dag.mp4"><b>▶ Watch 60fps MP4 (With Mastered Procedural Audio)</b></a> &nbsp;•&nbsp; 
-  <a href="https://zothnet.nullai.tech/assets/videos/highlight2_dag.mp4" download><b>📥 Download Video (286 KB)</b></a>
-</p>
-
-</div>
-
-| Metric | Measured Value | Guarantee |
-|---|---|---|
-| **Confirmation Finality** | **14.2 ms** (Sub-18ms average) | Instant local frontier confirmation across account lattice |
-| **Transaction Fees** | **$0.0000 Forever** | Zero commission fees, zero gas token speculation |
-| **Conservation Law** | $\sum \Delta B = 0$ | Cryptographically verified balance conservation ($\Delta B_{send} + \Delta B_{recv} = 0$) |
-| **Double-Spend Defense** | Ed25519 Frontier Monotonicity | Asynchronous linear block order per account ledger thread |
-
----
-
-### 3. ZML (Zoth Markup Language) Sovereign Reactive Engine
-> *Declarative, reactive markup language for building fully decentralized peer-to-peer web applications that compile client-side in 1.4ms with zero cloud or backend servers.*
-
-<div align="center">
-
-![Highlight 3: ZML Engine](docs/assets/videos/highlight3_zml.gif)
-
-<p>
-  <a href="https://zothnet.nullai.tech/assets/videos/highlight3_zml.mp4"><b>▶ Watch 60fps MP4 (With Mastered Procedural Audio)</b></a> &nbsp;•&nbsp; 
-  <a href="https://zothnet.nullai.tech/assets/videos/highlight3_zml.mp4" download><b>📥 Download Video (320 KB)</b></a> &nbsp;•&nbsp;
-  <a href="https://zothnet.nullai.tech/zml/"><b>🚀 Open Live ZML IDE Studio</b></a>
-</p>
-
-</div>
-
-| Capability | In-Browser Engine | Go CLI Native Compiler |
-|---|---|---|
-| **Compilation Speed** | **1.4 ms** AST compilation | Native Go `pkg/apps/zml.go` parser (`CompileZML()`) |
-| **Execution Sandbox** | Strict HTML5 `srcdoc` isolation | Sandboxed userspace runtime with Ed25519 signing bridge |
-| **Mesh Reactivity** | Bidirectional GossipSub binding | Automatically syncs `<state>` across peer nodes over `#topics` |
-| **Cloud Dependency** | **0% Zero-Cloud Required** | Works 100% offline, on local Wi-Fi mesh, or across air-gapped nodes |
-
----
-
-### 4. 3D Mixnet Topology & Kademlia $\alpha=3$ DHT Routing
-> *Interactive 3D Fibonacci sphere topology mapping live planetary mixnet nodes with 256-bit XOR metric routing and RFC 5389 STUN reflexive WAN hole punching.*
-
-<div align="center">
-
-![Highlight 4: 3D Globe & DHT](docs/assets/videos/highlight4_globe.gif)
-
-<p>
-  <a href="https://zothnet.nullai.tech/assets/videos/highlight4_globe.mp4"><b>▶ Watch 60fps MP4 (With Mastered Procedural Audio)</b></a> &nbsp;•&nbsp; 
-  <a href="https://zothnet.nullai.tech/assets/videos/highlight4_globe.mp4" download><b>📥 Download Video (709 KB)</b></a> &nbsp;•&nbsp;
-  <a href="https://zothnet.nullai.tech"><b>🌐 Launch Interactive 3D Globe</b></a>
-</p>
-
-</div>
-
-| Subsystem | Architecture | Metric |
-|---|---|---|
-| **DHT Table** | 256 XOR Buckets ($k=20$) | $O(\log n)$ lookup convergence via parallel $\alpha=3$ queries |
-| **NAT Traversal** | RFC 5389 STUN + NAT-PMP / UPnP | Reflexive WAN IP/port discovery on port `42069` (UDP) |
-| **Mixnet Arcs** | Cobe 5KB WebGL Fibonacci Sphere | Real-time intercontinental Sphinx flight-path visualizer |
-| **Local Discovery** | UDP Broadcast Beacon | Sub-100ms peer discovery across local LAN & mobile hotspots |
-
----
-
-### 5. ZothNet CLI Terminal Monitor & Braille Radar Telemetry
-> *60fps Unicode U+2800 2x4 sub-pixel Braille radar telemetry monitor with real-time DAG transaction stream and TrueColor terminal styling.*
-
-<div align="center">
-
-![Highlight 5: CLI Monitor](docs/assets/videos/highlight5_tui.gif)
-
-<p>
-  <a href="https://zothnet.nullai.tech/assets/videos/highlight5_tui.mp4"><b>▶ Watch 60fps MP4 (With Mastered Procedural Audio)</b></a> &nbsp;•&nbsp; 
-  <a href="https://zothnet.nullai.tech/assets/videos/highlight5_tui.mp4" download><b>📥 Download Video (358 KB)</b></a>
-</p>
-
-</div>
-
-| Command | Output Interface | Primary Feature |
-|---|---|---|
-| `zothnet monitor` | 60fps Braille Radar TUI | Live telemetry, peer table, WireGuard MTU status, and DAG height |
-| `zothnet status` | Unicode Rounded Box Card | Fast reflexive WAN check, connected peers, and routed packet bytes |
-| `zothnet apps compile` | Native ZML Compiler CLI | Compiles `.zml` markup into standalone zero-dependency HTML |
-| `zothnet id --json` | Cryptographic Passport | Ed25519 and Curve25519 identity export in standard JSON |
-
----
-
-## 🏛️ System Architecture Blueprint
+ZothNet compiles into a single Go binary (`cmd/zothnet`) backed by twelve focused packages (`pkg/*`) with an embedded web workstation (`http://127.0.0.1:9900`), optional hardened Electron/Chromium shell (`cmd/zothnet-browser`, `electron/`), optional loopback RFC 1928 SOCKS5 onion proxy (`--socks5`), and a stdio MCP JSON-RPC server (`zothnet mcp`).
 
 <div align="center">
 
@@ -151,77 +29,244 @@ Experience the core technological breakthroughs of ZothNet in full motion. Each 
 
 ```mermaid
 flowchart TD
-    subgraph Layer1["📱 Layer 1: Client & Application Runtime"]
-        CLI["ZothOS CLI / TUI<br/><code>zothnet run / id / monitor</code>"]
-        DASH["Embedded Web Dashboard<br/><code>http://127.0.0.1:9900</code>"]
-        APK["Android Native APK<br/>Foreground Service + WakeLock"]
-        ZML["ZML Sovereign Apps<br/><code>zoth://welcome, storefront, pub...</code>"]
+    subgraph Client["Layer 1: Local Surfaces (Loopback Only)"]
+        CLI["CLI & Braille TUI<br/>zothnet run | monitor | circuits | zns | ledger | cas"]
+        WEB["Embedded Web Workstation<br/>127.0.0.1:9900 (CSRF Gate + Dynamic Shield CSP)"]
+        SOCKS["RFC 1928 SOCKS5 Proxy<br/>--socks5 127.0.0.1:19281 (DNS-Leak Guard)"]
+        MCP["MCP JSON-RPC Stdio Server<br/>15 Agent Tools (zothnet mcp)"]
     end
 
-    subgraph Layer2["⚙️ Layer 2: Protocol Services"]
-        ZNS["🏷️ ZNS Sovereign Names<br/><code>.zoth</code> Domain Registrar"]
-        VAELOR["◈ Vaelor L1 DAG<br/>Feeless Account Lattice (<18ms)"]
-        CAS["💾 CAS Swarm Engine<br/>1,200B Chunks · Merkle CIDs · Parallel (c=6)"]
-        AUTH["🔑 Ambient Device Auth<br/>Ed25519 Zero-Password Passport"]
+    subgraph Onion["Layer 2: Multi-Circuit Sphinx Mixnet (pkg/onion)"]
+        CKT["CircuitManager<br/>3-Hop / 5-Hop / Direct · Pinned Entry Guard (60d)"]
+        ISO["Per-Domain Stream Isolation<br/>Dedicated Circuit + Ephemeral X25519 per Host"]
+        PT["Pluggable Transports<br/>ChaCha-OBFS4 · TLS 1.3 Mimic · QUIC-Noise · Direct UDP"]
+        CHAFF["Cover-Traffic Chaff Shaper<br/>1,280B Dummy Cells (Off / Low / Stealth / Max)"]
     end
 
-    subgraph Layer3["🧅 Layer 3: Onion Transport & Overlay"]
-        SPHINX["Sphinx Mixnet Onion Routing<br/>3 Hops · ChaCha20-Poly1305 · Anti-Replay"]
-        MTU["Fixed 1,280-Byte MTU Wire Framing<br/>Zero Packet-Length DPI Leakage"]
-        GOSSIP["GossipSub Pub/Sub Mesh ($D=6$)<br/>#general, #dev, #trade, #names, #blocks"]
-        ZASF["ZASF Store-and-Forward Mailbox<br/>Bounded Ring Buffer (500) · 24h TTL"]
+    subgraph Services["Layer 3: Sovereign Protocol Services"]
+        APPS["11 Sandboxed ZothApps & ZML Compiler<br/>pkg/apps (Standard / Safer / Safest 0-JS)"]
+        ZNS["ZNS .zoth Name Registry<br/>Ed25519 Signed Records + #names GossipSub"]
+        DAG["Vaelor L1 Account-Lattice DAG<br/>Feeless $0.00 Async Settlement (pkg/ledger)"]
+        CAS["CAS Merkle BlockStore & Swarm<br/>1,200B Chunks · Parallel Scheduler c=6 (pkg/storage)"]
     end
 
-    subgraph Layer4["📡 Layer 4: Physical & NAT Discovery"]
-        LAN["Local LAN & Hotspot UDP Beacons<br/>Port 42069 · Sub-100ms Handshake"]
-        DHT["Kademlia DHT (256 Buckets, k=20)<br/>Alpha=3 Parallel Iterative Lookups"]
-        STUN["RFC 5389 STUN Traversal<br/>Reflexive WAN Discovery (Auto Hole-Punch)"]
+    subgraph Transport["Layer 4: Mesh Overlay & NAT Traversal"]
+        MESH["1,280B Constant-MTU UDP Mesh<br/>GossipSub D=6 · ZASF 1,024-Slot Ring Buffer"]
+        DHT["Kademlia DHT (256 Buckets, k=20, alpha=3)<br/>RFC 5389 STUN + LAN UDP :42069 Beacons"]
     end
 
-    Layer1 --> Layer2
-    Layer2 --> Layer3
-    Layer3 --> Layer4
+    Client --> Onion
+    Client --> Services
+    Onion --> Transport
+    Services --> Transport
 ```
 
 ---
 
-## 📦 The 11 Built-in Sovereign ZothApps
+## Multi-Circuit Sphinx Mixnet (`pkg/onion`)
 
-Every ZothNet node automatically hosts 11 sandboxed decentralized applications accessible via `zoth://<slug>` in the Omnibar or directly via `http://127.0.0.1:9900/apps/<slug>/`:
+| Mechanism | Implementation | Concrete Invariant |
+|---|---|---|
+| **Packet Framing** | `pkg/onion/packet.go` (`PacketSize = 1280`) | Every UDP wire frame is padded with `crypto/rand` bytes to exactly **1,280 bytes** (IPv6 minimum MTU), eliminating packet-size side channels. |
+| **Layered AEAD** | X25519 ECDH + ChaCha20-Poly1305 | Per-hop ephemeral keypair with domain-separated SHA-256 subkeys (`ZOTH_ONION_HDR_V1:` and `ZOTH_ONION_PAY_V1:`) so header and payload never reuse a `(key, nonce)` pair. |
+| **Hop Topologies** | `standard-3hop` · `paranoid-5hop` · `lan-direct` | Switchable live via `/api/circuits/config`, dashboard command panel, CLI (`zothnet circuits config --hops 5hop`), or MCP. Each circuit runs real Sphinx wrap/peel timing (`sphinx_wrap_us`, `sphinx_peel_us`). |
+| **Pinned Entry Guard** | `~/.zothnet/pinned_guard.json` | Persists the Entry Guard for **60 days** across restarts and across **New Identity** rotations to prevent guard-discovery / Sybil correlation. |
+| **Per-Domain Stream Isolation** | `CircuitManager.IsolateDomain(host)` | Assigns each destination hostname / `.zoth` domain its own circuit with independent Mix/Exit relays and fresh ephemeral X25519 keys. |
+| **Atomic New Identity** | `POST /api/circuits/new-identity` | Tears down active circuits, scrubs all per-domain isolation mappings, rotates ephemeral session X25519 keys, increments `identity_epoch`, and rebuilds a fresh primary circuit while keeping the pinned Entry Guard. |
+| **Adaptive Cover-Traffic Chaff** | `CircuitManager.chaffLoop()` | Emits genuine 1,280B padded dummy cells wrapped in the active pluggable transport: `off` (0/min), `low` (6/min Poisson), `stealth` (30/min Poisson, default), `max` (120/min constant 500ms). |
+| **Security Shield** | `standard` · `safer` · `safest` (0-JS) | Enforced at both HTTP and DOM layers: `/apps/` responses dynamically adjust `Content-Security-Policy` (`script-src 'none'; object-src 'none'; media-src 'none'` in `safest`) and the dashboard strips `allow-scripts` from ZothApp `<iframe>` sandboxes. |
+| **Inbound Guard** | `pkg/onion/guard.go` | Per-IP token-bucket flood limiter (60 pkt/s default, 60s ban backoff) + 5-minute SHA-256 frame anti-replay cache. |
 
-| App | Name | Description | Key Technologies |
-| :---: | :--- | :--- | :--- |
-| `welcome` | **ZothNet Sovereign Portal** | Quickstart onboarding, network telemetry, and ZothSDK bridge demo. | `pkg/mesh`, `pkg/discovery` |
-| `ghost-notes` | **Ghost Notes Vault** | 1-Bit Monotone amnesic encrypted scratchpad with instant local wipe. | Local RAM / WebCrypto |
-| `mesh-board` | **Mesh Bulletin Board** | Decentralized multi-channel forum with ambient Ed25519 signatures. | GossipSub `#general`, `#dev`, `#trade` |
-| `storefront` | **Sovereign Storefront** | Merchant marketplace with device sign-in and dual VLR/Stripe checkout. | `pkg/ledger` (Vaelor L1 DAG) |
-| `zoth-drive` | **ZothDrive Vault** | Encrypted 1,280B chunked file vault with SHA-256 CIDs and mesh sharing. | `pkg/storage` (CAS Swarm) |
-| `zoth-radio` | **ZothRadio Darknet Synth** | Cybernetic generative synthesizer and ambient frequency visualizer. | WebAudio API (-14 LUFS) |
-| `zoth-chat` | **ZothChat E2EE Messenger** | Sovereign messenger with 3-hop Sphinx onion routing & burn timers. | `pkg/onion` (Sphinx 1,280B) |
-| `zoth-wallet` | **ZothWallet & DAG Explorer** | Feeless Vaelor L1 account lattice wallet with interactive SVG DAG visualizer. | `pkg/ledger` (Account Lattice) |
-| `names` | **ZNS Sovereign Name Service** | Decentralized `.zoth` domain registrar and cryptographic directory. | `pkg/names` (ZNS Registry) |
-| `zoth-vault` | **ZothVault Sovereign Vault** | Client-side encrypted notebook & credentials vault with AES-256-GCM. | WebCrypto PBKDF2 / AES-GCM |
-| `zoth-pub` | **ZothPub Sovereign Press** | Censorship-resistant Markdown publishing with signed articles. | `pkg/storage`, `pkg/names` |
+### Pluggable Transports (`WrapTransportFrame` / `UnwrapTransportFrame`)
+
+All obfuscated profiles strip the plaintext `ZOTH` (`0x5A 0x4F 0x54 0x48`) magic bytes before touching the wire (verified by `VerifyNoMagicLeak`):
+
+| Profile | Wire Format | Overhead | Purpose |
+|---|---|---|---|
+| `chacha-obfs4` *(default)* | `[4B random salt][12B nonce][AEAD(1280B pkt, aad=salt)]` | +32 B (1,312 B) | Uniform random wire entropy with zero magic bytes or protocol markers. |
+| `tls-1.3-mimic` | `[0x17 0x03 0x03][uint16 len][12B nonce][AEAD(1280B pkt, aad=hdr)]` | +33 B (1,313 B) | RFC 8446 TLS 1.3 Application Data record lookalike framing. |
+| `quic-noise` | `[0x43][8B CID][4B pktNum][12B nonce][AEAD(1280B pkt, aad=hdr)]` | +41 B (1,321 B) | RFC 9000 QUIC v1 short-header UDP framing. |
+| `direct-udp` | Raw 1,280B Sphinx frame | +0 B (1,280 B) | Low-overhead local LAN / ad-hoc mesh transport. |
 
 ---
 
-## 🚀 Pre-Compiled Universal Native Binaries
+## Local RFC 1928 SOCKS5 Onion Proxy (`pkg/onion/socks5.go`)
 
-Static, zero-dependency release binaries with SHA-256 verification digests hosted at [`zothnet.nullai.tech/downloads/`](https://zothnet.nullai.tech/#downloads):
-
-| Platform / Target | Binary Package | Size | SHA-256 Digest |
-|---|---|---|---|
-| **Linux (x86_64)** | [`zothnet-linux-amd64`](https://zothnet.nullai.tech/downloads/zothnet-linux-amd64) | 8.1 MB | `d51519302d2e6219f7f4daa96a09c605824c5a29fe59ba06d6f2cd98d8288825` |
-| **Linux (ARM64 / RPi)** | [`zothnet-linux-arm64`](https://zothnet.nullai.tech/downloads/zothnet-linux-arm64) | 7.6 MB | `b16a5691274ddf4799f7c0bf6657616d9eec6dd701816f55e5976dc9226bd2ae` |
-| **Windows (x64)** | [`zothnet-windows-amd64.exe`](https://zothnet.nullai.tech/downloads/zothnet-windows-amd64.exe) | 8.3 MB | `364bec8beceee49e21cc50d1a4cf405874ec41e71fcab64d9e09a73417ec7814` |
-| **macOS (Apple Silicon)** | [`zothnet-darwin-arm64`](https://zothnet.nullai.tech/downloads/zothnet-darwin-arm64) | 7.7 MB | `be797cf5e5d1df6757b2ce980815e61f9e387c781a812c34299936886c7cbd84` |
-| **macOS (Intel x86_64)** | [`zothnet-darwin-amd64`](https://zothnet.nullai.tech/downloads/zothnet-darwin-amd64) | 8.3 MB | `a9e961934a8881391540bc955ca816d7c1d5acd4a7e1960c4a9c54a57927ea5d` |
-| **Android (APK Signed)** | [`zothnet-arm64.apk`](https://zothnet.nullai.tech/downloads/zothnet-arm64.apk) | 9.0 MB | `4600915e5837a6cf504401dbc158d02f5fd0d02d33e9de7097c9ed264332e69c` |
-
-### ⚡ 1-Liner Automated Installers
+Start the optional loopback proxy alongside the daemon:
 
 ```bash
-# Linux & macOS (Auto-detects architecture amd64 vs arm64)
+zothnet run --port 42069 --web 127.0.0.1:9900 --socks5 127.0.0.1:19281
+```
+
+Test sovereign `.zoth` resolution without touching OS DNS:
+
+```bash
+curl --socks5-hostname 127.0.0.1:19281 http://portal.zoth/api/status
+```
+
+Proxy invariants:
+- **Loopback-only bind guard**: `NewSOCKS5Proxy` rejects non-loopback addresses (`0.0.0.0`, LAN IPs).
+- **Zero-OS-DNS `.zoth` resolution**: Trailing FQDN dots (`vault.zoth.`) are stripped before matching; registered `.zoth` names route through the local ZNS gateway (`ZothGatewayAddr`), and unregistered `.zoth` names return RFC 1928 `0x04 Host Unreachable` immediately without ever falling back to OS DNS.
+- **DNS-leak guard**: Blocks ports `53` (DNS), `5353` (mDNS), `853` (DoT), and `.local` / `.lan` / `.home.arpa` suffixes with `0x02 Connection Not Allowed` and increments `blocked_dns_leaks`.
+- **Per-domain circuit isolation**: Every SOCKS5 `CONNECT` binds a dedicated circuit via `CircuitManager.IsolateDomain(targetHost)`.
+- **Active tunnel teardown**: `SOCKS5Proxy.Stop()` tracks and closes active client and upstream sockets so shutdown never hangs on long-lived streams.
+
+---
+
+## Core Protocol Subsystems
+
+| Package | Subsystem | Concrete Parameters |
+|---|---|---|
+| `pkg/identity` | Cryptographic Passport & OpSec Cloaking | Ed25519 (signing) + X25519 (encryption) persisted with `0600` perms at `~/.zothnet/identity.json`. Strips hardware/OS keywords (`pixel`, `laptop`, `macbook`, etc.) into randomized stealth aliases. |
+| `pkg/mesh` | GossipSub + ZASF Store-and-Forward | Bounded degree `D=6` topic forwarding with Ed25519 signature verification; preallocated `1,024`-slot ZASF ring buffer (`1.34 MB`) with Kirsch-Mitzenmacher Bloom deduplication, 24h TTL, and baseband pacing (`16` burst / `8ms`). |
+| `pkg/discovery` | Kademlia DHT + STUN + LAN Beacons | 256-bit XOR routing table (`k=20`, parallel iterative lookup `alpha=3`), RFC 5389 STUN reflexive WAN detection (`stun.cloudflare.com:3478`, `stun.l.google.com:19302`), and UDP `:42069` LAN broadcast beacons. |
+| `pkg/ledger` | Vaelor L1 Account-Lattice DAG | Per-account asynchronous hash chain (`GENESIS`, `SEND`, `RECEIVE`, `FAUCET`) signed with Ed25519; strict balance conservation ($\Delta B_{\text{send}} + \Delta B_{\text{recv}} = 0$), `$0.00` fees, instant local frontier finality. |
+| `pkg/storage` | Content-Addressed BlockStore & Swarm | `1,200B` max blocks (`zoth:blk:<sha256>`), Merkle manifests (`zoth:cid:<sha256>`), strict 64-hex CID validation preventing path traversal, and parallel swarm fetch scheduler (`c=6`, 3 retries, SHA-256 verification per chunk). |
+| `pkg/names` | ZNS Sovereign Name Service | Ed25519-signed `.zoth` records gossiped over `#names` with 14 immutable genesis routes (`portal.zoth`, `store.zoth`, `drive.zoth`, `radio.zoth`, `chat.zoth`, `wallet.zoth`, `board.zoth`, `notes.zoth`, `academy.zoth`, `dht.zoth`, `search.zoth`, `studio.zoth`, `keys.zoth`, `names.zoth`). |
+| `pkg/apps` | Sandboxed ZothApps & ZML Compiler | 11 built-in apps served under `/apps/<slug>/` with `filepath.Abs` containment checks, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, and Security Shield CSP. Native Go ZML compiler (`pkg/apps/zml.go`). |
+| `pkg/auth` | Ambient Device Auth | Challenge/response (`ZOTHNET_AUTH_V1`) signed with the node's Ed25519 key (5-minute validity window, 60s future-skew bound). |
+| `pkg/web` | Embedded Workstation & Control Plane | Default loopback bind `127.0.0.1:9900`, `ReadHeaderTimeout: 10s`, CSRF origin gate rejecting cross-origin writes (`403`), loopback-only CORS reflection, `1 MiB` JSON body cap, `RemoteAddr`-based IP rate limiter (`60 req/s`, `120` burst), zero inline `onclick` handlers. |
+
+---
+
+## Built-in Sovereign ZothApps (11)
+
+Every node automatically seeds 11 sandboxed applications accessible via `zoth://<slug>` or `http://127.0.0.1:9900/apps/<slug>/`:
+
+| Slug | Application | Backing Packages |
+|---|---|---|
+| `welcome` | **ZothNet Sovereign Portal** | `pkg/mesh`, `pkg/discovery`, ZothSDK `postMessage` bridge |
+| `ghost-notes` | **Ghost Notes Vault** | Amnesic local scratchpad with instant wipe |
+| `mesh-board` | **Mesh Bulletin Board** | GossipSub `#general`, `#dev`, `#trade` + Ed25519 signatures |
+| `storefront` | **Sovereign Storefront** | Ambient device auth + Vaelor DAG / Stripe coffee rail |
+| `zoth-drive` | **ZothDrive Vault** | `pkg/storage` 1,200B CAS chunked vault & Merkle swarm |
+| `zoth-radio` | **ZothRadio Darknet Synth** | Generative WebAudio synthesizer & visualizer |
+| `zoth-chat` | **ZothChat E2EE Messenger** | `pkg/onion` multi-hop Sphinx messaging + burn timers |
+| `zoth-wallet` | **ZothWallet & DAG Explorer** | `pkg/ledger` Vaelor account-lattice explorer |
+| `names` | **ZNS Sovereign Name Service** | `pkg/names` `.zoth` domain registrar & directory |
+| `zoth-vault` | **ZothVault Sovereign Vault** | Client-side WebCrypto AES-256-GCM / PBKDF2 vault |
+| `zoth-pub` | **ZothPub Sovereign Press** | Ed25519-signed Markdown publishing + CAS seeding |
+
+---
+
+## CLI Command Reference
+
+```bash
+# Start mesh daemon on loopback dashboard + optional SOCKS5 onion proxy
+zothnet run --port 42069 --web 127.0.0.1:9900 --socks5 127.0.0.1:19281
+
+# Real-time Braille telemetry TUI monitor
+zothnet monitor
+
+# Cryptographic identity and live/offline node status
+zothnet id [--json]
+zothnet status [--json]
+zothnet peers [--json]
+
+# Multi-circuit onion mixnet controls
+zothnet circuits status
+zothnet circuits new-identity
+zothnet circuits isolate vault.zoth
+zothnet circuits config --hops 5hop --shield safest --transport tls-1.3-mimic --chaff max
+
+# Onion messaging & GossipSub broadcasts
+zothnet send <zoth:pubkey_or_#topic> "Encrypted payload"
+zothnet broadcast "Announcement to #general"
+
+# ZML applications
+zothnet apps list
+zothnet apps compile app.zml app.html
+zothnet apps save my-app --zml app.zml --name "My App"
+
+# ZNS domains, Vaelor L1 DAG, and CAS Swarm
+zothnet zns lookup portal.zoth
+zothnet zns register mynode.zoth zoth://welcome
+zothnet ledger balance
+zothnet ledger faucet 50
+zothnet ledger transfer <vlr_addr> 10 "settlement memo"
+zothnet cas stats
+zothnet cas put whitepaper.pdf
+zothnet cas get <cid> output.bin
+
+# Model Context Protocol stdio server (15 JSON-RPC tools)
+zothnet mcp
+```
+
+### Loopback HTTP Control Plane (`http://127.0.0.1:9900`)
+
+| Endpoint | Method | Description |
+|---|---|---|
+| `/api/status`, `/api/peers` | `GET` | Node identity, STUN endpoint, peer table, atomic traffic counters |
+| `/api/circuits` | `GET` | Full circuit snapshot: pinned guard, primary/isolated circuits, Sphinx wrap/peel µs, chaff & SOCKS5 stats |
+| `/api/circuits/new-identity` | `POST` | Atomic identity rotation + session isolation scrub (guard preserved) |
+| `/api/circuits/config` | `POST` | Update `hop_mode`, `security_shield`, `transport`, `chaff_level` |
+| `/api/circuits/isolate` | `POST` | Bind or reuse an isolated Sphinx circuit for `{ "domain": "..." }` |
+| `/api/send`, `/api/broadcast`, `/api/topics` | `GET`/`POST` | Onion direct messages and GossipSub topic pub/sub |
+| `/api/names`, `/api/resolve` | `GET`/`POST` | ZNS `.zoth` registration and resolution |
+| `/api/blocks/{put,get,manifest,stats,publish,swarm/fetch}` | `GET`/`POST` | Content-Addressed BlockStore and parallel swarm retrieval |
+| `/api/ledger/{account,faucet,send,history,dag}` | `GET`/`POST` | Vaelor L1 account-lattice DAG operations |
+| `/api/apps`, `/api/apps/save`, `/api/apps/delete`, `/apps/<slug>/` | `GET`/`POST` | ZothApp catalog, publishing, and sandboxed serving |
+| `/api/auth/{challenge,sign,verify}`, `/api/identity/{rotate,set-alias}` | `POST` | Ambient Ed25519 auth and stealth alias rotation |
+| `/api/events` | `GET` | Server-Sent Events (SSE) live incoming frame stream |
+
+### MCP Stdio Tools (`zothnet mcp`)
+
+Exposes 15 tools over JSON-RPC 2.0 stdio (`protocolVersion: "2024-11-05"`):
+`zothnet_status`, `zothnet_peers`, `zothnet_send_message`, `zothnet_gossip_publish`, `zothnet_vaelor_balance`, `zothnet_vaelor_transfer`, `zothnet_vaelor_faucet`, `zothnet_zns_resolve`, `zothnet_zns_register`, `zothnet_cas_publish`, `zothnet_cas_fetch`, `zothnet_circuits`, `zothnet_new_identity`, `zothnet_isolate_domain`, `zothnet_circuit_config`.
+
+---
+
+## Build, Test & Verification
+
+Requires **Go 1.26+** (standard library + `golang.org/x/crypto` and `golang.org/x/sys`).
+
+```bash
+# Static analysis, race-detector test suite, and host build
+go vet ./...
+go test -race -count=1 ./...
+make build          # -> ./bin/zothnet
+make desktop        # -> ./bin/zothnet-desktop
+make cross-compile  # -> Linux amd64, Android arm64/armv7, Windows/macOS desktop
+
+# Guardrail test suite (Go tests, CLI help, templates, delegation, loopback bind)
+pytest -v tests/test_zothnet_guardrails.py
+
+# Headless browser verification against an ephemeral instance
+./bin/zothnet run --port 48440 --web 127.0.0.1:18440 --socks5 127.0.0.1:19440 &
+ZOTHNET_URL=http://127.0.0.1:18440/ node scripts/verify_headless.mjs
+```
+
+---
+
+## Security & Operational Scope
+
+- **Control plane isolation**: The HTTP dashboard and SOCKS5 proxy bind loopback (`127.0.0.1`) by default. Cross-origin state-changing HTTP requests receive `403 Forbidden`; CORS reflects loopback origins only.
+- **No plaintext magic leakage on obfuscated transports**: `chacha-obfs4`, `tls-1.3-mimic`, and `quic-noise` wrap the entire 1,280B Sphinx frame inside authenticated ChaCha20-Poly1305 ciphertext.
+- **Mesh vs. clearnet egress**: `.zoth` traffic resolves strictly via local ZNS + mesh gateway with zero OS DNS fallback. Non-`.zoth` clearnet TCP connections through the local SOCKS5 proxy track per-domain circuit isolation and block DNS leaks (`53`/`5353`/`853`/`.local`/`.lan`/`.home.arpa`), while exiting over the host TCP stack unless routed through a dedicated external exit relay.
+- **Synthetic fallback relays**: When a node has fewer than 3 or 5 live UDP mesh peers connected, `CircuitManager` supplements the circuit graph with local verification relays so Sphinx 1,280B wrap/peel timing and circuit isolation remain testable offline; once live peers connect via UDP `:42069` or DHT, live peers are prioritized by score.
+
+---
+
+## Motion Highlights
+
+Inline previews and 60fps MP4 clips with procedural audio (−14 LUFS):
+
+| Subsystem | Preview | Video Asset |
+|---|---|---|
+| **Sphinx Mixnet (1,280B Constant MTU)** | <img src="docs/assets/videos/highlight1_mixnet.gif" width="220" alt="Sphinx Mixnet" /> | [Watch MP4](https://zothnet.nullai.tech/assets/videos/highlight1_mixnet.mp4) |
+| **Vaelor L1 Account-Lattice DAG** | <img src="docs/assets/videos/highlight2_dag.gif" width="220" alt="Vaelor DAG" /> | [Watch MP4](https://zothnet.nullai.tech/assets/videos/highlight2_dag.mp4) |
+| **ZML Declarative App Runtime** | <img src="docs/assets/videos/highlight3_zml.gif" width="220" alt="ZML Engine" /> | [Watch MP4](https://zothnet.nullai.tech/assets/videos/highlight3_zml.mp4) |
+| **3D Mixnet Topology & Kademlia DHT** | <img src="docs/assets/videos/highlight4_globe.gif" width="220" alt="3D Globe and DHT" /> | [Watch MP4](https://zothnet.nullai.tech/assets/videos/highlight4_globe.mp4) |
+| **CLI Braille Radar Monitor** | <img src="docs/assets/videos/highlight5_tui.gif" width="220" alt="CLI Monitor" /> | [Watch MP4](https://zothnet.nullai.tech/assets/videos/highlight5_tui.mp4) |
+
+---
+
+## Install & Downloads
+
+One-line installers (hosted at [`zothnet.nullai.tech/#downloads`](https://zothnet.nullai.tech/#downloads) with `SHA256SUMS.txt`):
+
+```bash
+# Linux & macOS
 curl -fsSL https://zothnet.nullai.tech/install.sh | bash
 
 # Windows PowerShell
@@ -230,66 +275,37 @@ irm https://zothnet.nullai.tech/install.ps1 | iex
 
 ---
 
-## 💻 CLI Command Reference
+## Open-Access Guarantee & Support
 
-```bash
-# 1. Start the live darknet mesh daemon
-zothnet run --alias "Laptop-Primary" --port 42069
+Every binary, APK, CLI subcommand, MCP tool, and ZothApp in ZothNet is **100% free and unlocked by default** — zero paywalls, zero license keys, zero telemetry.
 
-# 2. Launch 60fps Braille radar telemetry monitor
-zothnet monitor
-
-# 3. Inspect cryptographic identity (human-readable or JSON)
-zothnet id
-zothnet id --json
-
-# 4. Check reflexive WAN IP and connected peers
-zothnet status
-
-# 5. Compile a ZML app into standalone zero-cloud HTML
-zothnet apps compile app.zml -o app.html
-
-# 6. Query feeless Vaelor L1 DAG balance
-zothnet ledger balance
-```
-
----
-
-## ☕ 100% Free & Open-Access Guarantee
-
-Every tool, APK, binary, download, and feature across ZothNet is **100% free, unlocked, and open-access by default**. 
-Zero paywalls, zero license keys, zero artificial tier restrictions.
-
-If you value sovereign open-source engineering and want to support continued development:
+Optional support:
 - ☕ **Buy Us a Coffee (Stripe)**: [buy.stripe.com/3cIfZg27PdKo2D64Ocfw40X](https://buy.stripe.com/3cIfZg27PdKo2D64Ocfw40X)
 - 🪙 **Solana Tip Address**: `GG2eQbVh8ut1BK6j1A2tz7pSySdLpD38BgyEhGcxdXoK` (`solana:GG2eQbVh8ut1BK6j1A2tz7pSySdLpD38BgyEhGcxdXoK`)
 
 ---
 
-## 📜 Attribution
+## Attribution
 
-- **Engineered by**: 1nc0gn30 ([@1nc0gn30](https://github.com/1nc0gn30)) • NullAI Platform
+- **Engineered by**: Neal Frazier Tech ([@1nc0gn30](https://github.com/1nc0gn30)) • [NullAI Platform](https://nullai.tech)
 - **Repository**: [github.com/1nc0gn30/zothnet](https://github.com/1nc0gn30/zothnet)
 - **Web Hub**: [https://zothnet.nullai.tech](https://zothnet.nullai.tech)
-- **ZML Specification**: [https://zothnet.nullai.tech/zml/](https://zothnet.nullai.tech/zml/)
+- **ZML IDE & Spec**: [https://zothnet.nullai.tech/zml/](https://zothnet.nullai.tech/zml/)
 
 ## Sovereign Surfaces
 
-_Machine-generated surface inventory (docs/tools/layerD_probe.py). Do not hand-edit; re-run the probe instead.
+**What it does.** ZothNet — Zero-DNS P2P darknet mesh with 3-hop/5-hop Sphinx 1,280B multi-circuit onion routing, pinned entry guards, per-domain stream isolation, pluggable transports, adaptive cover-traffic chaff, RFC 1928 SOCKS5 onion proxy, feeless Vaelor L1 DAG, Kademlia DHT, CAS parallel swarm, and 11 sandboxed ZothApps.
 
-**What it does.** ZothNet (Sovereign Darknet Mesh) — Autonomous, Zero-DNS, Cryptographically Sovereign P2P Mesh with Sphinx 1,280B Onion Routing & Feeless Vaelor L1 DAG
+**Category.** Swarm & Core · **Version.** 1.3.0 · **Execution type.** `local_cli`
 
-**Category.** Swarm & Core  ·  **Version.** 1.2.0  ·  **Execution type.** `local_cli`
-
-**Architecture & port.** Canonical source: `~/NullAITech/zothnet`. Assigned `localPort` **9900** (`http://127.0.0.1:9900`).
+**Architecture & ports.** Assigned loopback HTTP `localPort` **9900** (`http://127.0.0.1:9900`), UDP mesh `:42069`, optional loopback SOCKS5 (`--socks5 127.0.0.1:19281`).
 
 **ZothOS CLI usage.**
 
 ```bash
 zothnet --help     # exit 0
 zothnet --json     # exit 0
+zothnet circuits status
 ```
 
 **Zoth Studio route.** https://zoth.nullai.tech/tools/zothnet
-
-_Verified 2026-11-15 across the three install surfaces (`/usr/local/bin`, `~/.local/bin`, `zoth-os/config/includes.chroot/usr/local/bin`)._

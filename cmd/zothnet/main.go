@@ -8,6 +8,7 @@ import (
 	"io"
 	"log"
 	"net/http"
+	"net/url"
 	"os"
 	"os/signal"
 	"path/filepath"
@@ -24,7 +25,7 @@ import (
 	"github.com/1nc0gn30/zothnet/pkg/web"
 )
 
-const version = "1.2.2"
+const version = "1.3.0"
 
 // ANSI Color and Styling Codes (Uncommon Web Terminal Palette)
 const (
@@ -107,6 +108,9 @@ func main() {
 			return
 		case "cas":
 			runCAS(os.Args[2:])
+			return
+		case "circuits", "circuit", "onion":
+			runCircuits(os.Args[2:])
 			return
 		case "mcp":
 			runMCP()
@@ -269,7 +273,11 @@ func runStatus(isJSON bool) {
 			"box_pubkey":     id.BoxPubHex,
 			"sign_pubkey":    id.SignPubHex,
 			"protocols": []string{
-				"Sphinx 1280B Multi-Hop Mixnet",
+				"Sphinx 1280B Multi-Circuit Mixnet (3-Hop / 5-Hop / Direct)",
+				"Persistent Pinned Entry Guard & Per-Domain Stream Isolation",
+				"Pluggable Transports (ChaCha-OBFS4 / TLS 1.3 Mimic / QUIC Noise)",
+				"Adaptive Poisson & Constant Cover-Traffic Chaff Shaper",
+				"RFC 1928 Loopback SOCKS5 Onion Proxy with DNS-Leak Guard",
 				"Vaelor Feeless L1 DAG Account Lattice",
 				"Kademlia DHT 256-Bit XOR Routing",
 				"RFC 5389 STUN Reflexive WAN Mapping",
@@ -570,7 +578,7 @@ func runApps(args []string) {
 
 	switch args[0] {
 	case "list":
-		resp, err := client.Get("http://127.0.0.1:9900/api/apps/search?q=")
+		resp, err := client.Get("http://127.0.0.1:9900/api/apps")
 		if err != nil || resp.StatusCode != http.StatusOK {
 			fmt.Fprintln(os.Stderr, "[!] ZothNet daemon offline. Reading local apps directory...")
 			home, _ := os.UserHomeDir()
@@ -587,17 +595,15 @@ func runApps(args []string) {
 		defer resp.Body.Close()
 		body, _ := io.ReadAll(resp.Body)
 		var results []struct {
-			App struct {
-				Slug        string `json:"slug"`
-				Name        string `json:"name"`
-				Description string `json:"description"`
-				Author      string `json:"author"`
-			} `json:"app"`
+			Slug        string `json:"slug"`
+			Name        string `json:"name"`
+			Description string `json:"description"`
+			Author      string `json:"author"`
 		}
 		if err := json.Unmarshal(body, &results); err == nil && len(results) > 0 {
 			fmt.Println("Installed ZothNet Decentralized Applications:")
 			for _, r := range results {
-				fmt.Printf("  • zoth://%-16s | %-24s | %s\n", r.App.Slug, r.App.Name, r.App.Description)
+				fmt.Printf("  • zoth://%-16s | %-24s | %s\n", r.Slug, r.Name, r.Description)
 			}
 			return
 		}
@@ -658,10 +664,10 @@ func runApps(args []string) {
 		}
 
 		payload, _ := json.Marshal(map[string]string{
-			"slug":        slug,
-			"name":        appName,
-			"description": appDesc,
-			"html":        content,
+			"slug":         slug,
+			"name":         appName,
+			"description":  appDesc,
+			"html_content": content,
 		})
 
 		resp, err := client.Post("http://127.0.0.1:9900/api/apps/save", "application/json", bytes.NewBuffer(payload))
@@ -726,7 +732,7 @@ func runZNS(args []string) {
 			os.Exit(1)
 		}
 		domain := args[1]
-		resp, err := client.Get("http://127.0.0.1:9900/api/names/lookup?domain=" + domain)
+		resp, err := client.Get("http://127.0.0.1:9900/api/resolve?domain=" + url.QueryEscape(domain))
 		if err != nil || resp.StatusCode != http.StatusOK {
 			fmt.Fprintf(os.Stderr, "[!] Domain '%s' not found or daemon offline.\n", domain)
 			os.Exit(1)
@@ -741,15 +747,15 @@ func runZNS(args []string) {
 			os.Exit(1)
 		}
 		domain := args[1]
-		route := "/"
+		route := "zoth://radar"
 		if len(args) >= 3 {
 			route = args[2]
 		}
 		payload, _ := json.Marshal(map[string]string{
-			"domain": domain,
-			"route":  route,
+			"domain":       domain,
+			"target_route": route,
 		})
-		resp, err := client.Post("http://127.0.0.1:9900/api/names/register", "application/json", bytes.NewBuffer(payload))
+		resp, err := client.Post("http://127.0.0.1:9900/api/names", "application/json", bytes.NewBuffer(payload))
 		if err != nil || resp.StatusCode != http.StatusOK {
 			fmt.Fprintf(os.Stderr, "[!] Registration for '%s' failed.\n", domain)
 			os.Exit(1)
@@ -873,7 +879,7 @@ func runCAS(args []string) {
 
 	switch args[0] {
 	case "stats":
-		resp, err := client.Get("http://127.0.0.1:9900/api/cas/stats")
+		resp, err := client.Get("http://127.0.0.1:9900/api/blocks/stats")
 		if err != nil || resp.StatusCode != http.StatusOK {
 			fmt.Fprintln(os.Stderr, "[!] Failed to get CAS stats.")
 			os.Exit(1)
@@ -893,7 +899,8 @@ func runCAS(args []string) {
 			fmt.Fprintf(os.Stderr, "[!] Failed to read file: %v\n", err)
 			os.Exit(1)
 		}
-		resp, err := client.Post("http://127.0.0.1:9900/api/cas/put", "application/octet-stream", bytes.NewBuffer(data))
+		endpoint := "http://127.0.0.1:9900/api/blocks/publish?name=" + url.QueryEscape(filepath.Base(path))
+		resp, err := client.Post(endpoint, "application/octet-stream", bytes.NewBuffer(data))
 		if err != nil || resp.StatusCode != http.StatusOK {
 			fmt.Fprintln(os.Stderr, "[!] Failed to put into CAS.")
 			os.Exit(1)
@@ -908,14 +915,18 @@ func runCAS(args []string) {
 			os.Exit(1)
 		}
 		cid := args[1]
-		resp, err := client.Get("http://127.0.0.1:9900/api/cas/get?cid=" + cid)
+		endpoint := "http://127.0.0.1:9900/api/blocks/get?cid=" + url.QueryEscape(cid)
+		if strings.HasPrefix(cid, "zoth:cid:") {
+			endpoint = "http://127.0.0.1:9900/api/blocks/swarm/fetch?root=" + url.QueryEscape(cid)
+		}
+		resp, err := client.Get(endpoint)
 		if err != nil || resp.StatusCode != http.StatusOK {
 			fmt.Fprintf(os.Stderr, "[!] Failed to fetch CID %s\n", cid)
 			os.Exit(1)
 		}
 		defer resp.Body.Close()
 		data, _ := io.ReadAll(resp.Body)
-		outFile := cid + ".bin"
+		outFile := filepath.Base(cid) + ".bin"
 		if len(args) >= 3 {
 			outFile = args[2]
 		}
@@ -927,6 +938,78 @@ func runCAS(args []string) {
 
 	default:
 		fmt.Println("Unknown cas subcommand:", args[0])
+		os.Exit(1)
+	}
+}
+
+func runCircuits(args []string) {
+	client := http.Client{Timeout: 3 * time.Second}
+	sub := "status"
+	if len(args) > 0 && !strings.HasPrefix(args[0], "-") {
+		sub = args[0]
+		args = args[1:]
+	}
+
+	switch sub {
+	case "status", "list":
+		resp, err := client.Get("http://127.0.0.1:9900/api/circuits")
+		if err != nil || resp.StatusCode != http.StatusOK {
+			fmt.Fprintln(os.Stderr, "[!] Error: ZothNet daemon offline on :9900. Run 'zothnet run' first.")
+			os.Exit(1)
+		}
+		defer resp.Body.Close()
+		body, _ := io.ReadAll(resp.Body)
+		fmt.Println(string(body))
+
+	case "new-identity", "rotate":
+		resp, err := client.Post("http://127.0.0.1:9900/api/circuits/new-identity", "application/json", strings.NewReader("{}"))
+		if err != nil || resp.StatusCode != http.StatusOK {
+			fmt.Fprintln(os.Stderr, "[!] Failed to rotate onion identity.")
+			os.Exit(1)
+		}
+		defer resp.Body.Close()
+		body, _ := io.ReadAll(resp.Body)
+		fmt.Println(string(body))
+
+	case "isolate":
+		if len(args) < 1 {
+			fmt.Println("Usage: zothnet circuits isolate <domain>")
+			os.Exit(1)
+		}
+		payload, _ := json.Marshal(map[string]string{"domain": args[0]})
+		resp, err := client.Post("http://127.0.0.1:9900/api/circuits/isolate", "application/json", bytes.NewReader(payload))
+		if err != nil || resp.StatusCode != http.StatusOK {
+			fmt.Fprintf(os.Stderr, "[!] Failed to isolate domain %q.\n", args[0])
+			os.Exit(1)
+		}
+		defer resp.Body.Close()
+		body, _ := io.ReadAll(resp.Body)
+		fmt.Println(string(body))
+
+	case "config":
+		fs := flag.NewFlagSet("circuits config", flag.ExitOnError)
+		hop := fs.String("hops", "", "Hop mode: standard-3hop, paranoid-5hop, or lan-direct")
+		shield := fs.String("shield", "", "Security shield: standard, safer, or safest")
+		transport := fs.String("transport", "", "Transport: chacha-obfs4, tls-1.3-mimic, quic-noise, or direct-udp")
+		chaff := fs.String("chaff", "", "Chaff level: off, low, stealth, or max")
+		_ = fs.Parse(args)
+		payload, _ := json.Marshal(onion.UpdateConfigRequest{
+			HopMode:        *hop,
+			SecurityShield: *shield,
+			Transport:      *transport,
+			ChaffLevel:     *chaff,
+		})
+		resp, err := client.Post("http://127.0.0.1:9900/api/circuits/config", "application/json", bytes.NewReader(payload))
+		if err != nil || resp.StatusCode != http.StatusOK {
+			fmt.Fprintln(os.Stderr, "[!] Failed to update circuit configuration.")
+			os.Exit(1)
+		}
+		defer resp.Body.Close()
+		body, _ := io.ReadAll(resp.Body)
+		fmt.Println(string(body))
+
+	default:
+		fmt.Println("Usage: zothnet circuits <status|new-identity|isolate <domain>|config [--hops ...] [--shield ...] [--transport ...] [--chaff ...]>")
 		os.Exit(1)
 	}
 }
@@ -1093,6 +1176,10 @@ Sovereign Ecosystem Subcommands:
   cas stats                           Inspect Content-Addressed Storage blocks
   cas put <file>                      Chunk and publish file to local/mesh swarm
   cas get <cid> [out_file]            Fetch and reassemble file from swarm
+  circuits status                     Inspect multi-circuit mixnet, pinned guard & chaff
+  circuits new-identity               Rotate ephemeral keys & scrub isolated sessions
+  circuits isolate <domain>           Bind a dedicated isolated Sphinx circuit
+  circuits config [flags]             Set --hops, --shield, --transport, --chaff
 
 Daemon Options:
   --port <port>      Mesh UDP port for listening and beacons (default: 42069)

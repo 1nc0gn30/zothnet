@@ -3,7 +3,6 @@ package web
 import (
 	"net"
 	"net/http"
-	"strings"
 	"sync"
 	"time"
 )
@@ -35,13 +34,10 @@ func NewIPRateLimiter(rate, capacity float64) *IPRateLimiter {
 	}
 }
 
-// extractIP extracts the IP address without port from RemoteAddr or X-Forwarded-For
+// extractIP extracts the peer IP without port from RemoteAddr.
+// X-Forwarded-For is intentionally ignored because ZothNet binds loopback directly
+// and does not sit behind a trusted reverse proxy.
 func extractIP(r *http.Request) string {
-	xfwd := r.Header.Get("X-Forwarded-For")
-	if xfwd != "" {
-		parts := strings.Split(xfwd, ",")
-		return strings.TrimSpace(parts[0])
-	}
 	host, _, err := net.SplitHostPort(r.RemoteAddr)
 	if err != nil {
 		return r.RemoteAddr

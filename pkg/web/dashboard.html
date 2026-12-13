@@ -1286,7 +1286,7 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: max(0.55rem, env(safe-area-inset-top)) 0.75rem 0.55rem;
+        padding: max(0.5rem, env(safe-area-inset-top)) 0.55rem 0.5rem;
         background: #FFFFFF;
         border-bottom: 2px solid #1E1B18;
         box-shadow: 0 2px 5px rgba(30, 27, 24, 0.06);
@@ -1294,27 +1294,27 @@
         position: sticky;
         top: 0;
         z-index: 50;
-        gap: 0.5rem;
+        gap: 0.35rem;
         min-height: 52px;
         box-sizing: border-box;
       }
       .mobile-brand {
         display: flex;
         align-items: center;
-        gap: 0.35rem;
+        gap: 0.3rem;
         flex-shrink: 0;
       }
       .mobile-logo {
         font-family: var(--font-mono);
         font-weight: 900;
-        font-size: 12px;
+        font-size: 11.5px;
         color: #111111;
-        letter-spacing: 0.06em;
+        letter-spacing: 0.05em;
         white-space: nowrap;
       }
       .mobile-node-pill {
         font-family: var(--font-mono);
-        font-size: 9px;
+        font-size: 8.5px;
         background: #FAF8F3;
         border: 1.5px solid #1E1B18;
         color: var(--g);
@@ -1325,7 +1325,7 @@
         display: inline-flex;
         align-items: center;
         gap: 2px;
-        max-width: 85px;
+        max-width: 72px;
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
@@ -1333,13 +1333,14 @@
       .mobile-header-actions {
         display: flex;
         align-items: center;
-        gap: 0.3rem;
+        gap: 0.25rem;
         overflow-x: auto;
         white-space: nowrap;
         scrollbar-width: none;
         -webkit-overflow-scrolling: touch;
-        flex-shrink: 1;
-        justify-content: flex-end;
+        flex: 0 1 auto;
+        min-width: 0;
+        justify-content: flex-start;
       }
       .mobile-header-actions::-webkit-scrollbar {
         display: none;
@@ -1969,7 +1970,13 @@
       font-family: var(--font-mono);
       font-size: 10px;
       font-weight: 700;
-      padding: 0.2rem 0.5rem;
+      padding: 0.22rem 0.48rem;
+      min-height: 26px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.22rem;
+      white-space: nowrap;
       cursor: pointer;
       transition: all 0.15s ease;
       box-shadow: 1px 1px 0 #1E1B18;
@@ -2470,6 +2477,19 @@
       .onion-controls-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
+      .onion-hop-chain {
+        gap: 0.25rem;
+        padding: 0.45rem 0.5rem;
+      }
+      .onion-hop-node {
+        flex: 1 1 102px;
+        min-width: 94px;
+        padding: 0.32rem 0.45rem;
+      }
+      .onion-hop-arrow {
+        padding: 0;
+        font-size: 11px;
+      }
     }
     @media (max-width: 640px) {
       .onion-command-panel {
@@ -2494,11 +2514,11 @@
         grid-column: 1 / -1;
       }
       .onion-seg-btn {
-        min-height: 36px;
+        min-height: 44px;
       }
       .onion-new-id-btn {
         width: 100%;
-        min-height: 40px;
+        min-height: 44px;
       }
     }
   </style>
@@ -2580,7 +2600,7 @@
           <span>Network Inspector</span>
           <span class="tab-close" data-action="closeTab" data-arg="zoth://dht" data-sp="1">✕</span>
         </div>
-        <div class="browser-tab" data-url="zoth://academy" data-action="openAcademyCourse" style="border-color:#FFE600; color:#FFE600;">
+        <div class="browser-tab" data-url="zoth://academy" data-action="openAcademyCourse" style="border-color:var(--g); color:var(--g2); background:rgba(184, 134, 11, 0.1); font-weight:800;">
           <span class="tab-icon">📖</span>
           <span>Mesh Academy</span>
         </div>
@@ -2630,7 +2650,7 @@
       <div class="bookmark-item" style="color:var(--neon-emerald); font-weight:800;" data-action="navigateTo" data-arg="zoth://search">🔍 ZothSearch</div>
       <div class="bookmark-item" style="color:var(--neon-purple); font-weight:800;" data-action="navigateTo" data-arg="zoth://dht">📡 Network Inspector</div>
       <div class="bookmark-item" style="background:var(--g); border:1px solid #1E1B18; color:#FFFFFF; font-weight:800;" data-action="openOnboardingModal" data-arg="0">🚀 First Flight Tour</div>
-      <div class="bookmark-item" style="background:rgba(255, 230, 0, 0.15); border:1px solid #FFE600; color:#FFE600; font-weight:800;" data-action="openAcademyCourse">📖 Mesh Academy (How to Use)</div>
+      <div class="bookmark-item" style="background:rgba(184, 134, 11, 0.14); border:1.5px solid var(--g); color:var(--g2); font-weight:800;" data-action="openAcademyCourse">📖 Mesh Academy (How to Use)</div>
       <div class="bookmark-item" data-action="navigateTo" data-arg="zoth://storefront">◈ Sovereign Store</div>
       <div class="bookmark-item" data-action="navigateTo" data-arg="zoth://zoth-drive">💾 ZothDrive</div>
       <div class="bookmark-item" data-action="navigateTo" data-arg="zoth://zoth-radio">📻 ZothRadio</div>
@@ -2762,16 +2782,16 @@
           <div style="display:flex; flex-direction:column; gap:0.85rem;">
             <!-- Cybernetic Mesh Radar Scope (Canvas + 2x4 Sub-Pixel Braille Matrix) -->
             <div class="card bayer-dither-card" style="padding:0.75rem;">
-              <div class="card-header" style="border-bottom:1px solid var(--border-bright); margin-bottom:0.5rem; padding-bottom:0.4rem;">
+              <div class="card-header" style="border-bottom:1px solid var(--border-bright); margin-bottom:0.5rem; padding-bottom:0.45rem; flex-wrap:wrap; gap:0.4rem;">
                 <div style="display:flex; align-items:center; gap:0.4rem;">
                   <span style="color:var(--g); font-size:12px;">⌬</span>
                   <span style="letter-spacing:0.06em; color:var(--text-main);">CYBERNETIC MESH RADAR SCOPE</span>
                 </div>
-                <div style="display:flex; gap:0.25rem;">
+                <div style="display:flex; gap:0.25rem; flex-wrap:nowrap;">
                   <button class="radar-mode-btn active" id="radar-mode-sweep" data-action="setRadarMode" data-arg="sweep" title="2D Vector Phosphor Sweep">☵ Vector</button>
                   <button class="radar-mode-btn" id="radar-mode-braille" data-action="setRadarMode" data-arg="braille" title="2×4 Sub-Pixel Unicode Braille Matrix">⣿ Braille</button>
                   <button class="radar-mode-btn" id="radar-mode-fft" data-action="setRadarMode" data-arg="fft" title="Wire Telemetry Oscilloscope">∿ Wire FFT</button>
-                  <button class="radar-mode-btn" id="radar-mode-link" data-action="copyRadarLink" title="Copy shareable radar mode link (?radar=)">⧉</button>
+                  <button class="radar-mode-btn" id="radar-mode-link" data-action="copyRadarLink" title="Copy shareable radar mode link (?radar=)">↗ Link</button>
                 </div>
               </div>
 
@@ -4731,6 +4751,7 @@
       document.querySelectorAll('[data-shield-opt]').forEach(btn => {
         btn.classList.toggle('active', btn.getAttribute('data-shield-opt') === cfg.security_shield);
       });
+      applyIframeSecurityShield(cfg.security_shield || 'standard');
 
       const trBadge = document.getElementById('onion-transport-badge');
       if (trBadge) trBadge.textContent = (cfg.transport || 'chacha-obfs4').replace('chacha-', '').toUpperCase();
@@ -4834,7 +4855,21 @@
       updateCircuitConfig({ hop_mode: String(mode || 'standard-3hop') }, '🧅 Hop Topology switched to ' + mode);
     }
 
+    function applyIframeSecurityShield(level) {
+      const zeroJS = String(level || 'standard').toLowerCase() === 'safest';
+      const sandboxPolicy = zeroJS
+        ? 'allow-forms allow-downloads allow-same-origin'
+        : 'allow-scripts allow-forms allow-downloads allow-modals allow-same-origin';
+      ['storefront-iframe', 'custom-app-frame', 'studio-preview-frame'].forEach(id => {
+        const frame = document.getElementById(id);
+        if (frame && frame.getAttribute('sandbox') !== sandboxPolicy) {
+          frame.setAttribute('sandbox', sandboxPolicy);
+        }
+      });
+    }
+
     function setSecurityShield(level) {
+      applyIframeSecurityShield(level);
       updateCircuitConfig({ security_shield: String(level || 'standard') }, '🛡️ Security Shield set to ' + String(level).toUpperCase());
     }
 

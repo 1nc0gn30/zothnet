@@ -115,3 +115,25 @@ def test_radar_oneshot_applier_allowlisted():
     for mode in ("sweep", "braille", "fft"):
         assert f'data-arg="{mode}"' in html, f"missing radar mode {mode}"
         assert f'id="radar-mode-{mode}"' in html, f"missing radar button {mode}"
+
+
+def test_onion_command_panel_controls_delegated():
+    html = (ROOT / "pkg" / "web" / "dashboard.html").read_text(encoding="utf-8")
+    for action in (
+        "triggerNewIdentity",
+        "setCircuitHopMode",
+        "setSecurityShield",
+        "setCircuitTransport",
+        "setCircuitChaff",
+        "isolateStreamDomain",
+    ):
+        assert f'data-action="{action}"' in html, f"missing onion data-action {action}"
+        assert re.search(rf"function {action}\s*\(", html), f"missing global fn {action}"
+    assert "function applyIframeSecurityShield(" in html
+
+
+def test_systemd_unit_binds_loopback_without_hardware_alias():
+    unit = (ROOT / "systemd" / "zothnet.service").read_text(encoding="utf-8")
+    assert "--web 127.0.0.1:9900" in unit
+    assert "0.0.0.0:9900" not in unit
+    assert "Laptop" not in unit

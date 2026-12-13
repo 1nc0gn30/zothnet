@@ -285,3 +285,33 @@ func TestTopicMessageEncodeDecode(t *testing.T) {
 		t.Fatalf("ParseTopicMessage should have rejected tampered payload with invalid Ed25519 signature")
 	}
 }
+
+func TestOnionHeaderAndPayloadUseDistinctSubkeys(t *testing.T) {
+	var secret [32]byte
+	for i := range secret {
+		secret[i] = byte(i + 1)
+	}
+	hdrKey := deriveOnionSubkey("ZOTH_ONION_HDR_V1:", secret)
+	payKey := deriveOnionSubkey("ZOTH_ONION_PAY_V1:", secret)
+	if bytes.Equal(hdrKey[:], payKey[:]) {
+		t.Fatalf("header and payload subkeys must be distinct to prevent ChaCha20-Poly1305 nonce reuse")
+	}
+	if bytes.Equal(hdrKey[:], secret[:]) || bytes.Equal(payKey[:], secret[:]) {
+		t.Fatalf("derived subkeys must not equal raw ECDH shared secret")
+	}
+
+	dest, err := identity.Generate("TamperDest")
+	if err != nil {
+		t.Fatal(err)
+	}
+	pkt, err := BuildOnionPacket([]OnionRouteHop{{HopPub: dest.BoxPub}}, SubtypeChat, []byte("domain-separated-aead"))
+	if err != nil {
+		t.Fatalf("BuildOnionPacket failed: %v", err)
+	}
+	// Corrupting payload ciphertext must fail AEAD verification
+	tampered := pkt
+	tampered[110] ^= 0xFF
+	if _, err := PeelOnionLayer(tampered, dest.BoxPriv); err == nil {
+		t.Fatalf("expected PeelOnionLayer to reject tampered payload")
+	}
+}

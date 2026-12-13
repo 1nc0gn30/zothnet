@@ -1031,23 +1031,30 @@ func (cm *CircuitManager) rotateEphemeralKeysLocked() {
 }
 
 func (cm *CircuitManager) initPinnedGuardLocked() {
-	// Try loading persisted guard if path is configured
+	// Try loading persisted guard if path is configured and still within pin window
 	if cm.guardStatePath != "" {
 		if data, err := os.ReadFile(cm.guardStatePath); err == nil {
 			var persisted PinnedGuardInfo
 			if err := json.Unmarshal(data, &persisted); err == nil && persisted.Fingerprint != "" && persisted.BoxPubHex != "" {
-				if rawPub, err := hex.DecodeString(persisted.BoxPubHex); err == nil && len(rawPub) == 32 {
-					copy(persisted.boxPub[:], rawPub)
-					// Match local priv if from synthetic pool
-					for _, r := range cm.syntheticPool {
-						if r.Fingerprint == persisted.Fingerprint {
-							persisted.boxPriv = r.BoxPriv
-							persisted.hasLocalPriv = r.HasLocalPriv
-							break
+				pinDays := persisted.PinDurationDays
+				if pinDays <= 0 {
+					pinDays = 60
+				}
+				notExpired := persisted.PinnedAt.IsZero() || time.Since(persisted.PinnedAt) < time.Duration(pinDays)*24*time.Hour
+				if notExpired {
+					if rawPub, err := hex.DecodeString(persisted.BoxPubHex); err == nil && len(rawPub) == 32 {
+						copy(persisted.boxPub[:], rawPub)
+						// Match local priv if from synthetic pool
+						for _, r := range cm.syntheticPool {
+							if r.Fingerprint == persisted.Fingerprint {
+								persisted.boxPriv = r.BoxPriv
+								persisted.hasLocalPriv = r.HasLocalPriv
+								break
+							}
 						}
+						cm.pinnedGuard = persisted
+						return
 					}
-					cm.pinnedGuard = persisted
-					return
 				}
 			}
 		}
@@ -1215,6 +1222,30 @@ func (cm *CircuitManager) buildCircuitLocked(domain, purpose string) *Circuit {
 			peelUs = time.Since(peelStart).Microseconds()
 			if peelUs <= 0 {
 				peelUs = 1
+			}
+		} else if len(cm.syntheticPool) >= len(selected) {
+			// When a hop is a remote peer or persisted guard without a local private key,
+			// measure real N-hop peel timing against local-key verification relays.
+			benchHops := make([]OnionRouteHop, len(selected))
+			for i := range selected {
+				benchHops[i] = OnionRouteHop{HopPub: cm.syntheticPool[i].BoxPub}
+			}
+			if benchPkt, err := BuildOnionPacket(benchHops, SubtypePing, probePayload); err == nil {
+				peelStart := time.Now()
+				cur := benchPkt
+				for i := range selected {
+					res, err := PeelOnionLayer(cur, cm.syntheticPool[i].BoxPriv)
+					if err != nil {
+						break
+					}
+					if i < len(selected)-1 && !res.IsFinal {
+						cur = res.NextHopFrame
+					}
+				}
+				peelUs = time.Since(peelStart).Microseconds()
+				if peelUs <= 0 {
+					peelUs = 1
+				}
 			}
 		}
 	}

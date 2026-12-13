@@ -8,6 +8,8 @@ bin/
 *.pem
 identity.json
 
-# OS artifacts
+# OS & test artifacts
 .DS_Store
 Thumbs.db
+__pycache__/
+.pytest_cache/
